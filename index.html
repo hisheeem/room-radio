@@ -4,166 +4,106 @@
 <meta charset="utf-8">
 <title>Room radio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d2bd90">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Room radio">
 <meta name="referrer" content="no-referrer">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
-<link rel="preload" as="image" href="vinyl.webp">
 <style>
 @font-face { font-family: Inter; font-weight: 100 900; src: url(inter.woff2) format("woff2"); font-display: swap; }
-@property --tone { syntax: "<color>"; inherits: true; initial-value: #6a5646; }
 
-/* Three looks: record, print, cover. The system typeface on Apple devices, Inter elsewhere. */
-:root { --ease: cubic-bezier(.32, .72, 0, 1); --m: clamp(28px, 5vw, 64px);
-  --t: max(var(--m), env(safe-area-inset-top)); --r: max(var(--m), env(safe-area-inset-right)); --b: max(var(--m), env(safe-area-inset-bottom)); --l: max(var(--m), env(safe-area-inset-left)); }
+/* Two-tone, like a 1960s radio: a warm jacket tan above, the cabinet's walnut below, a brass inlay between.
+   The tan sits at the top on purpose: iPadOS always draws its status bar there in white, and on tan it nearly vanishes. */
+:root { --m: clamp(26px, 4.4vw, 56px); --t: max(var(--m), calc(env(safe-area-inset-top) + 20px)); --r: max(var(--m), env(safe-area-inset-right)); --b: max(calc(var(--m) * .72), env(safe-area-inset-bottom)); --l: max(var(--m), env(safe-area-inset-left)); --ease: cubic-bezier(.32, .72, 0, 1);
+  --band: 39.5vh; --tan-hi: #dccaa0; --tan: #cdb788; --ink: #2b1610; --soft: #67492f; --cream: #f3e4c6; --brass: #d6aa69; --red: #d6452a; }
+.night { --tan-hi: #ccb78a; --tan: #b9a172; --soft: #59402a; }
 * { box-sizing: border-box; min-width: 0; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-body { --ink: #f7f3ee; --soft: rgba(247, 243, 238, .58); --line: rgba(247, 243, 238, .20); background: #0d0b0a; color: var(--ink);
-  font: 400 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; -webkit-font-smoothing: antialiased;
-  user-select: none; -webkit-user-select: none; touch-action: none; transition: --tone 1.4s ease; }
+html { background: #28120b; }   /* iPadOS can make a Home Screen page a little too short. What shows below it is this, the walnut's own colour. */
+body { background: var(--tan); color: var(--ink); font: 400 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; -webkit-font-smoothing: antialiased;
+  user-select: none; -webkit-user-select: none; touch-action: none; }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-h1 { font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding-bottom: .12em; }
 img { display: block; }
 
-#player, #room { position: fixed; inset: 0; }
-#player { isolation: isolate; }
-#room { z-index: -1; }
-.art { width: 100%; aspect-ratio: 1; object-fit: cover; opacity: 0; transition: opacity .7s ease; }
-.art.in { opacity: 1; }
+.page { position: fixed; inset: 0 0 auto; height: var(--full, 100%); background: radial-gradient(120% 130% at 30% 0, var(--tan-hi), var(--tan) 70%); }
+.page::before { content: ""; position: absolute; inset: auto 0 0; height: var(--band); background: linear-gradient(transparent 45%, #28120b 97%), radial-gradient(120% 170% at 30% 0, #4a261a, #32180f 48%, #231009);
+  box-shadow: inset 0 1px 0 #1b0b06, 0 -5px 0 -1px #a97b42, 0 -5px 0 0 #6d4a24; }
+.page::after { content: ""; position: absolute; inset: auto 0 var(--band); height: 4px; background: linear-gradient(90deg, #8d6431, #e9cc93 18%, #b98a4c 38%, #f3dcab 56%, #a87a3f 76%, #dcb878 92%, #8d6431); }
+.top, .low { position: absolute; left: var(--l); right: var(--r); }
+.top { top: var(--t); bottom: calc(var(--band) + var(--m) * .72); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: clamp(20px, 2.9vw, 40px); }
+.low { height: var(--band); bottom: 0; padding-bottom: var(--b); display: flex; flex-direction: column; justify-content: flex-end; color: var(--cream); z-index: 1; }
 
-/* ---------- Record ---------- */
-[data-view=record] #room { background: radial-gradient(110% 120% at 24% 0%, color-mix(in oklab, var(--tone) 46%, #2b2521), color-mix(in oklab, var(--tone) 24%, #14110f) 58%, color-mix(in oklab, var(--tone) 10%, #0b0908)); }
-#deck, #side { display: none; }
-[data-view=record] #deck { display: block; position: absolute; left: calc(var(--l) * .8); top: 50%; width: min(66vw, 100vh); aspect-ratio: 1120 / 1000; transform: translateY(-50%); }
-#deck > * { position: absolute; }
-#shade { left: 0; top: 4%; width: 84%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.62) 86%, rgba(0,0,0,.28) 93%, transparent); transform: translate(.8%, 2.6%); }
-#vinyl { left: 1.96%; top: 5.2%; width: 80%; height: auto; }
-#label { left: calc((470 - 156) / 11.2 * 1%); top: calc((500 - 156) / 10 * 1%); width: calc(312 / 11.2 * 1%); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #26211e; animation: spin 1.8s linear infinite paused; will-change: transform; }
-.playing #label { animation-play-state: running; }
-#label + i { left: calc((470 - 156) / 11.2 * 1%); top: calc((500 - 156) / 10 * 1%); width: calc(312 / 11.2 * 1%); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
-#pin { left: calc((470 - 7) / 11.2 * 1%); top: 49.3%; width: 1.25%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #aaa297 60%, #5c554d); box-shadow: 0 1px 3px rgba(0,0,0,.6); }
-#base { left: calc((1010 - 150) / 11.2 * 1%); top: 4%; width: calc(300 / 11.2 * 1%); }
-#arm { left: calc((1010 - 150) / 11.2 * 1%); top: 8%; width: calc(850 / 11.2 * 1%); transform-origin: 17.647% 50%; transform: rotate(92deg); transition: transform 1.1s var(--ease); will-change: transform; }
-@keyframes spin { to { transform: rotate(360deg); } }
-[data-view=record] #side { display: block; position: absolute; right: var(--r); top: 50%; width: min(24.5vw, 42vh); transform: translateY(-50%); }
-#sleeve { position: relative; aspect-ratio: 1; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.05); box-shadow: 0 1px 1px rgba(0,0,0,.3), 0 18px 40px -8px rgba(0,0,0,.55); }
-#side h1 { margin-top: clamp(22px, 3.4vh, 34px); font-size: clamp(22px, 2.35vw, 36px); line-height: 1.14; letter-spacing: -.021em; }
-#side p { margin-top: .1em; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.3; color: var(--soft); }
-#side .bar { margin-top: clamp(20px, 3vh, 32px); }
+#cover { position: relative; height: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 2px; background: rgba(43,22,16,.14); box-shadow: 0 1px 2px rgba(43,22,16,.5), 0 14px 26px -8px rgba(43,22,16,.55); }
+.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s ease; } .art.in { opacity: 1; }
+#copy { display: flex; flex-direction: column; justify-content: space-between; margin-block: -.25em; font-size: clamp(17px, 1.72vw, 24px); line-height: 1.32; letter-spacing: -.014em; color: var(--soft); text-wrap: pretty; overflow-wrap: anywhere; }
+#copy strong { display: block; font-weight: 650; color: var(--ink); }
+#copy p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+#copy, #title { transition: opacity .35s ease; } .changing #copy, .changing #title { opacity: 0; }
+h1 { font-weight: 700; }
+#title { margin: auto 0 auto -.045em; font-size: calc(8.6vw * var(--fit, 1)); line-height: 1.02; letter-spacing: -.045em; padding-bottom: .06em; text-wrap: balance; }
+.scale { flex: none; display: block; width: 100%; height: 58px; overflow: visible; cursor: pointer; }
+.scale path { fill: none; stroke: #8c6338; stroke-width: 1.5; } .scale .big { stroke: var(--brass); stroke-width: 2.5; }
+.scale text { font-size: 17px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; fill: var(--brass); }
+.needle { fill: #ee5533; filter: drop-shadow(0 0 5px rgba(238,85,51,.55)); }
 
-/* ---------- Print ---------- */
-body[data-view=print] { --ink: #1c1a18; --soft: #6f6962; --line: rgba(28,26,24,.26); background: #f4f1eb; }
-body[data-view=print].night { --ink: #f3eee6; --soft: #978f85; --line: rgba(243,238,230,.28); background: #100e0d; }
-[data-view=print] #room { background: inherit; } body[data-view=print] #room { background: #f4f1eb; } body[data-view=print].night #room { background: #100e0d; }
-#ad { display: none; }
-[data-view=print] #ad { display: grid; position: absolute; inset: var(--t) var(--r) var(--b) var(--l); grid-template: minmax(0, 1fr) auto auto / minmax(0, 1.75fr) minmax(0, 1fr); column-gap: 5vw; }
-#print { position: relative; height: 100%; max-width: 100%; aspect-ratio: 1; justify-self: start; overflow: hidden; }
-#ad h1 { grid-area: 2 / 1; align-self: end; margin-top: 4.6vh; font-size: calc(6.5vw * var(--fit, 1)); line-height: 1.0; letter-spacing: -.042em; -webkit-line-clamp: 2; }
-#copy { grid-area: 2 / 2; align-self: end; padding-bottom: .55em; font-size: clamp(15px, 1.36vw, 19px); line-height: 1.45; letter-spacing: -.008em; color: var(--soft); text-wrap: pretty; } #copy strong { font-weight: 500; color: var(--ink); }
-#scale { grid-area: 3 / 1 / 4 / 3; display: block; width: 100%; height: 44px; margin-top: 3.4vh; overflow: visible; }
-#scale path { stroke: var(--line); fill: none; } #scale .big { stroke: var(--ink); opacity: .75; } #scale text { font-size: 12px; font-variant-numeric: tabular-nums; fill: var(--soft); }
-#needle { fill: #d8432b; }
+/* ---------- The dial: spun brass, the light standing still on it ---------- */
+.dial { position: relative; height: 100%; aspect-ratio: 1; border-radius: 50%; container-type: size;
+  background: conic-gradient(from 18deg, #7b5426, #f5deac 8%, #c4965a 15%, #8a602d 27%, #e2bf82 39%, #a47538 46%, #6f4a20 55%, #f0d49c 64%, #b98a4b 72%, #805728 83%, #d9b374 93%, #7b5426);
+  box-shadow: 0 1px 2px rgba(43,22,16,.6), 0 16px 30px -8px rgba(43,22,16,.6); }
+.dial::before { content: ""; position: absolute; inset: 2.1%; border-radius: 50%; background: linear-gradient(155deg, #5a3a18, #c79a5c 48%, #ffeec7); }
+.dial .face { position: absolute; inset: 3.3%; border-radius: 50%; box-shadow: inset 0 1.6cqh 3.2cqh rgba(60,34,14,.42), inset 0 0 0 .3cqh rgba(60,34,14,.5);
+  background: radial-gradient(circle, transparent 42%, rgba(120,84,40,.10) 42.300% 42.700%, transparent 43%),
+    conic-gradient(from 30deg, #e2cb99, #f6e7c3 9%, #dcc38e 20%, #cfb47d 30%, #ecd8aa 42%, #dcc492 52%, #f3e2ba 60%, #d9bf89 70%, #cdb17a 80%, #e8d3a4 91%, #e2cb99); }
+.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dial text { fill: #2b1610; font-weight: 600; text-anchor: middle; letter-spacing: -.03em; }
+.dial .hand { filter: drop-shadow(0 1.500px 1.200px rgba(43,22,16,.42)); }
+.dial .cap { position: absolute; inset: 44.300%; border-radius: 50%; background: conic-gradient(from 200deg, #8d6431, #f6e0b0 10%, #b98a4c 22%, #855b2a 34%, #e8c88e 48%, #a87a3f 60%, #7a5325 72%, #efd39c 88%, #8d6431); box-shadow: 0 .8cqh 1.6cqh rgba(43,22,16,.5), inset 0 0 0 .25cqh rgba(255,240,208,.5); }
 
-/* ---------- Cover: the art melts into its own blur, edge to edge ---------- */
-#wide { display: none; }
-[data-view=cover] #wide { display: block; position: absolute; inset: 0; overflow: hidden; background: #000; }
-/* The cover, with its mirror image on either side, so colours carry on past the edge without a seam. */
-#wash { position: absolute; left: 50%; top: 50%; display: flex; width: calc(min(100vw, 100vh) * 3); transform: translate(-50%, -50%) scaleY(1.13); filter: blur(38px); }
-#wash div { position: relative; flex: 1; aspect-ratio: 1; } #wash div:nth-child(odd) { transform: scaleX(-1); }
-#sharp { position: absolute; left: 50%; top: 50%; width: min(100vw, 100vh); aspect-ratio: 1; transform: translate(-50%, -50%); }
-@media (orientation: landscape) { #sharp { -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); } }
-@media (orientation: portrait) { #wash { flex-direction: column; width: 100vw; transform: translate(-50%, -50%) scaleX(1.13); } #wash div { flex: none; } #wash div:nth-child(odd) { transform: scaleY(-1); } #sharp { -webkit-mask: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(transparent, #000 18%, #000 82%, transparent); } }
-#under { position: absolute; inset: auto 0 0; padding: 26vh var(--r) var(--b) var(--l); background: linear-gradient(transparent, rgba(0,0,0,.30) 40%, rgba(0,0,0,.72)); opacity: 0; transition: opacity .5s ease; }
-.awake #under { opacity: 1; }
-#under h1 { font-size: clamp(28px, 3.6vw, 54px); line-height: 1.08; letter-spacing: -.028em; -webkit-line-clamp: 2; max-width: 62%; } #under p { margin-top: .1em; font-size: clamp(18px, 1.8vw, 26px); color: rgba(255,255,255,.72); } #under .bar { margin-top: 3.4vh; }
-
-/* ---------- Progress and controls ---------- */
-.bar { position: relative; padding: 14px 0; margin-block: -14px; cursor: pointer; }
-.bar i { display: block; height: 5px; border-radius: 9px; background: var(--line); overflow: hidden; transition: height .35s var(--ease), margin .35s var(--ease); }
-.bar b { display: block; height: 100%; width: 100%; background: var(--ink); opacity: .86; transform-origin: left; transform: scaleX(0); }
-.bar.held i { height: 11px; margin-block: -3px; }
-.bar span { position: absolute; top: 30px; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--soft); opacity: 0; transition: opacity .35s ease; } .bar span + span { right: 0; }
-.awake .bar span, .bar.held span { opacity: 1; }
-#controls { position: absolute; display: flex; gap: 6px; padding: 7px; border-radius: 99px; background: rgba(120,112,104,.26); -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.24), 0 10px 34px rgba(0,0,0,.18);
-  opacity: 0; pointer-events: none; scale: .96; transition: opacity .35s ease, scale .45s var(--ease); }
-.awake #controls { opacity: 1; pointer-events: auto; scale: 1; }
-#controls button { width: 62px; height: 54px; display: grid; place-items: center; border-radius: 99px; transition: scale .3s var(--ease), background .2s; }
-#controls button:active { scale: .9; background: rgba(140,132,124,.3); }
+#controls { position: absolute; z-index: 2; right: var(--r); bottom: calc(var(--b) + 76px); display: flex; gap: 4px; padding: 6px; border-radius: 99px; background: linear-gradient(#f6e9cd, #e3cd9f); color: var(--ink); box-shadow: 0 10px 24px rgba(0,0,0,.4), inset 0 0 0 .5px #fff6; opacity: 0; pointer-events: none; translate: 0 8px; transition: opacity .3s ease, translate .45s var(--ease); }
+.awake #controls { opacity: 1; pointer-events: auto; translate: 0; }
+#controls button { width: 62px; height: 54px; display: grid; place-items: center; border-radius: 99px; transition: scale .3s var(--ease); } #controls button:active { scale: .88; }
 #controls svg { width: 29px; height: 29px; fill: currentColor; } #play svg { width: 33px; height: 33px; }
-[data-view=record] #controls { right: calc(var(--r) + min(24.5vw, 42vh) / 2); translate: 50% 0; bottom: calc(var(--b) * .8); }
-[data-view=print] #controls { right: var(--r); top: var(--t); }
-[data-view=cover] #controls { right: var(--r); bottom: calc(var(--b) + 62px); }
-#dots { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; display: flex; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
-.awake #dots { opacity: 1; pointer-events: auto; }
-#dots button { padding: 8px 5px; } #dots button::before { content: ""; display: block; width: 7px; height: 7px; border-radius: 9px; background: var(--ink); opacity: .3; transition: opacity .3s; } #dots [aria-pressed=true]::before { opacity: .95; }
-
-@media (orientation: portrait) {
-  [data-view=record] #deck { left: 50%; top: 6vh; width: 92vw; transform: translateX(-51%); }
-  [data-view=record] #side { left: var(--l); right: var(--r); top: auto; bottom: calc(var(--b) + 118px); width: auto; transform: none; } #sleeve { display: none; }
-  #side h1 { font-size: 5vw; } #side p { font-size: 3vw; }
-  [data-view=record] #controls { right: 50%; bottom: var(--b); }
-  [data-view=print] #ad { grid-template: auto auto minmax(0, 1fr) auto / 1fr; } #print { height: auto; width: 100%; } #ad h1 { grid-area: 2 / 1; font-size: calc(11vw * var(--fit, 1)); } #copy { grid-area: 3 / 1; align-self: start; padding-top: 1.2em; font-size: 2.4vw; max-width: 30em; } #scale { grid-area: 4 / 1; }
-  [data-view=print] #controls { top: auto; right: 50%; translate: 50% 0; bottom: calc(var(--b) + 70px); }
-  [data-view=cover] #controls { right: 50%; translate: 50% 0; bottom: calc(var(--b) + 200px); } #under h1 { max-width: none; font-size: 5.4vw; }
-}
 
 /* ---------- Clock ---------- */
-#idle { position: fixed; inset: 0; background: #000; display: grid; place-content: center; text-align: center; }
-#date { font-size: clamp(19px, 2.3vw, 32px); font-weight: 500; letter-spacing: -.01em; color: #b98f6a; }
-#clock { font-size: min(29vw, 54vh); font-weight: 600; line-height: .96; letter-spacing: -.055em; font-variant-numeric: tabular-nums; background: linear-gradient(#ffd3a3, #e2794a); -webkit-background-clip: text; background-clip: text; color: transparent; padding-inline: .06em; }
-.night #date { color: #7d5a43; } .night #clock { background-image: linear-gradient(#c98a5b, #8c3f24); }
+#idle { --band: 40vh; }
+#idle .dial { position: absolute; z-index: 1; height: auto; width: min(80vh, 52vw); left: calc(var(--l) + .6vw); top: 50%; transform: translateY(-49%); }
+#idle .words { position: absolute; left: calc(var(--l) + min(80vh, 52vw) + 5vw); right: var(--r); }
+#date { bottom: calc(var(--band) + 3.6vh); font-size: clamp(26px, 4.3vw, 62px); font-weight: 700; line-height: 1.08; letter-spacing: -.04em; white-space: pre-line; } #date span { color: var(--soft); }
+#clock { bottom: calc(var(--band) - 3.4vh); transform: translateY(100%); margin-left: -.045em; font-size: min(13.2vw, 25vh); font-weight: 700; line-height: .92; letter-spacing: -.055em; font-variant-numeric: tabular-nums; color: var(--cream); }
+
+@media (orientation: portrait) {
+  .page { --band: 31vh; } .top { grid-template: auto minmax(0, 1fr) / 1.45fr 1fr; row-gap: 3vh; } #cover, .top .dial { width: 100%; height: auto; align-self: center; } #copy { grid-row: 2; grid-column: 1 / -1; font-size: 3.1vw; } #title { font-size: calc(12vw * var(--fit, 1)); }
+  #idle .dial { width: 82vw; left: 9vw; top: 6vh; transform: none; } #idle { --band: 26vh; } #idle .words { left: var(--l); } #clock { font-size: 17vh; }
+}
 
 /* ---------- First run ---------- */
-#setup { position: fixed; inset: 0; overflow: auto; display: grid; place-items: center; background: #f5f3ef; color: #1c1a18; padding: max(40px, env(safe-area-inset-top)) 24px 40px; user-select: text; -webkit-user-select: text; touch-action: auto; }
+#setup { position: fixed; inset: 0; overflow: auto; display: grid; place-items: center; background: #efe6d2; color: #2b1610; padding: max(40px, env(safe-area-inset-top)) 24px 40px; user-select: text; -webkit-user-select: text; touch-action: auto; }
 #setup > div { width: min(100%, 440px); } #setup img { width: 76px; border-radius: 18px; margin: 0 auto 22px; }
-#setup h1 { font-size: 34px; line-height: 1.12; letter-spacing: -.03em; text-align: center; } #setup .lead { margin: 8px 0 30px; text-align: center; color: #6f6962; }
-#setup ol { list-style: none; padding: 0; } #setup li { padding: 16px 0; border-top: .5px solid #d5d0c8; } #setup a { color: #b3462a; text-decoration: none; font-weight: 500; }
-#uriRow { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 4px 4px 4px 14px; border-radius: 12px; background: #e9e5de; } #uri { flex: 1; font: inherit; font-size: 15px; overflow-wrap: anywhere; } #copyUri { min-height: 40px; padding: 0 14px; border-radius: 9px; background: #fff; font-size: 15px; font-weight: 500; }
-#setup input { width: 100%; height: 50px; margin-top: 10px; padding: 0 14px; font: inherit; color: inherit; border: 0; border-radius: 12px; background: #e9e5de; outline-color: #b3462a; }
-#connect { width: 100%; min-height: 52px; margin-top: 10px; border-radius: 14px; background: #1c1a18; color: #fff; font-weight: 600; } #msg { min-height: 1.5em; margin-top: 12px; text-align: center; color: #b3300f; font-size: 15px; }
+#setup h1 { font-size: 34px; line-height: 1.12; letter-spacing: -.03em; text-align: center; } #setup .lead { margin: 8px 0 30px; text-align: center; color: #6b4e35; }
+#setup ol { list-style: none; padding: 0; } #setup li { padding: 16px 0; border-top: .5px solid #cdbd9a; } #setup a { color: #b3462a; text-decoration: none; font-weight: 500; }
+#uriRow { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 4px 4px 4px 14px; border-radius: 12px; background: #e0d3b6; } #uri { flex: 1; font: inherit; font-size: 15px; overflow-wrap: anywhere; } #copyUri { min-height: 40px; padding: 0 14px; border-radius: 9px; background: #fff; font-size: 15px; font-weight: 500; }
+#setup input { width: 100%; height: 50px; margin-top: 10px; padding: 0 14px; font: inherit; color: inherit; border: 0; border-radius: 12px; background: #e0d3b6; outline-color: #b3462a; }
+#connect { width: 100%; min-height: 52px; margin-top: 10px; border-radius: 14px; background: #2b1610; color: #fff; font-weight: 600; } #msg { min-height: 1.5em; margin-top: 12px; text-align: center; color: #b3300f; font-size: 15px; }
 #note { position: fixed; left: 50%; top: max(22px, env(safe-area-inset-top)); translate: -50% 0; max-width: 90vw; padding: 11px 20px; border-radius: 99px; background: rgba(40,37,34,.82); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); color: #fff; font-size: 15px; font-weight: 500; }
-@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
-<body data-view="record">
-<main id="player" hidden>
-  <div id="room"></div>
-
-  <div id="deck" aria-hidden="true">
-    <div id="shade"></div><img id="vinyl" src="vinyl.webp" alt="">
-    <div id="label"><img class="art" alt=""></div><i></i><div id="pin"></div>
-    <img id="base" src="base.webp" alt=""><img id="arm" src="arm.webp" alt="">
-  </div>
-  <div id="side">
-    <div id="sleeve"><img class="art" alt=""></div>
-    <h1 class="title"></h1><p class="who"></p>
-    <div class="bar"><i><b></b></i><span class="at"></span><span class="left"></span></div>
-  </div>
-
-  <div id="ad">
-    <div id="print"><img class="art" alt=""></div>
-    <h1 class="title stop"></h1><p id="copy"></p>
-    <svg id="scale" role="img" aria-label="Song progress"></svg>
-  </div>
-
-  <div id="wide">
-    <div id="wash"><div><img class="art" alt=""></div><div><img class="art" alt=""></div><div><img class="art" alt=""></div></div><div id="sharp"><img class="art" alt=""></div>
-    <div id="under"><h1 class="title"></h1><p class="who"></p><div class="bar"><i><b></b></i><span class="at"></span><span class="left"></span></div></div>
-  </div>
-
+<body>
+<main id="player" class="page" hidden>
+  <div class="top"><div id="cover"><img class="art" alt=""></div><div id="copy"><p id="about"></p><p id="after"></p></div><div class="dial"></div></div>
+  <div class="low"><h1 id="title"></h1><svg id="scale" class="scale" role="img" aria-label="Song progress"></svg></div>
   <div id="controls">
     <button id="prev" aria-label="Previous song"><svg viewBox="0 0 28 28"><path d="M13.600 7.600v12.800c0 .9-.95 1.420-1.700.95L1.900 15c-.75-.46-.75-1.540 0-2L11.900 6.650c.75-.47 1.700.05 1.700.95zm12.400 0v12.800c0 .9-.95 1.420-1.700.95L14.300 15c-.75-.46-.75-1.540 0-2l10-6.350c.75-.47 1.700.05 1.700.95z"/></svg></button>
     <button id="play" aria-label="Play or pause"><svg viewBox="0 0 28 28"><path id="playIcon"/></svg></button>
     <button id="next" aria-label="Next song"><svg viewBox="0 0 28 28"><path d="M14.400 7.600v12.800c0 .9.95 1.420 1.700.95l10-6.350c.75-.46.75-1.540 0-2l-10-6.350c-.75-.47-1.700.05-1.700.95zM2 7.600v12.800c0 .9.95 1.420 1.700.95l10-6.350c.75-.46.75-1.540 0-2l-10-6.350C2.950 6.180 2 6.700 2 7.600z"/></svg></button>
   </div>
-  <div id="dots"></div>
 </main>
 
-<section id="idle" hidden><p id="date"></p><div id="clock"></div></section>
+<section id="idle" class="page" hidden><div class="dial"></div><p id="date" class="words"></p><div id="clock" class="words"></div></section>
 
 <section id="setup" hidden><div>
   <img src="icon.png" alt="">
@@ -227,95 +167,81 @@ body[data-view=print].night { --ink: #f3eee6; --soft: #978f85; --line: rgba(243,
   }
 
   // ---- Drawing ----
-  const VIEWS = ['record', 'print', 'cover'], all = q => document.querySelectorAll(q);
   const PLAY = 'M7.500 5.300v17.400c0 1.150 1.260 1.850 2.240 1.250l14-8.700c.93-.58.93-1.920 0-2.500l-14-8.700C8.760 3.450 7.500 4.150 7.500 5.300z';
   const PAUSE = 'M7.600 4.500h2.800c.9 0 1.600.7 1.600 1.600v15.800c0 .9-.7 1.600-1.600 1.600H7.600c-.9 0-1.600-.7-1.600-1.600V6.100c0-.9.7-1.600 1.600-1.600zm10 0h2.800c.9 0 1.600.7 1.600 1.600v15.800c0 .9-.7 1.600-1.600 1.600h-2.800c-.9 0-1.600-.7-1.600-1.600V6.100c0-.9.7-1.600 1.600-1.600z';
-  let now = null, seenAt = 0, artUrl = '', songId = '', upNext = null, swapping = false, held = null;
-  const night = () => { const h = new Date().getHours(); return h >= 19 || h < 7; };
+  let now = null, seenAt = 0, artUrl = '', songId = '', upNext = null, held = null;
   const names = item => item.artists?.map(a => a.name).join(', ') ?? item.show?.name ?? '';
   const clean = name => name.replace(/\s*[-(\[]\s*(\d{4}\s+)?(digital\s+)?remaster(ed)?(\s+\d{4})?(\s+version)?\s*[)\]]?\s*$/i, '');
-  const time = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const strong = t => Object.assign(document.createElement('strong'), { textContent: t });
 
-  $('dots').append(...VIEWS.map((v, i) => Object.assign(document.createElement('button'), { ariaLabel: ['Record', 'Print', 'Cover'][i], onclick: () => go(v) })));
-  function setView(v) {
-    document.body.dataset.view = v;
-    [...$('dots').children].forEach((d, i) => d.setAttribute('aria-pressed', VIEWS[i] === v));
-    drawScale(); tick();
+  // The dial, drawn once for each page. 500 units across, like the face of the radio next to it.
+  document.querySelectorAll('.dial').forEach(d => {
+    const at = (deg, rad) => [250 + rad * Math.sin(deg * Math.PI / 180), 250 - rad * Math.cos(deg * Math.PI / 180)].map(v => v.toFixed(2)).join(' ');
+    let fine = '', bold = '', nums = '';
+    for (let i = 0; i < 60; i++) i % 5 ? fine += `M${at(i * 6, 214)}L${at(i * 6, 224)}` : bold += `M${at(i * 6, 205)}L${at(i * 6, 224)}`;
+    for (let i = 1; i <= 12; i++) { const [x, y] = at(i * 30, 173).split(' '); nums += `<text x="${x}" y="${+y + 15.5}" font-size="44">${i}</text>`; }
+    d.innerHTML = `<div class="face"></div><svg viewBox="0 0 500 500" aria-hidden="true">
+      <path d="${fine}" stroke="#4a2c1a" stroke-width="1.800"/><path d="${bold}" stroke="#2b1610" stroke-width="4.500"/>${nums}
+      <rect x="209" y="323" width="82" height="29" rx="14.500" fill="none" stroke="#2b1610" stroke-width="1.800"/><text class="day" x="250" y="343.500" font-size="17" style="letter-spacing:.04em"></text>
+      <g class="hand h"><path d="M244 262V140a6 6 0 0 1 12 0v122z" fill="#2b1610"/></g>
+      <g class="hand m"><path d="M246.200 266V52a3.800 3.800 0 0 1 7.600 0v214z" fill="#2b1610"/></g>
+      <g class="hand s"><path d="M248.600 306V36h2.800v270z" fill="#c4371d"/></g></svg><div class="cap"></div>`;
+  });
+  function turnHands() {
+    const d = new Date(), sec = d.getSeconds() + d.getMilliseconds() / 1000, min = d.getMinutes() + sec / 60, hr = d.getHours() % 12 + min / 60;
+    document.querySelectorAll('.dial').forEach(el => { if (el.offsetParent) for (const [k, deg] of [['h', hr * 30], ['m', min * 6], ['s', sec * 6]]) el.querySelector('.' + k).setAttribute('transform', `rotate(${deg.toFixed(2)} 250 250)`); });
   }
-  function go(v) {
-    if (v === document.body.dataset.view) return;
-    store.set('view', v);
-    document.startViewTransition ? document.startViewTransition(() => setView(v)) : setView(v);
-  }
+  let drawn = 0;   // About 20 steps a second: smooth enough for a sweep hand, light enough to leave on all night.
+  (function sweep(t = 0) { if (t - drawn > 48) { drawn = t; turnHands(); } requestAnimationFrame(sweep); })();
 
-  // Three plain sentences, like the small print of a 1960s car ad.
   function drawCopy() {
     if (!now) return;
-    const { album, track_number: n, duration_ms } = now.item, year = album?.release_date?.slice(0, 4), out = [];
-    const strong = t => Object.assign(document.createElement('strong'), { textContent: t });
-    out.push(strong(names(now.item) + '.'), ' ');
-    if (album?.album_type === 'single') out.push(`A single${year ? ' from ' + year : ''}. `);
-    else if (album) out.push(`${n ? `Track ${n} of ${album.total_tracks} on` : 'From'} ${clean(album.name)}${year ? ', ' + year : ''}. `);
-    if (upNext) out.push('Next, ', strong(clean(upNext.name)), names(upNext) ? ` by ${names(upNext)}.` : '.');
-    $('copy').replaceChildren(...out);
+    const { album, track_number: n } = now.item, year = album?.release_date?.slice(0, 4);
+    const line = album?.album_type === 'single' ? `A single${year ? ' from ' + year : ''}.`
+      : album ? `${n ? `Track ${n} of ${album.total_tracks} on` : 'From'} ${clean(album.name)}${year ? ', ' + year : ''}.` : '';
+    $('about').replaceChildren(strong(names(now.item)), line);
+    upNext ? $('after').replaceChildren('Next', strong(clean(upNext.name)), names(upNext)) : $('after').replaceChildren();
   }
 
-  // The colour that a cover is remembered by: its strongest hue, or a warm grey if it has none.
-  function toneOf(img) {
-    try {
-      const c = document.createElement('canvas'); c.width = c.height = 40;
-      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 40, 40);
-      const d = x.getImageData(0, 0, 40, 40).data, bins = Array.from({ length: 18 }, () => [0, 0, 0, 0]);
-      for (let i = 0; i < d.length; i += 4) {
-        const [r, g, b] = [d[i], d[i + 1], d[i + 2]], hi = Math.max(r, g, b), lo = Math.min(r, g, b), s = hi - lo;
-        if (s < 18) continue;
-        const h = (hi === r ? (g - b) / s + 6 : hi === g ? (b - r) / s + 2 : (r - g) / s + 4) % 6, w = s * s, k = bins[Math.floor(h * 3) % 18];
-        k[0] += w; k[1] += r * w; k[2] += g * w; k[3] += b * w;
-      }
-      const top = bins.sort((a, b) => b[0] - a[0])[0];
-      return top[0] > 40000 ? `rgb(${top.slice(1).map(v => Math.round(v / top[0])).join(' ')})` : '#6f655c';
-    } catch { return '#6a5646'; }
+  // One line if it can be big, otherwise the biggest size that sets in two.
+  function fitTitle() {
+    const t = $('title'), room = t.clientWidth, set = f => t.style.setProperty('--fit', f); if (!room) return;
+    t.style.whiteSpace = 'nowrap'; set(1);
+    const one = room / t.scrollWidth * .995; t.style.whiteSpace = '';
+    if (t.scrollWidth <= room) { t.style.whiteSpace = 'nowrap'; if (t.scrollWidth <= room) return; }
+    if (one >= .66) { t.style.whiteSpace = 'nowrap'; return set(one); }
+    t.style.whiteSpace = '';
+    for (let f = .74; f > .3; f -= .04) { set(f); if (t.clientHeight < parseFloat(getComputedStyle(t).fontSize) * 2.3 && t.scrollWidth <= room) return; }
   }
+
   function loadArt(url) {
     if (url === artUrl) return;
     artUrl = url;
-    const put = (img, tone) => {
+    const img = Object.assign(new Image(), { className: 'art', alt: '', src: url });
+    img.decode().catch(() => {}).then(() => {
       if (artUrl !== url) return;
-      document.body.style.setProperty('--tone', tone);
-      all('.art').forEach(old => {   // Crossfade: the new cover settles over the old one.
-        const fresh = old.cloneNode(); fresh.className = 'art'; fresh.style.cssText = 'position:absolute;inset:0;height:100%'; fresh.src = url;
-        if (old.dataset.gone) return;
-        old.dataset.gone = 1; old.after(fresh); delete fresh.dataset.gone;
-        fresh.decode().catch(() => {}).then(() => { fresh.classList.add('in'); setTimeout(() => old.remove(), 900); });
-      });
-    };
-    const img = new Image(); img.crossOrigin = 'anonymous';
-    img.onload = () => put(img, toneOf(img));
-    img.onerror = () => { const plain = new Image(); plain.onload = () => put(plain, '#6a5646'); plain.src = url; };
-    img.src = url;
+      const old = [...$('cover').children]; $('cover').append(img); img.offsetWidth; img.classList.add('in');
+      setTimeout(() => old.forEach(o => o.remove()), 1000);
+    });
   }
 
   function draw(s) {
     const item = s?.item;
-    if (!item) { now = null; songId = ''; document.body.classList.remove('playing'); show('idle'); return; }
+    if (!item) { now = null; songId = ''; show('idle'); tick(); return; }
     const first = !songId; now = s; seenAt = Date.now();
     show('player');
-    document.body.classList.toggle('playing', s.is_playing);
     $('playIcon').setAttribute('d', s.is_playing ? PAUSE : PLAY);
     if (songId !== item.uri) {
       songId = item.uri; upNext = null;
-      const name = clean(item.name), wide = [...name].reduce((n, c) => n + (c > '\u2e80' ? 1.9 : 1), 0);
       const fill = () => {
-        document.body.style.setProperty('--fit', wide < 14 ? 1.25 : wide < 24 ? 1 : wide < 40 ? .74 : .56);
-        all('.title').forEach(t => t.textContent = name + (t.classList.contains('stop') && !/[.!?。！？・…)\]]$/.test(name) ? '.' : ''));
-        all('.who').forEach(w => w.textContent = names(item));
-        const images = item.album?.images ?? item.images ?? item.show?.images ?? [];
+        if (!now) return;
+        const name = clean(now.item.name), images = now.item.album?.images ?? now.item.images ?? now.item.show?.images ?? [];
+        $('title').textContent = name + (/[.!?。！？・…)\]]$/.test(name) ? '' : '.');
         const art = [...images].sort((a, b) => (b.width || 0) - (a.width || 0))[0]?.url;
         if (art) loadArt(art);
-        drawCopy(); drawScale();
+        drawCopy(); fitTitle(); drawScale(); document.body.classList.remove('changing');
       };
-      // A new song lifts the arm, changes the record, then sets the arm down.
-      if (first) fill(); else { swapping = true; setTimeout(fill, 500); setTimeout(() => { swapping = false; tick(); }, 1500); }
+      if (first) fill(); else { document.body.classList.add('changing'); setTimeout(fill, 350); }
       lookAhead(item.uri);
     }
     tick();
@@ -324,40 +250,41 @@ body[data-view=print].night { --ink: #f3eee6; --soft: #978f85; --line: rgba(243,
     try {
       const r = await api('/queue'); if (!r.ok) return;
       const q = (await r.json()).queue?.[0];
-      if (q && songId === uri) { upNext = q; drawCopy(); }
+      if (q && songId === uri) { upNext = q; if (!document.body.classList.contains('changing')) drawCopy(); }
     } catch {}
   }
 
-  // The tuning scale from a radio: a line every 5 seconds, a number every minute.
-  function drawScale() {
-    const w = $('scale').clientWidth; if (!now || !w) return;
-    const total = now.item.duration_ms / 1000, step = total > 1500 ? 60 : 5;
+  // A radio's tuning scale: twelve small lines to each number.
+  function ruler(svg, count, label) {
+    const w = svg.clientWidth; if (!w) return;
     let small = '', big = '', nums = '';
-    for (let i = 0; i * step <= total; i++) {
-      const x = (Math.round(i * step / total * (w - 1)) + .5).toFixed(1), major = i % 12 === 0;
-      if (major) { big += `M${x} 20v20`; const t = i / 12 * step * 12 / 60; nums += `<text x="${x}" y="11" text-anchor="${i === 0 ? 'start' : w - x < 12 ? 'end' : 'middle'}">${t}</text>`; }
-      else small += `M${x} ${i % 6 === 0 ? 28 : 33}V40`;
+    for (let i = 0; i <= count; i++) {
+      const x = 1.25 + i / count * (w - 2.5);
+      if (i % 12) small += `M${x.toFixed(1)} ${i % 6 ? 43 : 36}V54`;
+      else { big += `M${x.toFixed(1)} 26V54`; nums += `<text x="${x.toFixed(1)}" y="15" text-anchor="${i === 0 ? 'start' : w - x < 14 ? 'end' : 'middle'}">${label(i / 12)}</text>`; }
     }
-    $('scale').innerHTML = `<rect width="${w}" height="44" fill="transparent"/><path d="${small}"/><path class="big" d="${big}"/>${nums}<rect id="needle" y="14" width="2.500" height="30" rx="1.250"/>`;
+    svg.innerHTML = `<rect width="${w}" height="58" fill="transparent"/><path d="${small}"/><path class="big" d="${big}"/>${nums}<rect class="needle" y="22" width="4" height="36"/>`;
   }
-  new ResizeObserver(() => { drawScale(); tick(); }).observe($('scale'));
-
-  // Tonearm geometry: the angle that puts the needle on the groove at radius r.
-  const D = Math.hypot(540, 310), L = 632, AIM = Math.atan2(310, -540) * 180 / Math.PI;
-  const armAngle = r => AIM - Math.acos((D * D + L * L - r * r) / (2 * D * L)) * 180 / Math.PI;
+  const point = (svg, part) => svg.querySelector('.needle')?.setAttribute('x', (part * (svg.clientWidth - 4)).toFixed(1));
+  function drawScale() {   // 5 seconds a line, a number each minute; long shows go by the minute.
+    if (!now) return;
+    const total = now.item.duration_ms / 1000, step = total > 1500 ? 60 : 5, count = total / step;
+    ruler($('scale'), Math.max(1, count), i => i * step * 12 / 60);
+  }
+  new ResizeObserver(() => { fitTitle(); drawScale(); tick(); }).observe($('scale'));
+  document.fonts?.ready.then(fitTitle);
 
   function tick() {
     if (now?.item) {
-      const total = now.item.duration_ms, at = Math.min(total, held != null ? held * total : now.progress_ms + (now.is_playing ? Date.now() - seenAt : 0)), part = at / total || 0;
-      all('.bar b').forEach(b => b.style.transform = `scaleX(${part})`);
-      all('.at').forEach(t => t.textContent = time(at)); all('.left').forEach(t => t.textContent = '-' + time(total - at));
-      $('needle')?.setAttribute('x', (part * ($('scale').clientWidth - 1) - 1.25).toFixed(1));
-      $('arm').style.transform = `rotate(${(now.is_playing && !swapping ? armAngle(424 - part * 240) : 92).toFixed(2)}deg)`;
+      const total = now.item.duration_ms, at = Math.min(total, held != null ? held * total : now.progress_ms + (now.is_playing ? Date.now() - seenAt : 0));
+      point($('scale'), at / total || 0);
     }
     const d = new Date();
-    document.body.classList.toggle('night', night());
+    const h = d.getHours(); document.body.classList.toggle('night', h >= 19 || h < 7);
+    document.querySelectorAll('.day').forEach(t => t.textContent = d.toLocaleDateString('en', { weekday: 'short' }).toUpperCase() + ' ' + d.getDate());
     $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
-    $('date').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    $('date').textContent = d.toLocaleDateString([], { weekday: 'long' }) + '.\n';
+    $('date').append(Object.assign(document.createElement('span'), { textContent: d.toLocaleDateString([], { month: 'long', day: 'numeric' }) + '.' }));
   }
 
   // ---- Following Spotify ----
@@ -394,31 +321,30 @@ body[data-view=print].night { --ink: #f3eee6; --soft: #978f85; --line: rgba(243,
     later(450);
   }
 
-  // ---- Touch: tap for controls, swipe to change the look, drag the progress to seek ----
+  // ---- Touch: tap for controls, drag the scale to seek ----
   let awake, from = null;
   const wake = () => { document.body.classList.add('awake'); clearTimeout(awake); awake = setTimeout(() => document.body.classList.remove('awake'), 5000); };
-  $('player').addEventListener('pointerdown', e => {
-    keepOn();
-    const bar = e.target.closest('.bar, #scale');
-    from = { x: e.clientX, y: e.clientY, bar, button: e.target.closest('button') };
-    if (bar) { bar.setPointerCapture(e.pointerId); bar.classList.add('held'); drag(e); }
-  });
   function drag(e) {
     if (!from?.bar || !now) return;
-    const b = from.bar.getBoundingClientRect(); held = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)); wake(); tick();
+    const b = $('scale').getBoundingClientRect(); held = Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)); tick();
   }
+  $('player').addEventListener('pointerdown', e => {
+    keepOn();
+    const bar = e.target.closest('#scale');
+    from = { bar, button: e.target.closest('button') };
+    if (bar) { bar.setPointerCapture(e.pointerId); drag(e); }
+  });
   $('player').addEventListener('pointermove', drag);
-  $('player').addEventListener('pointerup', e => {
+  $('player').addEventListener('pointerup', () => {
     if (!from) return;
-    const dx = e.clientX - from.x, dy = e.clientY - from.y, { bar, button } = from; from = null;
+    const { bar, button } = from; from = null;
     if (bar) {
-      bar.classList.remove('held');
       if (now && held != null) { const ms = Math.round(held * now.item.duration_ms); now.progress_ms = ms; seenAt = Date.now(); held = null; command('/seek?position_ms=' + ms, 'PUT'); }
     } else if (button) wake();
-    else if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) go(VIEWS[(VIEWS.indexOf(document.body.dataset.view) + (dx < 0 ? 1 : 2)) % 3]);
-    else if (Math.abs(dx) + Math.abs(dy) < 14) document.body.classList.contains('awake') ? (clearTimeout(awake), document.body.classList.remove('awake')) : wake();
+    else if (document.body.classList.contains('awake')) { clearTimeout(awake); document.body.classList.remove('awake'); }
+    else wake();
   });
-  $('player').addEventListener('pointercancel', () => { from?.bar?.classList.remove('held'); from = held = null; });
+  $('player').addEventListener('pointercancel', () => { from = held = null; });
   document.addEventListener('pointerup', () => keepOn());
   document.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) wake(); });
   $('prev').onclick = () => command('/previous', 'POST');
@@ -427,7 +353,7 @@ body[data-view=print].night { --ink: #f3eee6; --soft: #978f85; --line: rgba(243,
     if (!now) return;
     const playing = now.is_playing;
     now.progress_ms += playing ? Date.now() - seenAt : 0; seenAt = Date.now(); now.is_playing = !playing;   // Answer the tap at once; Spotify confirms a moment later.
-    document.body.classList.toggle('playing', !playing); $('playIcon').setAttribute('d', playing ? PLAY : PAUSE); tick();
+    $('playIcon').setAttribute('d', playing ? PLAY : PAUSE); tick();
     command(playing ? '/pause' : '/play', 'PUT');
   };
 
@@ -439,6 +365,14 @@ body[data-view=print].night { --ink: #f3eee6; --soft: #978f85; --line: rgba(243,
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepOn(); if (store.get('refresh')) poll(); } });
 
+  // ---- Fill the screen, status bar and all, when the page comes up slightly short ----
+  function fillScreen() {
+    const flat = innerWidth > innerHeight, long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height), full = flat ? short : long;
+    const gap = full - innerHeight, whole = innerWidth === (flat ? long : short);
+    document.documentElement.style.setProperty('--full', navigator.standalone && whole && gap > 0 && gap < 60 ? full + 'px' : '100%');
+  }
+  addEventListener('resize', fillScreen); fillScreen();
+
   // ---- Start ----
   function setup(text = '') {
     clearTimeout(timer);
@@ -449,7 +383,6 @@ body[data-view=print].night { --ink: #f3eee6; --soft: #978f85; --line: rgba(243,
   $('copyUri').onclick = async () => { try { await navigator.clipboard.writeText(REDIRECT); $('copyUri').textContent = 'Copied'; } catch { $('msg').textContent = 'Press and hold the address to copy it.'; } };
 
   async function start() {
-    setView(VIEWS.includes(store.get('view')) ? store.get('view') : 'record');
     setInterval(tick, 1000); tick(); keepOn();
     const q = new URLSearchParams(location.search);
     if (q.has('code') || q.has('error')) {

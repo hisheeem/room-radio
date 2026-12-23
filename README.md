@@ -1,10 +1,10 @@
 # Room radio
 
 A full-screen display for whatever Spotify is playing, made for an iPad on a stand.
-Three looks: a record whose arm follows the song, a plain print ad, and the cover edge to edge.
-When nothing is playing, it is a clock.
+The cover and a brass clock sit on a tan panel, with the title and a radio tuning scale on walnut below.
+When nothing is playing, the clock takes over.
 
-Tap for controls, swipe to change the look, drag the progress to seek.
+Tap for controls, drag the scale to seek.
 
 Open the page, add it to the Home Screen, open it from there and follow the steps.
 It needs a Client ID from a Spotify developer app. Sign-in happens in the browser, and nothing is sent anywhere but Spotify.
