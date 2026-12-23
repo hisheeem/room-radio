@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Room radio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#d2bd90">
+<meta name="theme-color" content="#dac59c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,70 +14,58 @@
 <style>
 @font-face { font-family: Inter; font-weight: 100 900; src: url(inter.woff2) format("woff2"); font-display: swap; }
 
-/* Two-tone, like a 1960s radio: a warm jacket tan above, the cabinet's walnut below, a brass inlay between.
+/* Flat colour only: the tan of an old record jacket over the walnut of the radio. No gradients, no shadows.
    The tan sits at the top on purpose: iPadOS always draws its status bar there in white, and on tan it nearly vanishes. */
-:root { --m: clamp(26px, 4.4vw, 56px); --t: max(var(--m), calc(env(safe-area-inset-top) + 20px)); --r: max(var(--m), env(safe-area-inset-right)); --b: max(calc(var(--m) * .72), env(safe-area-inset-bottom)); --l: max(var(--m), env(safe-area-inset-left)); --ease: cubic-bezier(.32, .72, 0, 1);
-  --band: 39.5vh; --tan-hi: #dccaa0; --tan: #cdb788; --ink: #2b1610; --soft: #67492f; --cream: #f3e4c6; --brass: #d6aa69; --red: #d6452a; }
-.night { --tan-hi: #ccb78a; --tan: #b9a172; --soft: #59402a; }
+:root { --m: clamp(26px, 4.6vw, 58px); --t: max(var(--m), calc(env(safe-area-inset-top) + 22px)); --r: max(var(--m), env(safe-area-inset-right)); --b: max(calc(var(--m) * .72), env(safe-area-inset-bottom)); --l: max(var(--m), env(safe-area-inset-left)); --ease: cubic-bezier(.32, .72, 0, 1);
+  --band: 38vh; --tan: #dac59c; --walnut: #2f1810; --soft: #7a5b3d; --cream: #f5e8cf; --dim: #8f6d4e; --red: #f0593a; }
+html.night, .night { --tan: #cbb387; --soft: #6d4f34; }
 * { box-sizing: border-box; min-width: 0; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
-html { background: #28120b; }   /* iPadOS can make a Home Screen page a little too short. What shows below it is this, the walnut's own colour. */
-body { background: var(--tan); color: var(--ink); font: 400 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; -webkit-font-smoothing: antialiased;
+html { background: var(--walnut); } html.clock { background: var(--tan); }
+body { background: var(--tan); color: var(--walnut); font: 400 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; -webkit-font-smoothing: antialiased;
   user-select: none; -webkit-user-select: none; touch-action: none; }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 img { display: block; }
 
-.page { position: fixed; inset: 0 0 auto; height: var(--full, 100%); background: radial-gradient(120% 130% at 30% 0, var(--tan-hi), var(--tan) 70%); }
-.page::before { content: ""; position: absolute; inset: auto 0 0; height: var(--band); background: linear-gradient(transparent 45%, #28120b 97%), radial-gradient(120% 170% at 30% 0, #4a261a, #32180f 48%, #231009);
-  box-shadow: inset 0 1px 0 #1b0b06, 0 -5px 0 -1px #a97b42, 0 -5px 0 0 #6d4a24; }
-.page::after { content: ""; position: absolute; inset: auto 0 var(--band); height: 4px; background: linear-gradient(90deg, #8d6431, #e9cc93 18%, #b98a4c 38%, #f3dcab 56%, #a87a3f 76%, #dcb878 92%, #8d6431); }
+.page { position: fixed; inset: 0 0 auto; height: var(--full, 100%); background: var(--tan); }
+#player::before { content: ""; position: absolute; inset: auto 0 0; height: var(--band); background: var(--walnut); }
 .top, .low { position: absolute; left: var(--l); right: var(--r); }
 .top { top: var(--t); bottom: calc(var(--band) + var(--m) * .72); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: clamp(20px, 2.9vw, 40px); }
 .low { height: var(--band); bottom: 0; padding-bottom: var(--b); display: flex; flex-direction: column; justify-content: flex-end; color: var(--cream); z-index: 1; }
 
-#cover { position: relative; height: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 2px; background: rgba(43,22,16,.14); box-shadow: 0 1px 2px rgba(43,22,16,.5), 0 14px 26px -8px rgba(43,22,16,.55); }
+#cover { position: relative; height: 100%; aspect-ratio: 1; overflow: hidden; border-radius: clamp(8px, 1vw, 12px); background: rgba(47,24,16,.12); }
 .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s ease; } .art.in { opacity: 1; }
 #copy { display: flex; flex-direction: column; justify-content: space-between; margin-block: -.25em; font-size: clamp(17px, 1.72vw, 24px); line-height: 1.32; letter-spacing: -.014em; color: var(--soft); text-wrap: pretty; overflow-wrap: anywhere; }
-#copy strong { display: block; font-weight: 650; color: var(--ink); }
+#copy strong { display: block; font-weight: 600; color: var(--walnut); }
 #copy p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 #copy, #title { transition: opacity .35s ease; } .changing #copy, .changing #title { opacity: 0; }
-h1 { font-weight: 700; }
+h1 { font-weight: 600; }
 #title { margin: auto 0 auto -.045em; font-size: calc(8.6vw * var(--fit, 1)); line-height: 1.02; letter-spacing: -.045em; padding-bottom: .06em; text-wrap: balance; }
 .scale { flex: none; display: block; width: 100%; height: 58px; overflow: visible; cursor: pointer; }
-.scale path { fill: none; stroke: #8c6338; stroke-width: 1.5; } .scale .big { stroke: var(--brass); stroke-width: 2.5; }
-.scale text { font-size: 17px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; fill: var(--brass); }
-.needle { fill: #ee5533; filter: drop-shadow(0 0 5px rgba(238,85,51,.55)); }
+.scale path { fill: none; stroke: var(--dim); stroke-width: 2; stroke-linecap: round; } .scale .big { stroke: var(--cream); }
+.scale text { font-size: 17px; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums; fill: var(--cream); }
+.needle { fill: var(--red); }
 
-/* ---------- The dial: spun brass, the light standing still on it ---------- */
-.dial { position: relative; height: 100%; aspect-ratio: 1; border-radius: 50%; container-type: size;
-  background: conic-gradient(from 18deg, #7b5426, #f5deac 8%, #c4965a 15%, #8a602d 27%, #e2bf82 39%, #a47538 46%, #6f4a20 55%, #f0d49c 64%, #b98a4b 72%, #805728 83%, #d9b374 93%, #7b5426);
-  box-shadow: 0 1px 2px rgba(43,22,16,.6), 0 16px 30px -8px rgba(43,22,16,.6); }
-.dial::before { content: ""; position: absolute; inset: 2.1%; border-radius: 50%; background: linear-gradient(155deg, #5a3a18, #c79a5c 48%, #ffeec7); }
-.dial .face { position: absolute; inset: 3.3%; border-radius: 50%; box-shadow: inset 0 1.6cqh 3.2cqh rgba(60,34,14,.42), inset 0 0 0 .3cqh rgba(60,34,14,.5);
-  background: radial-gradient(circle, transparent 42%, rgba(120,84,40,.10) 42.300% 42.700%, transparent 43%),
-    conic-gradient(from 30deg, #e2cb99, #f6e7c3 9%, #dcc38e 20%, #cfb47d 30%, #ecd8aa 42%, #dcc492 52%, #f3e2ba 60%, #d9bf89 70%, #cdb17a 80%, #e8d3a4 91%, #e2cb99); }
-.dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.dial text { fill: #2b1610; font-weight: 600; text-anchor: middle; letter-spacing: -.03em; }
-.dial .hand { filter: drop-shadow(0 1.500px 1.200px rgba(43,22,16,.42)); }
-.dial .cap { position: absolute; inset: 44.300%; border-radius: 50%; background: conic-gradient(from 200deg, #8d6431, #f6e0b0 10%, #b98a4c 22%, #855b2a 34%, #e8c88e 48%, #a87a3f 60%, #7a5325 72%, #efd39c 88%, #8d6431); box-shadow: 0 .8cqh 1.6cqh rgba(43,22,16,.5), inset 0 0 0 .25cqh rgba(255,240,208,.5); }
+/* ---------- The dial ---------- */
+.dial { height: 100%; aspect-ratio: 1; }
+.dial svg { display: block; width: 100%; height: 100%; }
+.dial text { fill: var(--cream); font-size: 45px; font-weight: 500; text-anchor: middle; letter-spacing: -.02em; }
+.dial line { stroke-linecap: round; }
 
-#controls { position: absolute; z-index: 2; right: var(--r); bottom: calc(var(--b) + 76px); display: flex; gap: 4px; padding: 6px; border-radius: 99px; background: linear-gradient(#f6e9cd, #e3cd9f); color: var(--ink); box-shadow: 0 10px 24px rgba(0,0,0,.4), inset 0 0 0 .5px #fff6; opacity: 0; pointer-events: none; translate: 0 8px; transition: opacity .3s ease, translate .45s var(--ease); }
+#controls { position: absolute; z-index: 2; right: var(--r); bottom: calc(var(--b) + 76px); display: flex; gap: 4px; padding: 6px; border-radius: 99px; background: var(--cream); color: var(--walnut); opacity: 0; pointer-events: none; translate: 0 8px; transition: opacity .3s ease, translate .45s var(--ease); }
 .awake #controls { opacity: 1; pointer-events: auto; translate: 0; }
 #controls button { width: 62px; height: 54px; display: grid; place-items: center; border-radius: 99px; transition: scale .3s var(--ease); } #controls button:active { scale: .88; }
 #controls svg { width: 29px; height: 29px; fill: currentColor; } #play svg { width: 33px; height: 33px; }
 
 /* ---------- Clock ---------- */
-#idle { --band: 40vh; }
-#idle .dial { position: absolute; z-index: 1; height: auto; width: min(80vh, 52vw); left: calc(var(--l) + .6vw); top: 50%; transform: translateY(-49%); }
-#idle .words { position: absolute; left: calc(var(--l) + min(80vh, 52vw) + 5vw); right: var(--r); }
-#date { bottom: calc(var(--band) + 3.6vh); font-size: clamp(26px, 4.3vw, 62px); font-weight: 700; line-height: 1.08; letter-spacing: -.04em; white-space: pre-line; } #date span { color: var(--soft); }
-#clock { bottom: calc(var(--band) - 3.4vh); transform: translateY(100%); margin-left: -.045em; font-size: min(13.2vw, 25vh); font-weight: 700; line-height: .92; letter-spacing: -.055em; font-variant-numeric: tabular-nums; color: var(--cream); }
+#idle .dial { position: absolute; height: auto; width: min(82vh, 56vw); left: calc(var(--l) + 1vw); top: 50%; transform: translateY(-48.500%); }
+#date { position: absolute; left: calc(var(--l) + min(82vh, 56vw) + 5vw); right: var(--r); top: 50%; transform: translateY(-46%); font-size: min(3.9vw, 5.8vh); font-weight: 600; line-height: 1.14; letter-spacing: -.035em; white-space: pre-line; } #date span { color: var(--soft); }
 
 @media (orientation: portrait) {
   .page { --band: 31vh; } .top { grid-template: auto minmax(0, 1fr) / 1.45fr 1fr; row-gap: 3vh; } #cover, .top .dial { width: 100%; height: auto; align-self: center; } #copy { grid-row: 2; grid-column: 1 / -1; font-size: 3.1vw; } #title { font-size: calc(12vw * var(--fit, 1)); }
-  #idle .dial { width: 82vw; left: 9vw; top: 6vh; transform: none; } #idle { --band: 26vh; } #idle .words { left: var(--l); } #clock { font-size: 17vh; }
+  #idle .dial { width: 84vw; left: 8vw; top: 9vh; transform: none; } #date { left: 8vw; top: auto; bottom: 9vh; transform: none; font-size: 8vw; }
 }
 
 /* ---------- First run ---------- */
@@ -103,7 +91,7 @@ h1 { font-weight: 700; }
   </div>
 </main>
 
-<section id="idle" class="page" hidden><div class="dial"></div><p id="date" class="words"></p><div id="clock" class="words"></div></section>
+<section id="idle" class="page" hidden><div class="dial"></div><p id="date"></p></section>
 
 <section id="setup" hidden><div>
   <img src="icon.png" alt="">
@@ -126,7 +114,7 @@ h1 { font-weight: 700; }
     get: k => { try { return localStorage.getItem('rr_' + k); } catch { return null; } },
     set: (k, v) => { try { v == null ? localStorage.removeItem('rr_' + k) : localStorage.setItem('rr_' + k, v); } catch {} },
   };
-  const show = name => { ['player', 'idle', 'setup'].forEach(i => $(i).hidden = i !== name); };
+  const show = name => { ['player', 'idle', 'setup'].forEach(i => $(i).hidden = i !== name); document.documentElement.classList.toggle('clock', name === 'idle'); };
   let noteTimer;
   const note = text => { $('note').textContent = text; $('note').hidden = false; clearTimeout(noteTimer); noteTimer = setTimeout(() => $('note').hidden = true, 5000); };
 
@@ -174,18 +162,19 @@ h1 { font-weight: 700; }
   const clean = name => name.replace(/\s*[-(\[]\s*(\d{4}\s+)?(digital\s+)?remaster(ed)?(\s+\d{4})?(\s+version)?\s*[)\]]?\s*$/i, '');
   const strong = t => Object.assign(document.createElement('strong'), { textContent: t });
 
-  // The dial, drawn once for each page. 500 units across, like the face of the radio next to it.
+  // The dial, drawn once for each page.
   document.querySelectorAll('.dial').forEach(d => {
-    const at = (deg, rad) => [250 + rad * Math.sin(deg * Math.PI / 180), 250 - rad * Math.cos(deg * Math.PI / 180)].map(v => v.toFixed(2)).join(' ');
-    let fine = '', bold = '', nums = '';
-    for (let i = 0; i < 60; i++) i % 5 ? fine += `M${at(i * 6, 214)}L${at(i * 6, 224)}` : bold += `M${at(i * 6, 205)}L${at(i * 6, 224)}`;
-    for (let i = 1; i <= 12; i++) { const [x, y] = at(i * 30, 173).split(' '); nums += `<text x="${x}" y="${+y + 15.5}" font-size="44">${i}</text>`; }
-    d.innerHTML = `<div class="face"></div><svg viewBox="0 0 500 500" aria-hidden="true">
-      <path d="${fine}" stroke="#4a2c1a" stroke-width="1.800"/><path d="${bold}" stroke="#2b1610" stroke-width="4.500"/>${nums}
-      <rect x="209" y="323" width="82" height="29" rx="14.500" fill="none" stroke="#2b1610" stroke-width="1.800"/><text class="day" x="250" y="343.500" font-size="17" style="letter-spacing:.04em"></text>
-      <g class="hand h"><path d="M244 262V140a6 6 0 0 1 12 0v122z" fill="#2b1610"/></g>
-      <g class="hand m"><path d="M246.200 266V52a3.800 3.800 0 0 1 7.600 0v214z" fill="#2b1610"/></g>
-      <g class="hand s"><path d="M248.600 306V36h2.800v270z" fill="#c4371d"/></g></svg><div class="cap"></div>`;
+    const at = (deg, rad) => [250 + rad * Math.sin(deg * Math.PI / 180), 250 - rad * Math.cos(deg * Math.PI / 180)].map(v => v.toFixed(2));
+    let ticks = '', nums = '';
+    for (let i = 0; i < 60; i++) {
+      const [a, b] = at(i * 6, i % 5 ? 226 : 217), [x, y] = at(i * 6, 232);
+      ticks += `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="var(${i % 5 ? '--dim' : '--cream'})" stroke-width="${i % 5 ? 2.5 : 4}"/>`;
+    }
+    for (let i = 1; i <= 12; i++) { const [x, y] = at(i * 30, 182); nums += `<text x="${x}" y="${(+y + 16).toFixed(2)}">${i}</text>`; }
+    // Hands: a thin stem, then a rounded bar.
+    const hand = (k, end, w) => `<g class="${k}" stroke="var(--cream)"><line x1="250" y1="250" x2="250" y2="200" stroke-width="5"/><line x1="250" y1="208" x2="250" y2="${end}" stroke-width="${w}"/></g>`;
+    d.innerHTML = `<svg viewBox="0 0 500 500" aria-hidden="true"><circle cx="250" cy="250" r="249" fill="var(--walnut)"/>${ticks}${nums}${hand('h', 138, 14)}${hand('m', 58, 14)}
+      <circle cx="250" cy="250" r="9" fill="var(--cream)"/><g class="s"><line x1="250" y1="284" x2="250" y2="30" stroke="var(--red)" stroke-width="3"/></g><circle cx="250" cy="250" r="6" fill="var(--red)"/><circle cx="250" cy="250" r="2.500" fill="var(--walnut)"/></svg>`;
   });
   function turnHands() {
     const d = new Date(), sec = d.getSeconds() + d.getMilliseconds() / 1000, min = d.getMinutes() + sec / 60, hr = d.getHours() % 12 + min / 60;
@@ -196,9 +185,8 @@ h1 { font-weight: 700; }
 
   function drawCopy() {
     if (!now) return;
-    const { album, track_number: n } = now.item, year = album?.release_date?.slice(0, 4);
-    const line = album?.album_type === 'single' ? `A single${year ? ' from ' + year : ''}.`
-      : album ? `${n ? `Track ${n} of ${album.total_tracks} on` : 'From'} ${clean(album.name)}${year ? ', ' + year : ''}.` : '';
+    const { album } = now.item, year = album?.release_date?.slice(0, 4);
+    const line = album ? clean(album.name) + (year ? ', ' + year : '') : '';
     $('about').replaceChildren(strong(names(now.item)), line);
     upNext ? $('after').replaceChildren('Next', strong(clean(upNext.name)), names(upNext)) : $('after').replaceChildren();
   }
@@ -260,10 +248,10 @@ h1 { font-weight: 700; }
     let small = '', big = '', nums = '';
     for (let i = 0; i <= count; i++) {
       const x = 1.25 + i / count * (w - 2.5);
-      if (i % 12) small += `M${x.toFixed(1)} ${i % 6 ? 43 : 36}V54`;
-      else { big += `M${x.toFixed(1)} 26V54`; nums += `<text x="${x.toFixed(1)}" y="15" text-anchor="${i === 0 ? 'start' : w - x < 14 ? 'end' : 'middle'}">${label(i / 12)}</text>`; }
+      if (i % 12) small += `M${x.toFixed(1)} ${i % 6 ? 45 : 39}V54`;
+      else { big += `M${x.toFixed(1)} 28V54`; nums += `<text x="${x.toFixed(1)}" y="15" text-anchor="${i === 0 ? 'start' : w - x < 14 ? 'end' : 'middle'}">${label(i / 12)}</text>`; }
     }
-    svg.innerHTML = `<rect width="${w}" height="58" fill="transparent"/><path d="${small}"/><path class="big" d="${big}"/>${nums}<rect class="needle" y="22" width="4" height="36"/>`;
+    svg.innerHTML = `<rect width="${w}" height="58" fill="transparent"/><path d="${small}"/><path class="big" d="${big}"/>${nums}<rect class="needle" y="22" width="4" height="36" rx="2"/>`;
   }
   const point = (svg, part) => svg.querySelector('.needle')?.setAttribute('x', (part * (svg.clientWidth - 4)).toFixed(1));
   function drawScale() {   // 5 seconds a line, a number each minute; long shows go by the minute.
@@ -280,11 +268,11 @@ h1 { font-weight: 700; }
       point($('scale'), at / total || 0);
     }
     const d = new Date();
-    const h = d.getHours(); document.body.classList.toggle('night', h >= 19 || h < 7);
-    document.querySelectorAll('.day').forEach(t => t.textContent = d.toLocaleDateString('en', { weekday: 'short' }).toUpperCase() + ' ' + d.getDate());
-    $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
-    $('date').textContent = d.toLocaleDateString([], { weekday: 'long' }) + '.\n';
-    $('date').append(Object.assign(document.createElement('span'), { textContent: d.toLocaleDateString([], { month: 'long', day: 'numeric' }) + '.' }));
+    const h = d.getHours(); document.documentElement.classList.toggle('night', h >= 19 || h < 7);
+
+
+    $('date').textContent = d.toLocaleDateString([], { weekday: 'long' }) + '\n';
+    $('date').append(Object.assign(document.createElement('span'), { textContent: d.toLocaleDateString([], { month: 'long', day: 'numeric' }) }));
   }
 
   // ---- Following Spotify ----

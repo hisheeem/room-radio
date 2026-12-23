@@ -1,7 +1,7 @@
 # Room radio
 
 A full-screen display for whatever Spotify is playing, made for an iPad on a stand.
-The cover and a brass clock sit on a tan panel, with the title and a radio tuning scale on walnut below.
+The cover and a clock sit on a tan panel, with the title and a radio tuning scale on walnut below.
 When nothing is playing, the clock takes over.
 
 Tap for controls, drag the scale to seek.
