@@ -2,7 +2,7 @@
 
 A full-screen display for whatever Spotify is playing, made for an iPad on a stand.
 The cover and a clock sit on a tan panel, with the title and a radio tuning scale on walnut below.
-When nothing is playing, the clock takes over. From 1 to 8 am it dims to a dark clock.
+When nothing is playing, the clock takes over. From 1 to 8 am it dims to a dark clock. Colours follow the device's light or dark setting.
 Weather comes from [Open-Meteo](https://open-meteo.com), set to Charlotte.
 
 Tap for controls, drag the scale to seek.

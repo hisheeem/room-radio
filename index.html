@@ -14,18 +14,32 @@
 <style>
 @font-face { font-family: Inter; font-weight: 100 900; src: url(inter.woff2) format("woff2"); font-display: swap; }
 
+/* Typed, so that a change of theme fades every colour at once. */
+@property --tan { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --walnut { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --soft { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --cream { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --dim { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --red { syntax: "<color>"; inherits: true; initial-value: #000; }
+html { transition: --tan 1.2s ease, --walnut 1.2s ease, --ink 1.2s ease, --soft 1.2s ease, --cream 1.2s ease, --dim 1.2s ease, --red 1.2s ease; }
+
 /* Flat colour only: the tan of an old record jacket over the walnut of the radio. No gradients, no shadows.
    The tan sits at the top on purpose: iPadOS always draws its status bar there in white, and on tan it nearly vanishes. */
 :root { --m: clamp(26px, 4.6vw, 58px); --t: max(var(--m), calc(env(safe-area-inset-top) + 22px)); --r: max(var(--m), env(safe-area-inset-right)); --b: max(calc(var(--m) * .72), env(safe-area-inset-bottom)); --l: max(var(--m), env(safe-area-inset-left)); --ease: cubic-bezier(.32, .72, 0, 1);
-  --band: 38vh; --tan: #dac59c; --walnut: #2f1810; --soft: #7a5b3d; --cream: #f5e8cf; --dim: #8f6d4e; --red: #f0593a; }
+  --band: 38vh; --tan: #dac59c; --walnut: #2f1810; --ink: #2f1810; --soft: #7a5b3d; --cream: #f5e8cf; --dim: #8f6d4e; --red: #f0593a; }
 html.night, .night { --tan: #cbb387; --soft: #6d4f34; }
+/* Dark follows the iPad's own appearance setting. */
+@media (prefers-color-scheme: dark) {
+  :root, html.night { --tan: #000; --walnut: #1b0f0a; --ink: #d8b78e; --soft: #8c6848; --cream: #d8b78e; --dim: #543a28; --red: #dc5133; }
+  #cover { filter: brightness(.82); }
+}
 /* Asleep: 1 to 8 in the morning with nothing playing. A dim clock on black. */
-html.sleep { --tan: #000; --walnut: #000; --cream: #6e4a31; --dim: #2c1d13; --red: #7c2f1d; --soft: #46301f; }
-.sleep #date { color: #6e4a31; }
+html.sleep { --tan: #000; --walnut: #000; --ink: #6e4a31; --cream: #6e4a31; --dim: #2c1d13; --red: #7c2f1d; --soft: #46301f; }
 * { box-sizing: border-box; min-width: 0; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 html { background: var(--walnut); } html.clock { background: var(--tan); }
-body { background: var(--tan); color: var(--walnut); font: 400 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; -webkit-font-smoothing: antialiased;
+body { background: var(--tan); color: var(--ink); font: 400 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, sans-serif; -webkit-font-smoothing: antialiased;
   user-select: none; -webkit-user-select: none; touch-action: none; }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -33,17 +47,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 img { display: block; }
 
 .page { position: fixed; inset: 0 0 auto; height: var(--full, 100%); background: var(--tan); }
-#player::before { content: ""; position: absolute; inset: auto 0 0; height: var(--band); background: var(--walnut); }
+#band { position: absolute; inset: auto 0 0; height: var(--band); background: var(--walnut); }
 .top, .low { position: absolute; left: var(--l); right: var(--r); }
 .top { top: var(--t); bottom: calc(var(--band) + var(--m) * .72); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: clamp(20px, 2.9vw, 40px); }
 .low { height: var(--band); bottom: 0; padding-bottom: var(--b); display: flex; flex-direction: column; justify-content: flex-end; color: var(--cream); z-index: 1; }
 
 #cover { position: relative; height: 100%; aspect-ratio: 1; overflow: hidden; border-radius: clamp(8px, 1vw, 12px); background: rgba(47,24,16,.12); }
-.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s ease; } .art.in { opacity: 1; }
+.art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.06; transition: opacity 1s ease, scale 1.4s var(--ease); } .art.in { opacity: 1; scale: 1; }
 #copy { display: flex; flex-direction: column; justify-content: space-between; margin-block: -.25em; font-size: clamp(17px, 1.72vw, 24px); line-height: 1.32; letter-spacing: -.014em; color: var(--soft); text-wrap: pretty; overflow-wrap: anywhere; }
-#copy strong { display: block; font-weight: 600; color: var(--walnut); }
+#copy strong { display: block; font-weight: 600; color: var(--ink); }
 #copy p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
-#copy, #title { transition: opacity .35s ease; } .changing #copy, .changing #title { opacity: 0; }
+.changing #copy, .changing #title { opacity: 0; translate: 0 -10px; transition: opacity .32s ease, translate .32s ease-in; }
 h1 { font-weight: 600; }
 #title { margin: auto 0 auto -.045em; font-size: calc(8.6vw * var(--fit, 1)); line-height: 1.02; letter-spacing: -.045em; padding-bottom: .06em; text-wrap: balance; }
 .scale { flex: none; display: block; width: 100%; height: 58px; overflow: visible; cursor: pointer; }
@@ -65,12 +79,24 @@ h1 { font-weight: 600; }
 /* ---------- Clock ---------- */
 #idle .dial { position: absolute; height: auto; width: min(82vh, 56vw); left: calc(var(--l) + 1vw); top: 50%; transform: translateY(-48.500%); }
 #date { position: absolute; left: calc(var(--l) + min(82vh, 56vw) + 5vw); right: var(--r); top: 50%; transform: translateY(-46%); font-size: min(3.9vw, 5.8vh); font-weight: 600; line-height: 1.14; letter-spacing: -.035em; white-space: pre-line; } #date span { color: var(--soft); } #date small { display: block; margin-top: .7em; font-size: .6em; font-weight: 500; letter-spacing: -.02em; }
-#idle { transition: background-color 1.5s ease; }
+#idle { transition: translate 3s ease; }
 
 @media (orientation: portrait) {
   .page { --band: 31vh; } .top { grid-template: auto minmax(0, 1fr) / 1.45fr 1fr; row-gap: 3vh; } #cover, .top .dial { width: 100%; height: auto; align-self: center; } #copy { grid-row: 2; grid-column: 1 / -1; font-size: 3.1vw; } #title { font-size: calc(12vw * var(--fit, 1)); }
   #idle .dial { width: 84vw; left: 8vw; top: 9vh; transform: none; } #date { left: 8vw; top: auto; bottom: 9vh; transform: none; font-size: 8vw; }
 }
+
+/* ---------- Between the song and the clock: the dial itself grows and moves, and the rest makes way ---------- */
+.dial { view-transition-name: dial; } #cover { view-transition-name: cover; } #copy { view-transition-name: copy; } .low { view-transition-name: low; } #band { view-transition-name: band; } #date { view-transition-name: date; }
+::view-transition-group(*) { animation-duration: 1s; animation-timing-function: cubic-bezier(.4, 0, .1, 1); }
+::view-transition-group(dial) { z-index: 5; }
+::view-transition-old(dial) { display: none; } ::view-transition-new(dial) { animation: none; }
+::view-transition-old(cover) { animation: leave .5s ease both; --to: -30px 0; } ::view-transition-new(cover) { animation: arrive .75s var(--ease) .3s both; --from: -30px 0; }
+::view-transition-old(copy) { animation: leave .25s ease both; } ::view-transition-new(copy) { animation: arrive .6s var(--ease) .55s both; --from: 0 12px; }
+::view-transition-old(band) { animation: slide .85s cubic-bezier(.4, 0, .1, 1) both; } ::view-transition-new(band) { animation: slide .85s cubic-bezier(.4, 0, .1, 1) reverse both; }
+::view-transition-old(low) { animation: leave .5s ease both; --to: 0 60px; } ::view-transition-new(low) { animation: arrive .8s var(--ease) .4s both; --from: 0 40px; }
+::view-transition-old(date) { animation: leave .25s ease both; } ::view-transition-new(date) { animation: arrive .8s var(--ease) .5s both; --from: 24px 0; }
+@keyframes leave { to { opacity: 0; translate: var(--to, 0 0); } } @keyframes arrive { from { opacity: 0; translate: var(--from, 0 0); } } @keyframes slide { to { translate: 0 100%; } }
 
 /* ---------- First run ---------- */
 #setup { position: fixed; inset: 0; overflow: auto; display: grid; place-items: center; background: #efe6d2; color: #2b1610; padding: max(40px, env(safe-area-inset-top)) 24px 40px; user-select: text; -webkit-user-select: text; touch-action: auto; }
@@ -86,6 +112,7 @@ h1 { font-weight: 600; }
 </head>
 <body>
 <main id="player" class="page" hidden>
+  <div id="band"></div>
   <div class="top"><div id="cover"><img class="art" alt=""></div><div id="copy"><p id="about"></p><p id="after"></p></div><div class="dial"></div></div>
   <div class="low"><h1 id="title"></h1><svg id="scale" class="scale" role="img" aria-label="Song progress"></svg></div>
   <div id="controls">
@@ -118,7 +145,14 @@ h1 { font-weight: 600; }
     get: k => { try { return localStorage.getItem('rr_' + k); } catch { return null; } },
     set: (k, v) => { try { v == null ? localStorage.removeItem('rr_' + k) : localStorage.setItem('rr_' + k, v); } catch {} },
   };
-  const show = name => { ['player', 'idle', 'setup'].forEach(i => $(i).hidden = i !== name); document.documentElement.classList.toggle('clock', name === 'idle'); };
+  let shown = '', shownAt = 0;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function show(name, ready = () => {}) {
+    if (name === shown) return ready();
+    shown = name; shownAt = Date.now();
+    const swap = () => { ['player', 'idle', 'setup'].forEach(i => $(i).hidden = i !== name); document.documentElement.classList.toggle('clock', name === 'idle'); turnHands(); ready(); };
+    document.startViewTransition && !calm.matches && !document.hidden ? document.startViewTransition(swap) : swap();
+  }
   let noteTimer;
   const note = text => { $('note').textContent = text; $('note').hidden = false; clearTimeout(noteTimer); noteTimer = setTimeout(() => $('note').hidden = true, 5000); };
 
@@ -201,7 +235,7 @@ h1 { font-weight: 600; }
   $('idle').addEventListener('click', () => { awakeUntil = Date.now() + 20000; tick(); });
 
   let drawn = 0;   // About 20 steps a second: smooth enough for a sweep hand, light enough to leave on all night.
-  (function sweep(t = 0) { if (t - drawn > 48) { drawn = t; turnHands(); } requestAnimationFrame(sweep); })();
+  (function sweep(t = 0) { if (t - drawn > 48) { drawn = t; turnHands(); moveNeedle(); } requestAnimationFrame(sweep); })();
 
   function drawCopy() {
     if (!now) return;
@@ -235,9 +269,8 @@ h1 { font-weight: 600; }
 
   function draw(s) {
     const item = s?.item;
-    if (!item) { now = null; songId = ''; show('idle'); tick(); return; }
+    if (!item) { now = null; songId = ''; show('idle', tick); return; }
     const first = !songId; now = s; seenAt = Date.now();
-    show('player');
     $('playIcon').setAttribute('d', s.is_playing ? PAUSE : PLAY);
     if (songId !== item.uri) {
       songId = item.uri; upNext = null;
@@ -249,16 +282,21 @@ h1 { font-weight: 600; }
         if (art) loadArt(art);
         drawCopy(); fitTitle(); drawScale(); document.body.classList.remove('changing');
       };
-      if (first) fill(); else { document.body.classList.add('changing'); setTimeout(fill, 350); }
+      if (first) show('player', fill);
+      else {
+        document.body.classList.add('changing');
+        setTimeout(() => { fill(); ['copy', 'title'].forEach((id, i) => rise($(id), i * 70)); }, 330);
+      }
       lookAhead(item.uri);
     }
     tick();
   }
+  const rise = (el, delay = 0) => calm.matches || el.animate([{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }], { duration: 750, delay, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
   async function lookAhead(uri) {
     try {
       const r = await api('/queue'); if (!r.ok) return;
       const q = (await r.json()).queue?.[0];
-      if (q && songId === uri) { upNext = q; if (!document.body.classList.contains('changing')) drawCopy(); }
+      if (q && songId === uri) { upNext = q; if (!document.body.classList.contains('changing')) { drawCopy(); rise($('after')); } }
     } catch {}
   }
 
@@ -276,17 +314,25 @@ h1 { font-weight: 600; }
   const point = (svg, part) => svg.querySelector('.needle')?.setAttribute('x', (part * (svg.clientWidth - 4)).toFixed(1));
   function drawScale() {   // 5 seconds a line, a number each minute; long shows go by the minute.
     if (!now) return;
+    const was = $('scale').querySelector('.needle')?.getAttribute('x'), song = $('scale').dataset.song, fresh = song && song !== songId; $('scale').dataset.song = songId;
     const total = now.item.duration_ms / 1000, step = total > 1500 ? 60 : 5, count = total / step;
     ruler($('scale'), Math.max(1, count), i => i * step * 12 / 60);
+    if (!fresh || calm.matches) return;
+    moveNeedle();   // A new song: the marks fade in, and the needle glides back like a tuning knob being turned.
+    const needle = $('scale').querySelector('.needle');
+    needle.animate([{ transform: `translateX(${was - needle.getAttribute('x')}px)` }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.4,0,.1,1)' });
+    $('scale').querySelectorAll('path, text').forEach(m => m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease' }));
   }
   new ResizeObserver(() => { fitTitle(); drawScale(); tick(); }).observe($('scale'));
   document.fonts?.ready.then(fitTitle);
 
+  function moveNeedle() {
+    if (!now?.item || $('player').hidden) return;
+    const total = now.item.duration_ms, at = Math.min(total, held != null ? held * total : now.progress_ms + (now.is_playing ? Date.now() - seenAt : 0));
+    point($('scale'), at / total || 0);
+  }
   function tick() {
-    if (now?.item) {
-      const total = now.item.duration_ms, at = Math.min(total, held != null ? held * total : now.progress_ms + (now.is_playing ? Date.now() - seenAt : 0));
-      point($('scale'), at / total || 0);
-    }
+    moveNeedle();
     const d = new Date();
     const h = d.getHours(); document.documentElement.classList.toggle('night', h >= 19 || h < 7);
 
@@ -295,10 +341,10 @@ h1 { font-weight: 600; }
     $('date').append(Object.assign(document.createElement('span'), { textContent: d.toLocaleDateString([], { month: 'long', day: 'numeric' }) }));
     if (weather) $('date').append(Object.assign(document.createElement('small'), { textContent: weather }));
     // Asleep, the clock also drifts a few pixels a minute, so that no line sits in one place all night.
-    const asleep = !$('idle').hidden && h >= 1 && h < 8 && Date.now() > awakeUntil, n = d.getMinutes();
+    const asleep = !$('idle').hidden && h >= 1 && h < 8 && Date.now() > awakeUntil && Date.now() - shownAt > 1800, n = d.getMinutes();
     document.documentElement.classList.toggle('sleep', asleep);
     $('idle').style.translate = asleep ? `${(Math.sin(n / 60 * 6.283) * 12).toFixed(1)}px ${(Math.cos(n / 30 * 6.283) * 8).toFixed(1)}px` : '';
-    const colour = asleep ? '#000000' : h >= 19 || h < 7 ? '#cbb387' : '#dac59c', meta = document.querySelector('[name=theme-color]');
+    const colour = getComputedStyle(document.documentElement).getPropertyValue('--tan').trim(), meta = document.querySelector('[name=theme-color]');
     if (meta.content !== colour) meta.content = colour;
   }
 
@@ -366,6 +412,7 @@ h1 { font-weight: 600; }
   $('next').onclick = () => command('/next', 'POST');
   $('play').onclick = () => {
     if (!now) return;
+    $('playIcon').parentNode.animate([{ scale: .5, opacity: .2 }, { scale: 1, opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' });
     const playing = now.is_playing;
     now.progress_ms += playing ? Date.now() - seenAt : 0; seenAt = Date.now(); now.is_playing = !playing;   // Answer the tap at once; Spotify confirms a moment later.
     $('playIcon').setAttribute('d', playing ? PLAY : PAUSE); tick();
