@@ -92,9 +92,10 @@ h1 { font-weight: 600; }
 #yesterday { display: flex; flex-direction: column; justify-content: space-between; margin-block: -.2em -.1em; view-transition-name: yesterday; }
 #yesterday p { font-size: clamp(17px, 1.9vw, 26px); letter-spacing: -.015em; color: var(--soft); line-height: 1.35; } #yesterday p strong { font-weight: 600; color: var(--ink); }
 #moment { font-size: calc(4.3vw * var(--fit, 1)); font-weight: 600; line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; margin-block: 1.6vh auto; -webkit-line-clamp: 5; }
-#today { position: absolute; z-index: 1; left: var(--l); right: var(--r); bottom: 0; height: var(--band); padding: calc(var(--m) * .75) 0 var(--b); display: grid; grid-template-columns: 1.45fr 1fr 1fr; column-gap: 5vw; color: var(--cream); font-size: clamp(16px, 1.72vw, 24px); line-height: 1.3; letter-spacing: -.014em; view-transition-name: today; }
+#today { position: absolute; z-index: 1; left: var(--l); right: var(--r); bottom: 0; height: var(--band); padding: calc(var(--m) * .75) 0 var(--b); display: grid; grid-template-columns: 1.35fr 1.2fr .85fr; column-gap: 5vw; color: var(--cream); font-size: clamp(16px, 1.72vw, 24px); line-height: 1.3; letter-spacing: -.014em; view-transition-name: today; }
 #today h2 { font: inherit; color: var(--brass); margin-bottom: .75em; } #today li { list-style: none; margin-bottom: .5em; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #today ul { padding: 0; }
-#runs li { display: flex; justify-content: space-between; gap: 1em; } #runs b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#agenda li { display: flex; gap: 1em; } #agenda span { flex: 1; overflow: hidden; text-overflow: ellipsis; } #agenda b { font-weight: 400; color: var(--brass); font-variant-numeric: tabular-nums; } #agenda .past { opacity: .42; } #agenda .head { font-weight: 400; color: var(--brass); }
+#quote strong { display: block; max-width: 27em; text-wrap: balance; }
 #week { display: flex; flex-direction: column; } #bars { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 9%; text-align: center; font-size: .82em; color: var(--brass); }
 #bars div { display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; } #bars i { display: block; border-radius: 99px; background: var(--dim); min-height: 6px; } #bars div:last-child i { background: var(--red); }
 #token { margin-bottom: 10px; }
@@ -140,8 +141,8 @@ h1 { font-weight: 600; }
 
 <section id="recap" class="page" hidden>
   <div class="band"></div>
-  <div class="top"><div id="yesterday"><p id="when"></p><h1 id="moment"></h1><p id="extras"></p></div><div class="dial"></div></div>
-  <div id="today"><div id="agenda"><h2>Today</h2><ul></ul></div><div id="runs"><h2>Streaks</h2><ul></ul></div><div id="week"><h2>Habits this week</h2><div id="bars"></div></div></div>
+  <div class="top"><div id="yesterday"><p id="when"></p><h1 id="moment"></h1><p id="quote"></p></div><div class="dial"></div></div>
+  <div id="today"><div id="agenda"><h2>Today</h2><ul></ul></div><div id="tasks"><h2>To do</h2><ul></ul></div><div id="week"><h2>Habits</h2><div id="bars"></div></div></div>
 </section>
 
 <section id="setup" hidden><div>
@@ -256,11 +257,10 @@ h1 { font-weight: 600; }
   // ---- Morning recap: one small JSON file, rebuilt every night, in a private repository.
   // This page is public, so it holds none of that. Each device needs its own read-only token, kept on that device. ----
   const FEED = 'https://api.github.com/repos/hisheeem/room-feed/contents/today.json';
-  const QUIET = ['No Yucky'];   // Habits that stay off a screen other people can see. Mood ratings are never shown.
   let feed = null, peek = 0, peekAt = 0;
   try { feed = JSON.parse(store.get('feed')); } catch {}
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const isFresh = () => feed?.v === 1 && feed.today?.date === ymd(new Date());
+  const isFresh = () => feed?.v === 2 && feed.date === ymd(new Date());
   async function readFeed() {
     if (!store.get('token') || document.hidden) return;
     try {
@@ -273,21 +273,28 @@ h1 { font-weight: 600; }
   // 8 to 11 in the morning the recap is the resting page. Any other time a tap brings it up for a minute.
   function rest() {
     const h = new Date().getHours(), usual = isFresh() && h >= 8 && h < 11, flipped = Date.now() - peekAt < 60000;
-    (flipped ? peek : usual) && feed ? show('recap', () => { drawRecap(); tick(); }) : show('idle', tick);
+    (flipped ? peek : usual) && feed?.v === 2 ? show('recap', () => { drawRecap(); tick(); }) : show('idle', tick);
   }
   function drawRecap() {
-    const { today: t, yesterday: y, streaks = [], week = [] } = feed, day = x => new Date(x + 'T12:00');
+    const { yesterday: y, events = [], tomorrow = [], todos = [], week = [], quote } = feed, day = x => new Date(x + 'T12:00'), fresh = isFresh();
     const cap = x => x ? x[0].toUpperCase() + x.slice(1) : '';
-    $('when').textContent = (isFresh() ? 'Yesterday, ' : '') + day(y.date).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    const did = [...(y.films ?? []).map(f => `watched ${f}`), ...(y.lifts ?? []).map(l => `lifted ${l}`)].slice(0, 2).join(', ');
+    $('when').textContent = (fresh ? 'Yesterday' : day(y.date).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })) + (did ? ', ' + did : '');
     const m = cap(y.moment) || 'A quiet one.';
-    $('moment').textContent = m; $('moment').style.setProperty('--fit', m.length < 70 ? 1 : m.length < 120 ? .84 : .68);
-    $('extras').replaceChildren(strong(`${y.habits_done ?? 0} of ${y.habits_total ?? 0} habits`), ...[...(y.films ?? []).map(f => `Watched ${f}`), ...(y.lifts ?? []).map(l => `Lifted ${l.type}`)].slice(0, 2).map(x => ' · ' + x));
-    const list = (id, rows) => $(id).querySelector('ul').replaceChildren(...rows.map(cells => { const li = document.createElement('li'); li.append(...cells); return li; }));
-    const bold = x => Object.assign(document.createElement('b'), { textContent: x });
-    const todos = (isFresh() ? t.todos ?? [] : []).map(x => [cap(x.text)]), jobs = isFresh() && t.shift ? [[`Work, ${t.shift}`]] : [];
-    const all = [...jobs, ...todos];
-    list('agenda', all.length ? all.length > 5 ? [...all.slice(0, 4), [`and ${all.length - 4} more`]] : all : [['Nothing planned.']]);
-    list('runs', streaks.filter(x => x.current > 0 && !QUIET.includes(x.habit)).slice(0, 4).map(x => [x.habit.replace('≥', 'At least'), bold(x.current)]));
+    $('moment').textContent = m; $('moment').style.setProperty('--fit', m.length < 70 ? 1 : m.length < 120 ? .8 : .62);
+    $('quote').replaceChildren(...(quote?.text ? [strong(`“${quote.text.replace(/'/g, '’')}”`), quote.by] : []));
+    const clock = x => x ? new Date(x).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'All day';
+    const row = (e, late = false) => {
+      const li = document.createElement('li'); li.className = !late && e.start && Date.now() - new Date(e.start) > 3600e3 ? 'past' : '';
+      li.append(Object.assign(document.createElement('span'), { textContent: e.title }), Object.assign(document.createElement('b'), { textContent: clock(e.start) })); return li;
+    };
+    const plain = x => Object.assign(document.createElement('li'), { textContent: x });
+    const rows = fresh ? events.slice(0, 5).map(e => row(e)) : [];
+    if (!rows.length) rows.push(plain('Nothing on the calendar.'));
+    if (fresh && tomorrow.length && rows.length < 4) rows.push(Object.assign(plain('Tomorrow'), { className: 'head' }), ...tomorrow.slice(0, 4 - rows.length).map(e => row(e, true)));
+    $('agenda').querySelector('ul').replaceChildren(...rows);
+    const list = fresh ? todos.map(cap) : [];
+    $('tasks').querySelector('ul').replaceChildren(...(list.length ? list.length > 5 ? [...list.slice(0, 4), `and ${list.length - 4} more`] : list : ['All clear.']).map(plain));
     $('bars').replaceChildren(...week.map(w => {
       const d = document.createElement('div'), bar = document.createElement('i'); bar.style.height = `${(w.habits_pct ?? 0) * .78}%`;
       d.append(bar, day(w.date).toLocaleDateString([], { weekday: 'narrow' })); return d;
