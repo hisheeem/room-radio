@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Room radio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#dac59c">
+<meta name="theme-color" content="#e0c08a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -27,8 +27,8 @@ html { transition: --tan 1.2s ease, --walnut 1.2s ease, --ink 1.2s ease, --soft 
 /* Flat colour only: the tan of an old record jacket over the walnut of the radio. No gradients, no shadows.
    The tan sits at the top on purpose: iPadOS always draws its status bar there in white, and on tan it nearly vanishes. */
 :root { --m: clamp(26px, 4.6vw, 58px); --t: max(var(--m), calc(env(safe-area-inset-top) + 22px)); --r: max(var(--m), env(safe-area-inset-right)); --b: max(calc(var(--m) * .72), env(safe-area-inset-bottom)); --l: max(var(--m), env(safe-area-inset-left)); --ease: cubic-bezier(.32, .72, 0, 1);
-  --band: 38vh; --tan: #dac59c; --walnut: #2f1810; --ink: #2f1810; --soft: #7a5b3d; --cream: #f5e8cf; --dim: #8f6d4e; --brass: #c39a70; --red: #f0593a; }
-html.night, .night { --tan: #cbb387; --soft: #6d4f34; }
+  --band: 38vh; --tan: #e0c08a; --walnut: #2f1810; --ink: #2f1810; --soft: #75522f; --cream: #f5e8cf; --dim: #8f6d4e; --brass: #c39a70; --red: #f0593a; }
+html.night, .night { --tan: #cfab72; --soft: #654626; }
 /* Dark follows the iPad's own appearance setting. */
 @media (prefers-color-scheme: dark) {
   :root, html.night { --tan: #000; --walnut: #1b0f0a; --ink: #d8b78e; --soft: #8c6848; --cream: #d8b78e; --dim: #543a28; --brass: #8c6848; --red: #dc5133; }
@@ -266,13 +266,14 @@ h1 { font-weight: 600; }
     try {
       const r = await fetch(FEED, { cache: 'no-store', headers: { Authorization: 'Bearer ' + store.get('token'), Accept: 'application/vnd.github.raw+json' } });
       if (r.status === 401) { store.set('token', null); return note('GitHub did not accept the recap token. Press and hold the clock to add a new one.'); }
-      if (!r.ok) return;
+      if (!r.ok) return feed || note(r.status === 404 ? 'The recap token can’t see room-feed. Make a new one with that repository picked.' : 'The recap didn’t load. Trying again soon.');
       feed = await r.json(); store.set('feed', JSON.stringify(feed)); if (shown === 'recap') drawRecap(); else if (shown === 'idle') rest();
     } catch {}   // Offline: keep the last good copy.
   }
   // 8 to 11 in the morning the recap is the resting page. Any other time a tap brings it up for a minute.
   function rest() {
     const h = new Date().getHours(), usual = isFresh() && h >= 8 && h < 11, flipped = Date.now() - peekAt < 60000;
+    if (now?.item && !(flipped && peek)) return show('player', () => { fitTitle(); drawScale(); tick(); });   // Music comes first.
     (flipped ? peek : usual) && feed?.v === 2 ? show('recap', () => { drawRecap(); tick(); }) : show('idle', tick);
   }
   function drawRecap() {
@@ -302,14 +303,20 @@ h1 { font-weight: 600; }
   }
   readFeed(); setInterval(readFeed, 10 * 60e3); setInterval(() => (shown === 'idle' || shown === 'recap') && rest(), 5000);
 
+  function flip() {
+    if (!feed) return store.get('token') ? (note('Getting the recap. Try again in a moment.'), readFeed()) : note('Press and hold the clock to connect the recap.');
+    peek = shown !== 'recap'; peekAt = Date.now(); rest();
+  }
   let press, long = false;
-  for (const id of ['idle', 'recap']) {
-    $(id).addEventListener('pointerdown', () => { long = false; press = setTimeout(() => { long = true; askToken(); }, 1200); });
-    for (const e of ['pointerup', 'pointercancel']) $(id).addEventListener(e, () => clearTimeout(press));
-    $(id).addEventListener('click', () => {
+  for (const id of ['idle', 'recap', 'player']) {
+    $(id).addEventListener('pointerdown', e => {
+      if (id === 'player' && !e.target.closest('.dial')) return; long = false; press = setTimeout(() => { long = true; askToken(); }, 1200); });
+    for (const e of ['pointerup', 'pointercancel', 'pointerleave']) $(id).addEventListener(e, () => clearTimeout(press));
+    $(id).addEventListener('click', e => {
+      if (id === 'player' && !e.target.closest('.dial')) return;
       if (long) return;
       if (document.documentElement.classList.contains('sleep')) { awakeUntil = Date.now() + 20000; return tick(); }
-      if (feed) { peek = shown === 'idle'; peekAt = Date.now(); rest(); }
+      flip();
     });
   }
   function askToken() {
@@ -479,6 +486,7 @@ h1 { font-weight: 600; }
   $('player').addEventListener('pointerdown', e => {
     keepOn();
     const bar = e.target.closest('#scale');
+    if (e.target.closest('.dial')) return;   // The small clock opens the recap instead.
     from = { bar, button: e.target.closest('button') };
     if (bar) { bar.setPointerCapture(e.pointerId); drag(e); }
   });
