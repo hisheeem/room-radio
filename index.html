@@ -94,13 +94,14 @@ h1 { font-weight: 600; }
 #sky.dusk { --glass: #b85f45; --h1: #d17a4b; --h2: #e79a5b; --h3: #f6c27f; --sun: #fff0cf; --cloud: #f3bd8b; --under: #cf8259; --city: #8a4838; --city2: #703a30; --lamp: #ffd98c; --far: #5a4a35; --near: #43372a; }
 #sky.dark { --glass: #1d2938; --h1: #243243; --h2: #2d3d4f; --h3: #3a4b5c; --sun: #f7eacb; --cloud: #46566a; --under: #35445a; --city: #17202c; --city2: #111923; --lamp: #ffd27a; --far: #26392f; --near: #1b2b24; }
 #sky.grey { --glass: #a3aba3; --cloud: #d9d6c8; --under: #bcbdb1; --city: #87918c; --city2: #737e7a; --far: #63704f; --near: #4a563d; } #sky.dark.grey { --glass: #28313c; --cloud: #414c5a; --under: #343e4b; --city: #1a222c; --city2: #131a22; --far: #26392f; --near: #1b2b24; }
-#sky .frame { fill: none; stroke: var(--walnut); stroke-width: 15; } #sky .reveal { fill: none; stroke: var(--brass); stroke-width: 3; } #sky .bar { fill: none; stroke: var(--walnut); stroke-width: 6; } #sky .sill, #sky .cat { fill: var(--walnut); } #sky .lip { fill: var(--brass); }
-#sky .tail { fill: none; stroke: var(--walnut); stroke-width: 9; stroke-linecap: round; transform-origin: 283px 298px; animation: tail 6s ease-in-out infinite; } @keyframes tail { 0%, 55%, 100% { transform: rotate(0); } 68% { transform: rotate(-13deg); } 82% { transform: rotate(7deg); } }
+#sky .frame { fill: none; stroke: var(--walnut); stroke-width: 15; } #sky .reveal { fill: none; stroke: var(--brass); stroke-width: 3; } #sky .bar { fill: none; stroke: var(--walnut); stroke-width: 6; } #sky .sill { fill: var(--walnut); } #sky .lip { fill: var(--brass); }
+#sky .tail { transform-origin: 300px 296px; animation: tail 6s ease-in-out infinite; } #sky .eyes { transform-box: fill-box; transform-origin: 50% 55%; animation: blink 6.5s infinite; } @keyframes blink { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.08); } }
+#sky .breath { transform-box: fill-box; transform-origin: 50% 100%; animation: breath 4.5s ease-in-out infinite; } @keyframes breath { 50% { transform: scaleY(1.018); } } @keyframes tail { 0%, 55%, 100% { transform: rotate(0); } 68% { transform: rotate(-13deg); } 82% { transform: rotate(7deg); } }
 #sky .drift { animation: drift 60s ease-in-out infinite alternate; } #sky .drift.b { animation-duration: 85s; animation-direction: alternate-reverse; } @keyframes drift { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
 #sky .twinkle { animation: twinkle 5s ease-in-out infinite; } @keyframes twinkle { 50% { opacity: .25; } } .moving #sky * { animation-play-state: paused !important; }
 #sky .rain line { stroke: #e9f0ea; stroke-width: 2.6; stroke-linecap: round; opacity: .8; } #sky .rain, #sky .snow { animation: fall .8s linear infinite; } #sky .snow { animation-duration: 6s; } #sky .snow circle { fill: #fff; } @keyframes fall { to { transform: translate(var(--lean, -18px), 80px); } }
 #sky .bolt { fill: #ffe08a; animation: bolt 7s steps(1) infinite; } @keyframes bolt { 0%, 91%, 94% { opacity: 0; } 92%, 95%, 97% { opacity: 1; } 98% { opacity: 0; } }
-@media (prefers-color-scheme: dark) { #sky { filter: brightness(.72); } #sky .frame, #sky .bar, #sky .tail { stroke: var(--dim); } #sky .sill, #sky .cat { fill: var(--dim); } } .sleep #sky { visibility: hidden; } .sleep #sky * { animation: none !important; }
+@media (prefers-color-scheme: dark) { #sky { filter: brightness(.72); } #sky .frame, #sky .bar { stroke: var(--dim); } #sky .sill { fill: var(--dim); } } .sleep #sky { visibility: hidden; } .sleep #sky * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { #sky * { animation: none !important; } }
 
 #playing { position: relative; flex: none; display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 18px; background: var(--walnut); color: var(--cream); overflow: hidden; cursor: pointer; transition: scale .3s var(--ease); } #playing:active { scale: .98; } .sleep #playing { visibility: hidden; }
@@ -357,6 +358,24 @@ h1 { font-weight: 600; }
     } catch { if (Date.now() - weatherAt > 2 * 3600e3) { weather = []; sky = null; } }   // Old weather is worse than none.
     drawSky();
   }
+  // Hisham's cat: a fluffy gray tabby with a tan ruff and a white side, chin on his paw. After dark he sleeps.
+  function cat(asleep) {
+    const tuft = (n, cx, cy, rx, ry, out) => 'M' + [...Array(n * 2)].map((_, i) => { const a = i / n * Math.PI, k = i % 2 ? 1 : out; return `${(cx + Math.cos(a) * rx * k).toFixed(1)} ${(cy + Math.sin(a) * ry * k).toFixed(1)}`; }).join('L') + 'Z';
+    const eye = x => asleep ? `<path d="M${x - 6} 262q6 5 12 0" fill="none" stroke="#3b332e" stroke-width="2.4" stroke-linecap="round"/>`
+      : `<ellipse cx="${x}" cy="261" rx="6.600" ry="6" fill="#3b332e"/><ellipse cx="${x}" cy="261" rx="5.200" ry="4.900" fill="#a9a045"/><ellipse cx="${x}" cy="261" rx="2.900" ry="4.300" fill="#1c1715"/><circle cx="${x + 1.6}" cy="259" r="1.300" fill="#fff"/>`;
+    return `<g class="tail"><path d="M292 291c20-5 33 3 31 17-1 9-8 13-7 24" fill="none" stroke="#5d544e" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M318 318c-2 4-3 8-2 13" fill="none" stroke="#4b433e" stroke-width="13" stroke-linecap="round"/></g>
+      <g class="breath"><path fill="#877d75" d="M186 299c-8-34 8-58 34-65l5-6 5 4 8-6 5 5 9-4 4 6 9-2 3 6 9 1 1 7 9 4-1 7 8 6-3 6 7 8-4 6 5 9-5 8z"/>
+        <path fill="#e9e0d3" d="M240 299c-3-20 6-34 24-40l3 5 8-3 2 7 8 0 0 7 8 3-3 7 6 6-4 8z"/><path fill="#665c55" d="M214 238c18-9 44-9 60 5-16-3-26 0-34 5-8-8-16-11-26-10zM232 254c5 9 6 20 3 32-7-8-10-20-3-32z"/></g>
+      <path fill="#c4ad8e" d="${tuft(16, 185, 267, 38, 31, 1.12)}"/>
+      <path fill="#8d837a" d="M157 253l-5-27q12 3 22 14zM211 253l6-27q-12 3-23 14z"/><path fill="#e8ad95" d="M159 248l-3-16q8 3 13 11zM209 248l4-16q-8 3-14 11z"/>
+      <path fill="#8d837a" d="M184 238c20 0 32 11 32 27 0 17-14 28-32 28s-32-11-32-28c0-16 12-27 32-27z"/>
+      <path d="M184 240v11M176 241l2 10M192 241l-2 10M155 268l8 1M157 276l7-1M213 268l-8 1M211 276l-7-1" fill="none" stroke="#5d544e" stroke-width="2.800" stroke-linecap="round"/>
+      <path fill="#a4988c" d="M178 254h12l4 20h-20z"/><path fill="#f1e8dc" d="M184 273c9-3 17 2 17 10 0 7-8 11-17 11s-17-4-17-11c0-8 8-13 17-10z"/>
+      <g class="${asleep ? '' : 'eyes'}">${eye(171)}${eye(197)}</g>
+      <path fill="#dc8d76" d="M179.500 273h9l-4.500 5z"/><path d="M184 278v3M184 281q-4 4-8 1M184 281q4 4 8 1" fill="none" stroke="#6b5148" stroke-width="1.600" stroke-linecap="round"/>
+      <path d="M166 279l-21-4M166 283l-20 3M202 279l21-4M202 283l20 3" fill="none" stroke="#fffaf0" stroke-width="1.300" stroke-linecap="round" opacity=".85"/>
+      <path fill="#9c9086" d="M160 299c-3-8 4-13 13-12s16 4 15 12z"/><path d="M169 293v5M176 293v5" stroke="#6f655d" stroke-width="1.800" stroke-linecap="round"/>`;
+  }
   function drawSky() {
     const t = Date.now(), d = new Date(), up = sky?.up ?? d.setHours(7, 15, 0, 0), down = sky?.down ?? d.setHours(18, 30, 0, 0), code = sky?.code ?? 0;
     const near = Math.min(Math.abs(t - up), Math.abs(t - down)) < 35 * 60e3, night = !near && (t < up || t > down), clouds = code <= 1 ? code : code === 2 ? 2 : 4, grey = clouds === 4;
@@ -387,8 +406,8 @@ h1 { font-weight: 600; }
       ${snow ? `<g class="snow" style="--lean:12px">${drops.map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="${2 + i % 3}"/><circle cx="${a - 12}" cy="${b - 80}" r="${2 + i % 3}"/>`).join('')}</g>` : ''}</g>
       <path class="bar" d="M180 14v284M22 160h316"/><path class="reveal" d="M31.500 298V161A148.500 137 0 0 1 328.500 161V298"/><path class="frame" d="M22 298V160A158 146 0 0 1 338 160V298"/>
       <path class="pot" fill="var(--red)" d="M60 264h42l-6 34H66z"/><path fill="none" stroke="#3c4c31" stroke-width="4" stroke-linecap="round" d="M81 264c0-16-1-30 0-44"/><g fill="#6d8150"><path d="M81 250c-22 3-34-8-36-22 18-2 32 6 36 22zM81 238c2-20 15-30 32-30 0 18-12 30-32 30z"/><path fill="#8a9c63" d="M81 224c-12-9-14-24-6-36 12 8 15 24 6 36z"/></g>
-      <path class="cat" d="M239 298c-6-32 4-55 14-62a19 19 0 0 1-8-17l-1-22 13 9a22 22 0 0 1 12 0l13-9-1 22a19 19 0 0 1-8 17c12 8 20 32 15 62z"/>
-      <path class="sill" d="M0 298h360v17H0z"/><path class="lip" d="M0 298h360v3H0z"/><path class="sill" d="M14 315h332v9H14z"/><path class="tail" d="M282 300c12 2 13 12 10 20s-3 16 7 17"/>`;
+      <path class="sill" d="M0 298h360v17H0z"/><path class="lip" d="M0 298h360v3H0z"/><path class="sill" d="M14 315h332v9H14z"/>
+      ${cat(night)}`;
   }
   drawSky(); setInterval(drawSky, 5 * 60e3);
   lookOutside(); setInterval(lookOutside, 15 * 60e3);
