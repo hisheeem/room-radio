@@ -78,25 +78,34 @@ h1 { font-weight: 600; }
 
 /* ---------- Clock ---------- */
 #idle .dial { position: absolute; height: auto; width: min(82vh, 56vw); left: calc(var(--l) + 1vw); top: 50%; transform: translateY(-48.500%); }
-#side { position: absolute; left: calc(var(--l) + min(82vh, 56vw) + 5vw); right: var(--r); top: 50%; transform: translateY(-48.5%); }
+#side { position: absolute; left: calc(var(--l) + min(82vh, 56vw) + 5vw); right: var(--r); top: calc(var(--m) * .8); bottom: calc(var(--m) * .8); display: flex; flex-direction: column; justify-content: center; gap: 3vh; }
 #date { font-size: min(3.9vw, 5.8vh); font-weight: 600; line-height: 1.14; letter-spacing: -.035em; white-space: pre-line; } #date span { color: var(--soft); } #date small { display: block; margin-top: .7em; font-size: .6em; font-weight: 500; letter-spacing: -.02em; }
 #idle { transition: translate 3s ease; }
 
 @media (orientation: portrait) {
   #recap { --band: 46vh; } #recap .top { grid-template: auto minmax(0, 1fr) / 1fr; row-gap: 3vh; } #recap .dial { grid-area: 1 / 1; width: 34vw; height: auto; } #yesterday { grid-area: 2 / 1; } #moment { font-size: 6vw; } #today { grid-template-columns: 1fr 1fr; row-gap: 2vh; font-size: 2.8vw; } #agenda { grid-column: 1 / -1; }
   .page { --band: 31vh; } .top { grid-template: auto minmax(0, 1fr) / 1.45fr 1fr; row-gap: 3vh; } #cover, .top .dial { width: 100%; height: auto; align-self: center; } #copy { grid-row: 2; grid-column: 1 / -1; font-size: 3.1vw; } #title { font-size: calc(12vw * var(--fit, 1)); }
-  #idle .dial { width: 84vw; left: 8vw; top: 9vh; transform: none; } #side { left: 8vw; right: 8vw; top: auto; bottom: 6vh; transform: none; display: flex; align-items: center; gap: 6vw; } #sky { flex: 0 0 46%; margin: 0; } #date { font-size: 5.4vw; }
+  #idle .dial { width: 84vw; left: 8vw; top: 9vh; transform: none; } #side { left: 8vw; right: 8vw; top: calc(84vw + 10.5vh); bottom: 4vh; display: grid; grid-template-columns: 1fr 1fr; align-content: center; align-items: center; gap: 3vh 6vw; } #playing { grid-column: 1 / -1; } #sky { height: 17vh; } #date { font-size: 5vw; }
 }
 
 /* The window beside the clock: the real sky over Charlotte, drawn flat. */
-#sky { display: block; width: 100%; margin-bottom: 4.6vh; overflow: visible; --glass: #a9c3bd; --far: #7f8f6a; --near: #4f5d3f; --cloud: #f5e8cf; --sun: #fff1c9; }
-#sky.grey { --glass: #a7aca1; --far: #7d8468; --near: #525b43; --cloud: #dcd5c2; } #sky.dusk { --glass: #e39a5f; --far: #96603c; --near: #553522; --cloud: #f6cf9f; --sun: #f0593a; } #sky.dark { --glass: #2a3038; --far: #20251f; --near: #161a14; --cloud: #4a4e52; --sun: #f5e8cf; }
-#sky * { transition: fill 2s ease; } #sky .frame { fill: none; stroke: var(--walnut); stroke-width: 11; } #sky .bar { stroke: var(--walnut); stroke-width: 6; } #sky .sill { fill: var(--walnut); }
-#sky .drift { animation: drift 46s ease-in-out infinite alternate; } #sky .drift.b { animation-duration: 63s; animation-direction: alternate-reverse; } @keyframes drift { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+#sky { display: block; flex: 0 1 auto; min-height: 0; width: 100%; overflow: visible; --glass: #8db3b1; --h1: #a5c2b7; --h2: #c4d2bb; --h3: #e4e0bd; --sun: #fff4d2; --cloud: #f7eeda; --under: #dcd9c0; --city: #7d9a95; --city2: #66857f; --lamp: transparent; --far: #64794f; --near: #465a3b; }
+#sky.dawn { --glass: #8f8b9c; --h1: #b59799; --h2: #dba78e; --h3: #f3c896; --sun: #fff0cf; --cloud: #f2d3bb; --under: #cfa39a; --city: #7a6f7e; --city2: #655b6c; --lamp: #ffe2a0; --far: #5d6250; --near: #43493c; }
+#sky.dusk { --glass: #b85f45; --h1: #d17a4b; --h2: #e79a5b; --h3: #f6c27f; --sun: #fff0cf; --cloud: #f3bd8b; --under: #cf8259; --city: #8a4838; --city2: #703a30; --lamp: #ffd98c; --far: #5a4a35; --near: #43372a; }
+#sky.dark { --glass: #1d2938; --h1: #243243; --h2: #2d3d4f; --h3: #3a4b5c; --sun: #f7eacb; --cloud: #46566a; --under: #35445a; --city: #17202c; --city2: #111923; --lamp: #ffd27a; --far: #26392f; --near: #1b2b24; }
+#sky.grey { --glass: #a3aba3; --cloud: #d9d6c8; --under: #bcbdb1; --city: #87918c; --city2: #737e7a; --far: #63704f; --near: #4a563d; } #sky.dark.grey { --glass: #28313c; --cloud: #414c5a; --under: #343e4b; --city: #1a222c; --city2: #131a22; --far: #26392f; --near: #1b2b24; }
+#sky .frame { fill: none; stroke: var(--walnut); stroke-width: 15; } #sky .reveal { fill: none; stroke: var(--brass); stroke-width: 3; } #sky .bar { fill: none; stroke: var(--walnut); stroke-width: 6; } #sky .sill, #sky .cat { fill: var(--walnut); } #sky .lip { fill: var(--brass); }
+#sky .tail { fill: none; stroke: var(--walnut); stroke-width: 9; stroke-linecap: round; transform-origin: 283px 298px; animation: tail 6s ease-in-out infinite; } @keyframes tail { 0%, 55%, 100% { transform: rotate(0); } 68% { transform: rotate(-13deg); } 82% { transform: rotate(7deg); } }
+#sky .drift { animation: drift 60s ease-in-out infinite alternate; } #sky .drift.b { animation-duration: 85s; animation-direction: alternate-reverse; } @keyframes drift { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
+#sky .twinkle { animation: twinkle 5s ease-in-out infinite; } @keyframes twinkle { 50% { opacity: .25; } } .moving #sky * { animation-play-state: paused !important; }
 #sky .rain line { stroke: #e9f0ea; stroke-width: 2.6; stroke-linecap: round; opacity: .8; } #sky .rain, #sky .snow { animation: fall .8s linear infinite; } #sky .snow { animation-duration: 6s; } #sky .snow circle { fill: #fff; } @keyframes fall { to { transform: translate(var(--lean, -18px), 80px); } }
 #sky .bolt { fill: #ffe08a; animation: bolt 7s steps(1) infinite; } @keyframes bolt { 0%, 91%, 94% { opacity: 0; } 92%, 95%, 97% { opacity: 1; } 98% { opacity: 0; } }
-@media (prefers-color-scheme: dark) { #sky { filter: brightness(.72); } #sky .frame, #sky .bar { stroke: var(--dim); } #sky .sill { fill: var(--dim); } } .sleep #sky { visibility: hidden; } .sleep #sky * { animation: none !important; }
+@media (prefers-color-scheme: dark) { #sky { filter: brightness(.72); } #sky .frame, #sky .bar, #sky .tail { stroke: var(--dim); } #sky .sill, #sky .cat { fill: var(--dim); } } .sleep #sky { visibility: hidden; } .sleep #sky * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { #sky * { animation: none !important; } }
+
+#playing { position: relative; flex: none; display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 18px; background: var(--walnut); color: var(--cream); overflow: hidden; cursor: pointer; transition: scale .3s var(--ease); } #playing:active { scale: .98; } .sleep #playing { visibility: hidden; }
+#barArt { flex: none; width: 62px; height: 62px; object-fit: cover; border-radius: 10px; background: var(--dim); } #barText { flex: 1; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.25; letter-spacing: -.02em; } #barText p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #barSong { font-weight: 600; } #barBy { color: var(--brass); }
+#barPlay { flex: none; width: 52px; height: 52px; display: grid; place-items: center; } #barPlay svg { width: 27px; height: 27px; fill: currentColor; } #barAt { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--red); transform-origin: 0 50%; scale: 0 1; }
 
 /* ---------- Morning recap: yesterday above, today below ---------- */
 #recap .top { grid-template-columns: minmax(0, 1fr) auto; column-gap: 5vw; }
@@ -111,9 +120,11 @@ h1 { font-weight: 600; }
 #bars div { display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; } #bars i { display: block; border-radius: 99px; background: var(--dim); min-height: 6px; } #bars div:last-child i { background: var(--red); }
 #token { margin-bottom: 10px; }
 
-/* ---------- Pages side by side: the finger moves them, nothing fades ---------- */
-#home { position: fixed; inset: 0 0 auto; height: var(--full, 100%); }
-#dots { position: fixed; z-index: 6; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 7px); translate: -50% 0; display: flex; gap: 8px; pointer-events: none; } #dots i { width: 6px; height: 6px; border-radius: 9px; background: var(--red); } .sleep #dots { display: none; }
+/* ---------- Pages side by side: the iPad's own scrolling moves them, so a swipe never waits for this script ---------- */
+#pages { position: fixed; inset: 0 0 auto; height: var(--full, 100%); display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; } #pages::-webkit-scrollbar { display: none; }
+#pages > * { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: clip; contain: layout paint; } #home > .page { position: absolute; height: 100%; }
+#scale, .lamp input { touch-action: none; }
+#dots { position: fixed; z-index: 6; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 7px); translate: -50% 0; display: flex; gap: 8px; pointer-events: none; } #dots i { width: 8px; height: 8px; border-radius: 9px; background: var(--red); scale: .7; opacity: .35; } .sleep #dots { display: none; }
 
 /* ---------- Lights: everything in the room, stood on the same walnut line as the record page ---------- */
 #lights { --beam: color-mix(in srgb, #ffedc2 62%, var(--tan)); --lit: #fff6e0; --unlit: color-mix(in srgb, var(--ink) 34%, var(--tan)); }
@@ -148,7 +159,7 @@ h1 { font-weight: 600; }
 #plant .pot { fill: var(--red); } #plant .rim { fill: color-mix(in srgb, var(--red) 82%, var(--ink)); } #plant .dark { fill: var(--ink); } #plant .stem { fill: none; stroke: #55643f; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: .42; transition: stroke-dashoffset .9s var(--ease); } #plant .leaf { fill: #66784a; } #plant .leaf.b { fill: #51603a; }
 #plant .grow { scale: 0; transform-box: fill-box; transition: scale .9s cubic-bezier(.34, 1.5, .5, 1); } #plant .grow.out { scale: 1; } #plant .petal { fill: var(--cream); } #plant .eye { fill: var(--red); }
 #tasksPane { display: flex; flex-direction: column; min-height: 0; }
-#list { flex: 1; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; } #list::-webkit-scrollbar { display: none; }
+#list { flex: 1; padding: 0; list-style: none; overflow: hidden auto; overscroll-behavior: auto contain; scrollbar-width: none; touch-action: pan-x pan-y; } #list::-webkit-scrollbar { display: none; }
 #list li, #add { border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); font-size: clamp(20px, 2.35vw, 31px); font-weight: 600; line-height: 1.2; letter-spacing: -.028em; }
 .task, #add { display: flex; align-items: center; gap: .7em; width: 100%; min-height: 72px; padding: 12px 0; text-align: left; }
 .task svg, #add svg { flex: none; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } #add svg { color: var(--red); }
@@ -170,11 +181,11 @@ h1 { font-weight: 600; }
 @media (orientation: portrait) { #face { width: 80vw; left: 10vw; top: 7vh; transform: none; } #timerSide { left: 10vw; right: 10vw; top: auto; bottom: 7vh; transform: none; } #left { font-size: 19vw; } #until { font-size: 3vw; } }
 
 /* ---------- Between the song and the clock: the dial itself grows and moves, and the rest makes way ---------- */
-.dial { view-transition-name: dial; } #cover { view-transition-name: cover; } #copy { view-transition-name: copy; } .low { view-transition-name: low; } #home .band { view-transition-name: band; } #date { view-transition-name: date; }
+.dial { view-transition-name: dial; } #cover, #barArt { view-transition-name: cover; } #copy { view-transition-name: copy; } .low { view-transition-name: low; } #home .band { view-transition-name: band; } #date { view-transition-name: date; }
 ::view-transition-group(*) { animation-duration: 1s; animation-timing-function: cubic-bezier(.4, 0, .1, 1); }
 ::view-transition-group(dial) { z-index: 5; }
 ::view-transition-old(dial) { display: none; } ::view-transition-new(dial) { animation: none; }
-::view-transition-old(cover) { animation: leave .5s ease both; --to: -30px 0; } ::view-transition-new(cover) { animation: arrive .75s var(--ease) .3s both; --from: -30px 0; }
+::view-transition-old(cover) { animation: leave .4s ease both; height: 100%; } ::view-transition-new(cover) { animation: arrive .4s ease both; height: 100%; }
 ::view-transition-old(copy) { animation: leave .25s ease both; } ::view-transition-new(copy) { animation: arrive .6s var(--ease) .55s both; --from: 0 12px; }
 ::view-transition-old(band) { animation: slide .85s cubic-bezier(.4, 0, .1, 1) both; } ::view-transition-new(band) { animation: slide .85s cubic-bezier(.4, 0, .1, 1) reverse both; }
 ::view-transition-old(low) { animation: leave .5s ease both; --to: 0 60px; } ::view-transition-new(low) { animation: arrive .8s var(--ease) .4s both; --from: 0 40px; }
@@ -195,6 +206,7 @@ h1 { font-weight: 600; }
 </style>
 </head>
 <body>
+<div id="pages">
 <div id="home">
 <main id="player" class="page" hidden>
   <div class="band"></div>
@@ -207,7 +219,7 @@ h1 { font-weight: 600; }
   </div>
 </main>
 
-<section id="idle" class="page" hidden><div class="dial"></div><div id="side"><svg id="sky" viewBox="0 0 360 236" aria-hidden="true"></svg><p id="date"></p></div></section>
+<section id="idle" class="page" hidden><div class="dial"></div><div id="side"><svg id="sky" viewBox="0 0 360 344" preserveAspectRatio="xMinYMid meet" aria-hidden="true"></svg><p id="date"></p><div id="playing" hidden><img id="barArt" alt=""><div id="barText"><p id="barSong"></p><p id="barBy"></p></div><button id="barPlay" aria-label="Play or pause"><svg viewBox="0 0 28 28"><path id="barIcon"/></svg></button><i id="barAt"></i></div></div></section>
 
 <section id="recap" class="page" hidden>
   <div class="band"></div>
@@ -222,6 +234,7 @@ h1 { font-weight: 600; }
   <form id="add"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 7v20M7 17h20"/></svg><input id="newTask" maxlength="200" placeholder="Add something" aria-label="Add something" enterkeyhint="done" autocomplete="off"></form>
   <ul id="list"></ul></div></div></section>
 <section id="timer" class="page"><div id="face"></div><div id="timerSide"><p id="left" role="timer"></p><p id="until"></p><div id="presets"></div><div id="timerMain"><button id="go">Start</button><button id="reset">Reset</button></div></div></section>
+</div>
 <button id="chip" aria-label="Open the timer" hidden></button>
 <div id="dots" aria-hidden="true" hidden></div>
 
@@ -251,7 +264,7 @@ h1 { font-weight: 600; }
   let tab = 'home', changing = null;
   const ground = () => document.documentElement.classList.toggle('clock', tab === 'home' ? shown === 'idle' : tab === 'todo' || tab === 'timer');   // What shows in the sliver under the page.
   function show(name, ready = () => {}) {
-    if (name === 'setup' && tab !== 'home') { tab = 'home'; pos = 0; place(); }
+    if (name === 'setup' && tab !== 'home') { tab = 'home'; $('pages').scrollLeft = 0; }
     $('dots').hidden = name === 'setup';
     if (name === shown) return ready();
     shown = name; shownAt = Date.now();
@@ -345,21 +358,35 @@ h1 { font-weight: 600; }
   function drawSky() {
     const t = Date.now(), d = new Date(), up = sky?.up ?? d.setHours(7, 15, 0, 0), down = sky?.down ?? d.setHours(18, 30, 0, 0), code = sky?.code ?? 0;
     const near = Math.min(Math.abs(t - up), Math.abs(t - down)) < 35 * 60e3, night = !near && (t < up || t > down), clouds = code <= 1 ? code : code === 2 ? 2 : 4, grey = clouds === 4;
-    $('sky').setAttribute('class', night ? 'dark' : grey ? 'grey' : near ? 'dusk' : 'day');
-    const part = Math.min(1, Math.max(0, (t - up) / (down - up))), x = 40 + part * 280, y = 166 - Math.sin(part * Math.PI) * 112;
-    const puff = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="var(--cloud)"><rect x="-46" y="-6" width="92" height="24" rx="12"/><circle cx="-14" cy="-6" r="19"/><circle cx="14" cy="-3" r="14"/></g>`;
-    const rain = code >= 51 && ![71, 73, 75, 77, 85, 86].includes(code), snow = [71, 73, 75, 77, 85, 86].includes(code), hard = [63, 65, 81, 82, 95, 96, 99].includes(code);
-    const drops = [...Array(hard ? 34 : 18)].map((_, i) => [(i * 83) % 400 - 10, (i * 47) % 320 - 90]);
-    const stars = [[60, 44], [104, 82], [140, 36], [196, 66], [246, 34], [318, 104], [82, 122], [228, 112]];
-    $('sky').innerHTML = `<defs><clipPath id="pane"><rect x="10" y="10" width="340" height="200" rx="5"/></clipPath></defs><g clip-path="url(#pane)"><rect width="360" height="236" fill="var(--glass)"/>
-      ${night ? grey ? '' : stars.map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="${i % 3 ? 1.7 : 2.6}" fill="var(--sun)"/>`).join('') + '<circle cx="284" cy="66" r="25" fill="var(--sun)"/><circle cx="295" cy="59" r="22" fill="var(--glass)"/>' : grey ? '' : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="27" fill="var(--sun)"/>`}
-      ${clouds ? `<g class="drift">${puff(108, 74, 1)}${clouds > 2 ? puff(262, 58, 1.25) : ''}</g>` : ''}${clouds > 1 ? `<g class="drift b">${puff(228, 104, .8)}${clouds > 2 ? puff(52, 46, 1.05) + puff(176, 48, 1.1) : ''}</g>` : ''}
-      ${code >= 95 ? '<path class="bolt" d="M214 84l-26 42h18l-10 36 34-48h-19l13-30z"/>' : ''}
-      <path fill="var(--far)" d="M0 176c50-34 92-30 138-10s96 6 222-22v92H0z"/><path fill="var(--near)" d="M0 198c70-20 120-6 180 2s120-14 180-8v44H0z"/>${[[36, 1], [58, .72], [300, 1.15], [326, .8]].map(([a, k]) => `<path fill="var(--near)" d="M${a} ${200 - 52 * k}l${13 * k} ${54 * k}h${-26 * k}z"/>`).join('')}
-      ${code === 45 || code === 48 ? '<g fill="var(--cloud)" opacity=".75"><rect class="drift" x="-30" y="118" width="260" height="15" rx="8"/><rect class="drift b" x="120" y="146" width="280" height="15" rx="8"/><rect class="drift" x="-10" y="174" width="300" height="15" rx="8"/></g>' : ''}
-      ${rain ? `<g class="rain">${drops.map(([a, b]) => `<line x1="${a}" y1="${b}" x2="${a - 4}" y2="${b + 17}"/>`).join('')}${drops.map(([a, b]) => `<line x1="${a + 18}" y1="${b - 80}" x2="${a + 14}" y2="${b - 63}"/>`).join('')}</g>` : ''}
+    $('sky').setAttribute('class', (night ? 'dark' : grey ? '' : near ? t < (up + down) / 2 ? 'dawn' : 'dusk' : 'day') + (grey ? ' grey' : ''));
+    const part = Math.min(1, Math.max(0, (t - up) / (down - up))), x = night ? 252 : 52 + part * 256, y = night ? 96 : 214 - Math.sin(part * Math.PI) * 128;
+    // A cloud is a few round tops on a flat base, with a darker belly.
+    const puff = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path fill="var(--cloud)" d="M-62 14a15 15 0 0 1 8-28 22 22 0 0 1 34-16 27 27 0 0 1 48 6 18 18 0 0 1 28 14 12 12 0 0 1 6 24z"/><path fill="var(--under)" d="M-62 14a15 15 0 0 1-12-10h140a12 12 0 0 1-4 10z"/></g>`;
+    const snow = [71, 73, 75, 77, 85, 86].includes(code), rain = code >= 51 && !snow, hard = [63, 65, 81, 82, 95, 96, 99].includes(code);
+    const drops = [...Array(hard ? 40 : 20)].map((_, i) => [(i * 83) % 400 - 10, (i * 47) % 400 - 90]);
+    // Uptown Charlotte. [left, width, top], then the two towers everyone knows, drawn by hand.
+    const back = [[24, 26, 214], [54, 22, 196], [80, 24, 206], [150, 26, 188], [182, 20, 202], [236, 24, 192], [264, 26, 206], [294, 40, 216]], front = [[40, 24, 226], [92, 18, 218], [164, 28, 216], [246, 30, 220], [282, 22, 228]];
+    const lit = [...back, ...front].flatMap(([a, w, top], b) => [...Array(Math.floor((w - 6) / 6) * 5)].map((_, i) => { const n = Math.floor((w - 6) / 6); return (i * 7 + b * 5) % 4 ? '' : `M${a + 5 + i % n * 6} ${top + 7 + Math.floor(i / n) * 8}h3v4h-3z`; })).join('')
+      + [...Array(24)].map((_, i) => (i * 5) % 3 ? '' : `M${116 + i % 3 * 7} ${166 + Math.floor(i / 3) * 10}h3.500v5h-3.500z`).join('') + [...Array(21)].map((_, i) => (i * 4) % 3 ? '' : `M${210 + i % 3 * 7} ${178 + Math.floor(i / 3) * 10}h3.500v5h-3.500z`).join('');
+    const block = a => a.map(([x, w, top]) => `M${x} ${top}h${w}v90h${-w}z`).join('');
+    const stars = [[70, 120], [96, 76], [128, 108], [146, 52], [186, 84], [206, 132], [300, 142], [62, 164], [176, 40], [318, 176]];
+    const trees = (y, k, step, from) => [...Array(Math.ceil(400 / step))].map((_, i) => `<circle cx="${from + i * step}" cy="${y + (i * 5) % 7}" r="${(k * (.82 + (i * 3) % 5 / 11)).toFixed(1)}"/>`).join('');
+    const PANE = 'M22 298V160A158 146 0 0 1 338 160V298Z';
+    $('sky').innerHTML = `<defs><clipPath id="pane"><path d="${PANE}"/></clipPath></defs><g clip-path="url(#pane)"><rect width="360" height="300" fill="var(--glass)"/>
+      ${grey ? '' : [[176, 'h1'], [118, 'h2'], [68, 'h3']].map(([q, c]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${night ? q * .72 : q}" fill="var(--${c})"/>`).join('')}
+      ${night && !grey ? stars.map(([a, b], i) => `<circle class="${i % 3 ? '' : 'twinkle'}" style="animation-delay:${-i * .8}s" cx="${a}" cy="${b}" r="${i % 3 ? 1.6 : 2.5}" fill="var(--sun)"/>`).join('') + '<path fill="var(--sun)" d="M262 70a29 29 0 1 0 17 40 24 24 0 0 1-17-40z"/>' : grey ? '' : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="33" fill="var(--sun)"/>`}
+      ${clouds ? `<g class="drift">${puff(110, 122, .92)}${clouds > 2 ? puff(278, 98, 1.12) : ''}</g>` : ''}${clouds > 1 ? `<g class="drift b">${puff(262, 152, .66)}${clouds > 2 ? puff(64, 84, 1) + puff(180, 70, 1.15) + puff(170, 152, .8) : ''}</g>` : ''}
+      ${code >= 95 ? '<path class="bolt" d="M214 104l-26 46h18l-11 40 36-54h-19l13-32z"/>' : ''}
+      <path fill="var(--city)" d="${block(back)}"/><path fill="var(--city)" d="M205 300V172h7v-14c0-5 4-8 8-8s8 3 8 8v14h7v128zM216 172h8v-12c0-3-8-3-8 0z" fill-rule="evenodd"/>
+      <path fill="var(--city2)" d="M110 300V160h3v-9h3v-9h3v-8h3v-9l1.500-13 1.500 13v9h3v8h3v9h3v9h3v140z"/><path fill="var(--city2)" d="${block(front)}"/><path fill="var(--lamp)" d="${lit}"/>
+      ${code === 45 || code === 48 ? '<g fill="var(--cloud)" opacity=".82"><rect class="drift" x="-40" y="176" width="270" height="17" rx="9"/><rect class="drift b" x="110" y="206" width="290" height="17" rx="9"/><rect class="drift" x="-10" y="236" width="320" height="17" rx="9"/></g>' : ''}
+      <g fill="var(--far)">${trees(258, 21, 27, 12)}<rect y="262" width="360" height="40"/></g><g fill="var(--near)">${trees(284, 23, 31, -4)}<rect y="288" width="360" height="14"/></g>
+      ${rain ? `<g class="rain">${drops.map(([a, b]) => `<line x1="${a}" y1="${b}" x2="${a - 4}" y2="${b + 17}"/><line x1="${a + 18}" y1="${b - 80}" x2="${a + 14}" y2="${b - 63}"/>`).join('')}</g>` : ''}
       ${snow ? `<g class="snow" style="--lean:12px">${drops.map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="${2 + i % 3}"/><circle cx="${a - 12}" cy="${b - 80}" r="${2 + i % 3}"/>`).join('')}</g>` : ''}</g>
-      <path class="bar" d="M180 10v200M10 104h340"/><rect class="frame" x="10" y="10" width="340" height="200" rx="7"/><rect class="sill" x="-8" y="212" width="376" height="16" rx="5"/>`;
+      <path class="bar" d="M180 14v284M22 160h316"/><path class="reveal" d="M31.500 298V161A148.500 137 0 0 1 328.500 161V298"/><path class="frame" d="M22 298V160A158 146 0 0 1 338 160V298"/>
+      <path class="pot" fill="var(--red)" d="M60 264h42l-6 34H66z"/><path fill="none" stroke="#3c4c31" stroke-width="4" stroke-linecap="round" d="M81 264c0-16-1-30 0-44"/><g fill="#6d8150"><path d="M81 250c-22 3-34-8-36-22 18-2 32 6 36 22zM81 238c2-20 15-30 32-30 0 18-12 30-32 30z"/><path fill="#8a9c63" d="M81 224c-12-9-14-24-6-36 12 8 15 24 6 36z"/></g>
+      <path class="cat" d="M239 298c-6-32 4-55 14-62a19 19 0 0 1-8-17l-1-22 13 9a22 22 0 0 1 12 0l13-9-1 22a19 19 0 0 1-8 17c12 8 20 32 15 62z"/>
+      <path class="sill" d="M0 298h360v17H0z"/><path class="lip" d="M0 298h360v3H0z"/><path class="sill" d="M14 315h332v9H14z"/><path class="tail" d="M282 300c12 2 13 12 10 20s-3 16 7 17"/>`;
   }
   drawSky(); setInterval(drawSky, 5 * 60e3);
   lookOutside(); setInterval(lookOutside, 15 * 60e3);
@@ -369,7 +396,7 @@ h1 { font-weight: 600; }
   const FEED = 'https://api.github.com/repos/hisheeem/room-feed/contents/today.json';
   const HUB = !location.hostname.endsWith('github.io');
   let tasks = null;   // The live to-do list, when the Pi serves this page.
-  let feed = null, peek = 0, peekAt = 0;
+  let feed = null, peek = 0, peekAt = 0, briefOff = 0, big = !!store.get('big');   // `big`: he wants the clock page even while music plays.
   try { feed = JSON.parse(store.get('feed')); } catch {}
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const isFresh = () => feed?.v === 2 && feed.date === ymd(new Date());
@@ -387,11 +414,12 @@ h1 { font-weight: 600; }
       feed = await r.json(); store.set('feed', JSON.stringify(feed)); drawTodo(); if (shown === 'recap') drawRecap(); else if (shown === 'idle') rest();
     } catch {}   // Offline: keep the last good copy.
   }
-  // 8 to 11 in the morning the recap is the resting page. Any other time a tap brings it up for a minute.
+  // 8 to 11 in the morning the brief is the resting page. Any other time, holding the clock brings it up for a minute.
   function rest() {
-    const h = new Date().getHours(), usual = isFresh() && h >= 8 && h < 11, flipped = Date.now() - peekAt < 60000;
-    if (now?.item && !(flipped && peek)) return show('player', () => { fitTitle(); drawScale(); tick(); });   // Music comes first.
-    (flipped ? peek : usual) && feed?.v === 2 ? show('recap', () => { drawRecap(); tick(); }) : show('idle', tick);
+    const h = new Date().getHours(), usual = isFresh() && h >= 8 && h < 11 && Date.now() - briefOff > 3 * 3600e3, asked = peek && Date.now() - peekAt < 60000;
+    if (asked && feed?.v === 2) return show('recap', () => { drawRecap(); tick(); });
+    if (now?.item) return big ? show('idle', tick) : show('player', () => { fitTitle(); drawScale(); tick(); });   // Music comes before the usual brief.
+    usual ? show('recap', () => { drawRecap(); tick(); }) : show('idle', tick);
   }
   function drawRecap() {
     const { yesterday: y, events = [], tomorrow = [], todos = [], week = [], quote } = feed, day = x => new Date(x + 'T12:00'), fresh = isFresh();
@@ -420,20 +448,26 @@ h1 { font-weight: 600; }
   }
   setTimeout(readFeed); setInterval(readFeed, 10 * 60e3); setInterval(() => (shown === 'idle' || shown === 'recap') && rest(), 5000);
 
-  function flip() {
-    if (!feed) return store.get('token') ? (note('Getting the recap. Try again in a moment.'), readFeed()) : note(HUB ? 'The Pi doesn’t have the recap yet. Run its installer again to add the token.' : 'Press and hold the clock to connect the recap.');
-    peek = shown !== 'recap'; peekAt = Date.now(); rest();
+  function brief() {
+    if (feed?.v !== 2) return HUB ? note('The Pi doesn’t have the brief yet. Run its installer again to add the token.') : store.get('token') ? (note('Getting the brief. Try again in a moment.'), readFeed()) : askToken();
+    peek = 1; peekAt = Date.now(); rest();
+  }
+  function tapClock() {   // The clock grows to fill the page, or steps aside for the music again.
+    if (shown === 'recap') { peek = 0; briefOff = Date.now(); }
+    else if (now?.item) { big = shown !== 'idle'; store.set('big', big ? '1' : null); }
+    else return note('Press and hold for the morning brief.');
+    rest();
   }
   let press, long = false;
   for (const id of ['idle', 'recap', 'player']) {
     $(id).addEventListener('pointerdown', e => {
-      if (id === 'player' && !e.target.closest('.dial')) return; long = false; press = setTimeout(() => { long = true; askToken(); }, 1200); });
+      if (id === 'player' && !e.target.closest('.dial')) return; long = false; press = setTimeout(() => { long = true; brief(); }, 550); });
     for (const e of ['pointerup', 'pointercancel', 'pointerleave']) $(id).addEventListener(e, () => clearTimeout(press));
     $(id).addEventListener('click', e => {
       if (id === 'player' && !e.target.closest('.dial')) return;
       if (long || swiped) return;
       if (document.documentElement.classList.contains('sleep')) { awakeUntil = Date.now() + 20000; return tick(); }
-      flip();
+      tapClock();
     });
   }
   function askToken() {
@@ -446,7 +480,7 @@ h1 { font-weight: 600; }
   }
 
   let drawn = 0;   // About 20 steps a second: smooth enough for a sweep hand, light enough to leave on all night.
-  (function sweep(t = 0) { if (t - drawn > 48) { drawn = t; turnHands(); moveNeedle(); } requestAnimationFrame(sweep); })();
+  requestAnimationFrame(function sweep(t = 0) { if (t - drawn > 48) { drawn = t; if (pos < 1) { turnHands(); moveNeedle(); } } requestAnimationFrame(sweep); });
 
   function drawCopy() {
     if (!now) return;
@@ -480,9 +514,8 @@ h1 { font-weight: 600; }
 
   function draw(s) {
     const item = s?.item;
-    if (!item) { now = null; songId = ''; rest(); return; }
+    if (!item) { now = null; songId = ''; drawBar(); rest(); return; }
     const first = !songId; now = s; seenAt = Date.now();
-    $('playIcon').setAttribute('d', s.is_playing ? PAUSE : PLAY);
     if (songId !== item.uri) {
       songId = item.uri; upNext = null;
       const fill = () => {
@@ -493,14 +526,14 @@ h1 { font-weight: 600; }
         if (art) loadArt(art);
         drawCopy(); fitTitle(); drawScale(); document.body.classList.remove('changing');
       };
-      if (first) show('player', fill);
+      if (first) { fill(); rest(); }
       else {
         document.body.classList.add('changing');
         setTimeout(() => { fill(); ['copy', 'title'].forEach((id, i) => rise($(id), i * 70)); }, 330);
       }
       lookAhead(item.uri);
     }
-    tick();
+    drawBar(); tick();
   }
   const rise = (el, delay = 0) => calm.matches || el.animate([{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }], { duration: 750, delay, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
   async function lookAhead(uri) {
@@ -538,8 +571,9 @@ h1 { font-weight: 600; }
   document.fonts?.ready.then(fitTitle);
 
   function moveNeedle() {
-    if (!now?.item || $('player').hidden) return;
+    if (!now?.item) return;
     const total = now.item.duration_ms, at = Math.min(total, held != null ? held * total : now.progress_ms + (now.is_playing ? Date.now() - seenAt : 0));
+    if ($('player').hidden) return void ($('barAt').style.scale = `${(at / total || 0).toFixed(4)} 1`);
     point($('scale'), at / total || 0);
   }
   function tick() {
@@ -552,7 +586,7 @@ h1 { font-weight: 600; }
     $('date').append(Object.assign(document.createElement('span'), { textContent: d.toLocaleDateString([], { month: 'long', day: 'numeric' }) }));
     if (weather.length) $('date').append(Object.assign(document.createElement('small'), { textContent: weather.join('\n') }));
     // Asleep, the clock also drifts a few pixels a minute, so that no line sits in one place all night.
-    const asleep = tab === 'home' && !$('idle').hidden && h >= 1 && h < 8 && Date.now() > awakeUntil && Date.now() - shownAt > 1800, n = d.getMinutes();
+    const asleep = tab === 'home' && !now?.is_playing && !$('idle').hidden && h >= 1 && h < 8 && Date.now() > awakeUntil && Date.now() - shownAt > 1800, n = d.getMinutes();
     document.documentElement.classList.toggle('sleep', asleep);
     $('idle').style.translate = asleep ? `${(Math.sin(n / 60 * 6.283) * 12).toFixed(1)}px ${(Math.cos(n / 30 * 6.283) * 8).toFixed(1)}px` : '';
     const colour = getComputedStyle(document.documentElement).getPropertyValue('--tan').trim(), meta = document.querySelector('[name=theme-color]');
@@ -623,74 +657,54 @@ h1 { font-weight: 600; }
   document.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) wake(); });
   $('prev').onclick = () => command('/previous', 'POST');
   $('next').onclick = () => command('/next', 'POST');
-  $('play').onclick = () => {
+  function toggle(button) {
     if (!now) return;
-    $('playIcon').parentNode.animate([{ scale: .5, opacity: .2 }, { scale: 1, opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' });
+    button.firstElementChild.animate([{ scale: .5, opacity: .2 }, { scale: 1, opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' });
     const playing = now.is_playing;
     now.progress_ms += playing ? Date.now() - seenAt : 0; seenAt = Date.now(); now.is_playing = !playing;   // Answer the tap at once; Spotify confirms a moment later.
-    $('playIcon').setAttribute('d', playing ? PLAY : PAUSE); tick();
+    drawBar(); tick();
     command(playing ? '/pause' : '/play', 'PUT');
-  };
+  }
+  $('play').onclick = () => toggle($('play'));
+  // The small now-playing tab on the clock page.
+  function drawBar() {
+    $('playing').hidden = !now?.item; if (!now?.item) return;
+    for (const id of ['playIcon', 'barIcon']) $(id).setAttribute('d', now.is_playing ? PAUSE : PLAY);
+    const art = [...(now.item.album?.images ?? now.item.images ?? now.item.show?.images ?? [])].sort((a, b) => (a.width || 0) - (b.width || 0)).find(i => (i.width || 0) >= 128)?.url ?? '';
+    $('barSong').textContent = clean(now.item.name); $('barBy').textContent = names(now.item);
+    if ($('barArt').getAttribute('src') !== art) art ? $('barArt').src = art : $('barArt').removeAttribute('src');
+  }
+  $('playing').onclick = e => { e.stopPropagation(); if (swiped) return; if (e.target.closest('#barPlay')) return toggle($('barPlay')); big = false; store.set('big', null); rest(); };
+  for (const e of ['pointerdown', 'pointerup']) $('playing').addEventListener(e, x => x.stopPropagation());
 
-  // ---- Pages side by side. `pos` is where we are between them: 0 is the main page, 1 the next one, 0.5 halfway.
-  // The finger sets it directly. Letting go hands its speed to a spring, which can be caught again mid-flight. ----
+  // ---- Pages side by side. `pos` is where the scroll is: 0 is the main page, 1 the next one, 0.5 halfway. ----
   const TABS = HUB ? ['home', 'lights', 'todo', 'timer'] : ['home', 'todo', 'timer'];
   if (!HUB) $('lights').hidden = $('add').hidden = true;
   TABS.forEach(() => $('dots').append(document.createElement('i')));
-  let pos = 0, speed = 0, flying = 0, grab = null, swiped = false, backHome;
-  const still = () => tab === 'home' && !flying && !grab?.moving;
-  function place() {
-    TABS.forEach((id, i) => {
-      const d = i - pos, el = $(id);
-      el.style.visibility = Math.abs(d) < 1 ? '' : 'hidden'; el.style.transform = d ? `translate3d(${(d * 100).toFixed(3)}%,0,0)` : '';
-      const near = Math.max(0, 1 - Math.abs(d)), dot = $('dots').children[i]; dot.style.width = 6 + 12 * near + 'px'; dot.style.opacity = .35 + .65 * near;
-    });
-  }
+  let pos = 0, moving = false, settled, swiped = false, backHome;
+  const still = () => tab === 'home' && !moving;
+  const place = () => TABS.forEach((_, i) => { const near = Math.max(0, 1 - Math.abs(i - pos)), dot = $('dots').children[i].style; dot.scale = .7 + .5 * near; dot.opacity = .35 + .65 * near; });
   const linger = () => { clearTimeout(backHome); if (tab !== 'home' && !(tab === 'timer' && T.end)) backHome = setTimeout(() => go('home'), 3 * 60e3); };
   function go(to) {
     if (shown === 'setup') return;
-    if (to !== tab) { tab = to; document.activeElement?.blur?.(); if (to === 'home') rest(); if (to === 'lights' && !store.get('hub') || to === 'todo' && HUB && !store.get('hub')) askCode(); }
-    linger(); cancelAnimationFrame(flying);
-    const end = TABS.indexOf(to); let last = performance.now();
-    const land = () => { flying = 0; pos = end; speed = 0; place(); ground(); tick(); };
-    if (calm.matches) return land();
-    const step = t => {
-      const dt = Math.min(.032, Math.max(0, (t - last) / 1000)); last = t;
-      speed += (-240 * (pos - end) - 31 * speed) * dt; pos += speed * dt;
-      if (Math.abs(pos - end) < .0006 && Math.abs(speed) < .02) return land();
-      place(); flying = requestAnimationFrame(step);
-    };
-    flying = requestAnimationFrame(step);
+    $('pages').scrollTo({ left: TABS.indexOf(to) * $('pages').clientWidth, behavior: calm.matches || document.hidden ? 'instant' : 'smooth' });
   }
-  // Capture phase, so a swipe is known before the pages decide whether it was a tap.
-  addEventListener('pointerdown', e => {
-    if (grab) return; swiped = false; linger();
-    if (shown === 'setup' || e.target.closest('#scale, #face, input, #ask')) return;
-    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, moving: false, trail: [] };
-  }, true);
-  addEventListener('pointermove', e => {
-    if (e.pointerId !== grab?.id) return;
-    const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
-    if (!grab.moving) {
-      if (Math.hypot(dx, dy) < 10) return;
-      if (Math.abs(dx) < Math.abs(dy)) return void (grab = null);
-      grab.moving = swiped = true; clearTimeout(press); changing?.skipTransition(); cancelAnimationFrame(flying); flying = 0;
-      if (document.documentElement.classList.contains('sleep')) { awakeUntil = Date.now() + 20000; tick(); }
-      grab.x += Math.sign(dx) * 10; grab.from = pos; grab.start = TABS.indexOf(tab);
+  function settle() {   // Everything that costs time waits until the page has stopped.
+    moving = false; document.body.classList.remove('moving');
+    const to = TABS[Math.round(pos)];
+    if (to !== tab && shown !== 'setup') {
+      tab = to; document.activeElement?.blur?.(); ground(); tick(); drawTimer(); if (to === 'home') rest();
+      if (HUB && !store.get('hub') && (to === 'lights' || to === 'todo')) askCode();
     }
-    const end = TABS.length - 1; let p = grab.from - (e.clientX - grab.x) / innerWidth;
-    pos = p < 0 ? p * .3 : p > end ? end + (p - end) * .3 : p; place();   // Past the last page it only gives a little.
-    grab.trail.push([e.timeStamp, pos]); if (grab.trail.length > 6) grab.trail.shift();
-  }, true);
-  const release = e => {
-    if (e.pointerId !== grab?.id) return;
-    const g = grab; grab = null; if (!g.moving) return;
-    const [t0, p0] = g.trail[0] ?? [0, pos], ms = e.timeStamp - t0;
-    speed = ms > 0 && ms < 200 ? (pos - p0) / ms * 1000 : 0;
-    const moved = pos + speed * .18 - g.start, to = g.start + (Math.abs(moved) > .3 ? Math.sign(moved) : 0);   // A third of the way, or a flick.
-    go(TABS[Math.min(TABS.length - 1, Math.max(0, to))]);
-  };
-  addEventListener('pointerup', release, true); addEventListener('pointercancel', release, true);
+    linger();
+  }
+  $('pages').addEventListener('scroll', () => {
+    if (!moving) { moving = true; document.body.classList.add('moving'); clearTimeout(press); changing?.skipTransition(); if (document.documentElement.classList.contains('sleep')) { awakeUntil = Date.now() + 20000; tick(); } }
+    pos = $('pages').scrollLeft / ($('pages').clientWidth || 1); place(); clearTimeout(settled); settled = setTimeout(settle, 110);
+  }, { passive: true });
+  addEventListener('resize', () => $('pages').scrollTo({ left: TABS.indexOf(tab) * $('pages').clientWidth, behavior: 'instant' }));
+  // Once a touch becomes a swipe the browser cancels it, so nothing under the finger gets tapped.
+  addEventListener('pointerdown', () => { swiped = false; linger(); }, true); addEventListener('pointercancel', () => { swiped = true; }, true);
   addEventListener('scroll', () => scrollTo(0, 0));   // The keyboard likes to push the page up.
   place();
 

@@ -34,3 +34,5 @@ Scenes are in `pi/scenes.json`: `true`, `false`, or a brightness from 1 to 100 f
 `manual` marks a device with its own power button, like the candle warmer. The plug can cut its power but can't press its button, so the page checks the plug's power meter to see if it's really on.
 
 The ESP32 panel can control the Govee light over MQTT too: publish `ON`, `OFF`, `TOGGLE` or `1` to `100` to `room/govee/set`. Its state comes back on `stat/govee/POWER`.
+
+On the main page, tap the clock to switch between the music and the big clock. The big clock stays until you tap it again or tap the now-playing tab. Press and hold the clock for the morning brief.
