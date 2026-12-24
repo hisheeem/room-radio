@@ -823,10 +823,10 @@ h1 { font-weight: 600; }
     const r = await go(list && x.n > 1 ? { offset: { position: Math.random() * Math.min(x.n, 500) | 0 } } : {});   // A playlist starts somewhere new each time, an album at the top.
     return r.status === 400 && list ? go({}) : r;
   }
-  // ---- The wall follows the day. Records 2 to 6 each own some hours. If the one for right now is playing when its hours end,
+  // ---- The wall follows the day. Records 2 to 5 each own some hours. Record 6 is for reading: it has none, so it stays on. If the one for right now is playing when its hours end,
   // the next one takes over after the song. The first record, the album pick and anything played out of its hours are left alone. ----
-  const HOURS = ['', '5 to 11 AM', '11 AM to 4 PM', '4 to 8 PM', '8 PM to midnight', 'Midnight to 5 AM'];
-  const slotNow = () => { const h = new Date().getHours(); return h < 5 ? 5 : h < 11 ? 1 : h < 16 ? 2 : h < 20 ? 3 : 4; };
+  const HOURS = ['', '5 to 11 AM', '11 AM to 4 PM', '4 to 8 PM', '8 PM to 5 AM', 'Any time'];
+  const slotNow = () => { const h = new Date().getHours(); return h < 5 ? 4 : h < 11 ? 1 : h < 16 ? 2 : h < 20 ? 3 : 4; };
   let following = null, crossing = false, turnAt = 0;
   try { following = JSON.parse(store.get('following')); } catch {}
   const setFollowing = f => { following = f; store.set('following', f && JSON.stringify(f)); };
