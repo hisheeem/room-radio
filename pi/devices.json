@@ -4,5 +4,5 @@
   { "id": "strip",   "name": "LED strip",     "type": "plug",  "all_off": true },
   { "id": "govee",   "name": "Govee light",   "type": "govee", "all_off": true, "sku": "H6076" },
   { "id": "candle",  "name": "Candle warmer", "type": "plug",  "all_off": true },
-  { "id": "speaker", "name": "Speaker",       "type": "plug",  "all_off": false }
+  { "id": "mirror",  "name": "Mirror",        "type": "plug",  "all_off": true }
 ]
