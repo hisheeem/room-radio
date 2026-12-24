@@ -99,6 +99,7 @@ h1 { font-weight: 600; }
 #sky .breath { transform-box: fill-box; transform-origin: 50% 100%; animation: breath 4.5s ease-in-out infinite; } @keyframes breath { 50% { transform: scaleY(1.018); } } @keyframes tail { 0%, 55%, 100% { transform: rotate(0); } 68% { transform: rotate(-13deg); } 82% { transform: rotate(7deg); } }
 #sky .drift { animation: drift 60s ease-in-out infinite alternate; } #sky .drift.b { animation-duration: 85s; animation-direction: alternate-reverse; } @keyframes drift { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
 #sky .crown { fill: none; stroke: var(--crown); stroke-width: 1.9; stroke-linecap: round; } #sky .edge { fill: none; stroke: var(--edge); stroke-width: 2; } #sky .seam { fill: none; stroke: var(--city); stroke-width: 1.8; opacity: .75; }
+#juni { transform-box: fill-box; transform-origin: 50% 100%; } #juni .drop { transform-origin: 300px 291px; transition: scale .5s cubic-bezier(.34, 1.5, .5, 1); } #juni.up .drop { scale: 1 0; }
 #sky .twinkle { animation: twinkle 5s ease-in-out infinite; } @keyframes twinkle { 50% { opacity: .25; } } .moving #sky * { animation-play-state: paused !important; }
 #sky .rain line { stroke: #e9f0ea; stroke-width: 2.6; stroke-linecap: round; opacity: .8; } #sky .rain, #sky .snow { animation: fall .8s linear infinite; } #sky .snow { animation-duration: 6s; } #sky .snow circle { fill: #fff; } @keyframes fall { to { transform: translate(var(--lean, -18px), 80px); } }
 #sky .bolt { fill: #ffe08a; animation: bolt 7s steps(1) infinite; } @keyframes bolt { 0%, 91%, 94% { opacity: 0; } 92%, 95%, 97% { opacity: 1; } 98% { opacity: 0; } }
@@ -222,7 +223,7 @@ h1 { font-weight: 600; }
   </div>
 </main>
 
-<section id="idle" class="page" hidden><div class="dial"></div><div id="side"><svg id="sky" viewBox="0 0 360 344" preserveAspectRatio="xMinYMid meet" aria-hidden="true"></svg><p id="date"></p><div id="playing" hidden><img id="barArt" alt=""><div id="barText"><p id="barSong"></p><p id="barBy"></p></div><button id="barPlay" aria-label="Play or pause"><svg viewBox="0 0 28 28"><path id="barIcon"/></svg></button><i id="barAt"></i></div></div></section>
+<section id="idle" class="page" hidden><div class="dial"></div><div id="side"><svg id="sky" viewBox="0 0 360 344" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><defs><clipPath id="overSill"><path d="M-60-80h480v378h-480z"/></clipPath></defs><g id="scene"></g><g id="juniSpot"><g id="juni"></g></g></svg><p id="date"></p><div id="playing" hidden><img id="barArt" alt=""><div id="barText"><p id="barSong"></p><p id="barBy"></p></div><button id="barPlay" aria-label="Play or pause"><svg viewBox="0 0 28 28"><path id="barIcon"/></svg></button><i id="barAt"></i></div></div></section>
 
 <section id="recap" class="page" hidden>
   <div class="band"></div>
@@ -365,7 +366,7 @@ h1 { font-weight: 600; }
     const eye = k => asleep ? `<path d="M${at(k, 17) - 8} 263q8 7 16 0" fill="none" stroke="#4a413b" stroke-width="2.800" stroke-linecap="round"/>`
       : `<ellipse cx="${at(k, 17)}" cy="262" rx="9.600" ry="9.800" fill="#4a413b"/><ellipse cx="${at(k, 17)}" cy="262" rx="8" ry="8.300" fill="#aeb04c"/><ellipse cx="${at(k, 17)}" cy="262" rx="5.800" ry="7.200" fill="#1c1715"/><circle cx="${at(k, 17) + 2.8}" cy="258.500" r="2.700" fill="#fff"/><circle cx="${at(k, 17) - 2.6}" cy="265.800" r="1.300" fill="#fff"/>`;
     const ear = (k, c, d) => `<path fill="${c}" d="${d.map(([o, y], i) => (i === 0 ? 'M' : i % 3 === 1 ? 'C' : ' ') + at(k, o) + ' ' + y).join('')}Z"/>`;
-    return `<g class="tail"><path d="M296 290c20-4 32 4 30 17-1 8-7 12-6 21" fill="none" stroke="#847a72" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M315 310l14 6M311 320l15 4" fill="none" stroke="#6b615a" stroke-width="3.600" stroke-linecap="round"/></g>
+    return `<g class="drop"><g class="tail"><path d="M296 290c20-4 32 4 30 17-1 8-7 12-6 21" fill="none" stroke="#847a72" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M315 310l14 6M311 320l15 4" fill="none" stroke="#6b615a" stroke-width="3.600" stroke-linecap="round"/></g></g>
       <g class="breath"><path fill="#8e847c" d="M204 299c-6-34 14-58 46-61 9-1 14-3 19-1 21 2 34 12 39 24 5 3 6 8 5 12 4 5 3 11 1 14 1 5-1 9-4 12z"/>
         <path d="M240 241c-5 9-5 18-1 27M258 238c-5 9-5 19 0 28M276 239c-3 8-2 14 2 21M293 247c-1 5 0 9 3 13" fill="none" stroke="#6b615a" stroke-width="4.600" stroke-linecap="round"/><path d="M262 298c-4-17 9-29 27-27" fill="none" stroke="#786e66" stroke-width="2.600" stroke-linecap="round"/></g>
       ${both(k => ear(k, '#8e847c', [[33, 252], [38, 238], [40, 222], [36, 209], [24, 212], [13, 222], [8, 235]]) + ear(k, '#eab3a0', [[31, 243], [34, 233], [35, 224], [33, 216], [26, 219], [20, 225], [16, 232]]))}
@@ -396,7 +397,7 @@ h1 { font-weight: 600; }
     const stars = [[70, 120], [96, 76], [128, 108], [146, 52], [186, 84], [206, 132], [300, 142], [62, 164], [176, 40], [318, 176]];
     const trees = (y, k, step, from) => [...Array(Math.ceil(400 / step))].map((_, i) => `<circle cx="${from + i * step}" cy="${y + (i * 5) % 7}" r="${(k * (.82 + (i * 3) % 5 / 11)).toFixed(1)}"/>`).join('');
     const PANE = 'M22 298V160A158 146 0 0 1 338 160V298Z';
-    $('sky').innerHTML = `<defs><clipPath id="pane"><path d="${PANE}"/></clipPath></defs><g clip-path="url(#pane)"><rect width="360" height="300" fill="var(--glass)"/>
+    $('scene').innerHTML = `<defs><clipPath id="pane"><path d="${PANE}"/></clipPath></defs><g clip-path="url(#pane)"><rect width="360" height="300" fill="var(--glass)"/>
       ${grey ? '' : [[176, 'h1'], [118, 'h2'], [68, 'h3']].map(([q, c]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${night ? q * .72 : q}" fill="var(--${c})"/>`).join('')}
       ${night && !grey ? stars.map(([a, b], i) => `<circle class="${i % 3 ? '' : 'twinkle'}" style="animation-delay:${-i * .8}s" cx="${a}" cy="${b}" r="${i % 3 ? 1.6 : 2.5}" fill="var(--sun)"/>`).join('') + '<path fill="var(--sun)" d="M262 70a29 29 0 1 0 17 40 24 24 0 0 1-17-40z"/>' : grey ? '' : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="33" fill="var(--sun)"/>`}
       ${clouds ? `<g class="drift">${puff(110, 122, .92)}${clouds > 2 ? puff(278, 98, 1.12) : ''}</g>` : ''}${clouds > 1 ? `<g class="drift b">${puff(262, 152, .66)}${clouds > 2 ? puff(64, 84, 1) + puff(180, 70, 1.15) + puff(170, 152, .8) : ''}</g>` : ''}
@@ -413,9 +414,45 @@ h1 { font-weight: 600; }
       ${snow ? `<g class="snow" style="--lean:12px">${drops.map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="${2 + i % 3}"/><circle cx="${a - 12}" cy="${b - 80}" r="${2 + i % 3}"/>`).join('')}</g>` : ''}</g>
       <path class="bar" d="M180 14v284M22 160h316"/><path class="reveal" d="M31.500 298V161A148.500 137 0 0 1 328.500 161V298"/><path class="frame" d="M22 298V160A158 146 0 0 1 338 160V298"/>
       <path class="pot" fill="var(--red)" d="M60 264h42l-6 34H66z"/><path fill="none" stroke="#3c4c31" stroke-width="4" stroke-linecap="round" d="M81 264c0-16-1-30 0-44"/><g fill="#6d8150"><path d="M81 250c-22 3-34-8-36-22 18-2 32 6 36 22zM81 238c2-20 15-30 32-30 0 18-12 30-32 30z"/><path fill="#8a9c63" d="M81 224c-12-9-14-24-6-36 12 8 15 24 6 36z"/></g>
-      <path class="sill" d="M0 298h360v17H0z"/><path class="lip" d="M0 298h360v3H0z"/><path class="sill" d="M14 315h332v9H14z"/>
-      ${juni(night)}`;
+      <path class="sill" d="M0 298h360v17H0z"/><path class="lip" d="M0 298h360v3H0z"/><path class="sill" d="M14 315h332v9H14z"/>`;
+    juniSleeps(night);
   }
+  // Juni comes and goes. He only moves while the clock page is up, so nobody misses the hop.
+  const MIN = 60e3, some = (a, b) => (a + Math.random() * (b - a)) * MIN;
+  const DOWN = 'translateY(112px)', PEEK = 'translateY(26px)';   // Out of sight behind the sill, and just the ears and eyes over it.
+  let here = false, hopping = false, dozing = null, nextHop = Date.now() + some(.25, .8);
+  function juniSleeps(yes) { if (yes === dozing || hopping) return; dozing = yes; $('juni').innerHTML = juni(yes); }
+  const behindSill = on => on ? $('juniSpot').setAttribute('clip-path', 'url(#overSill)') : $('juniSpot').removeAttribute('clip-path');
+  const act = (frames, duration, easing = 'ease-in-out') => $('juni').animate(frames, { duration: calm.matches ? 1 : duration, easing, fill: 'forwards' }).finished;
+  const pause = ms => new Promise(f => setTimeout(f, calm.matches ? 0 : ms));
+  async function hop(up) {
+    hopping = true; const j = $('juni'); behindSill(true); j.classList.add('up');
+    try {
+      if (up) {
+        if (dozing !== false) { dozing = false; j.innerHTML = juni(false); }   // He's awake for the jump, even at night.
+        j.style.visibility = '';
+        await act([{ transform: DOWN }, { transform: PEEK }], 700, 'cubic-bezier(.2,.8,.3,1)'); await pause(1500);
+        if (Math.random() < .2) { await act([{ transform: PEEK }, { transform: DOWN }], 380, 'ease-in'); up = false; }   // Changed his mind.
+        else {
+          await act([{ transform: PEEK }, { transform: 'translateY(40px) scale(1.04, .94)' }], 260);
+          await act([{ transform: 'translateY(40px) scale(1.04, .94)' }, { transform: 'translateY(-26px) scale(.96, 1.06)', offset: .55, easing: 'ease-in' }, { transform: 'none' }], 560, 'cubic-bezier(.2,.7,.4,1)');
+          behindSill(false); j.classList.remove('up');
+          await act([{ transform: 'none' }, { transform: 'scale(1.06, .9)', offset: .35 }, { transform: 'scale(.985, 1.03)', offset: .7 }, { transform: 'none' }], 480);
+        }
+      } else {
+        if (dozing) { dozing = false; j.innerHTML = juni(false); await pause(900); }   // Wakes up first.
+        await pause(350);
+        await act([{ transform: 'none' }, { transform: 'scale(1.05, .92)' }], 260);
+        await act([{ transform: 'scale(1.05, .92)' }, { transform: 'translateY(-16px) scale(.97, 1.04)', offset: .4, easing: 'ease-in' }, { transform: DOWN }], 620, 'ease-out');
+      }
+    } catch {}
+    if (up) $('juni').getAnimations().forEach(a => a.cancel()); else j.style.visibility = 'hidden';
+    here = up; hopping = false; nextHop = Date.now() + (up ? dark() ? some(20, 45) : some(3, 10) : some(4, 14));
+    if (up && dark()) setTimeout(() => juniSleeps(true), 6000);   // After dark he settles in and nods off.
+  }
+  const dark = () => $('sky').classList.contains('dark');
+  $('juni').style.visibility = 'hidden';
+  setInterval(() => { if (!hopping && Date.now() > nextHop && shown === 'idle' && still() && !document.hidden && !document.documentElement.classList.contains('sleep')) hop(!here); }, 1000);
   drawSky(); setInterval(drawSky, 5 * 60e3);
   lookOutside(); setInterval(lookOutside, 15 * 60e3);
 
