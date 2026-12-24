@@ -89,15 +89,16 @@ h1 { font-weight: 600; }
 }
 
 /* The window beside the clock: the real sky over Charlotte, drawn flat. */
-#sky { display: block; flex: 0 1 auto; min-height: 0; width: 100%; overflow: visible; --glass: #8db3b1; --h1: #a5c2b7; --h2: #c4d2bb; --h3: #e4e0bd; --sun: #fff4d2; --cloud: #f7eeda; --under: #dcd9c0; --city: #7d9a95; --city2: #66857f; --lamp: transparent; --far: #64794f; --near: #465a3b; }
-#sky.dawn { --glass: #8f8b9c; --h1: #b59799; --h2: #dba78e; --h3: #f3c896; --sun: #fff0cf; --cloud: #f2d3bb; --under: #cfa39a; --city: #7a6f7e; --city2: #655b6c; --lamp: #ffe2a0; --far: #5d6250; --near: #43493c; }
-#sky.dusk { --glass: #b85f45; --h1: #d17a4b; --h2: #e79a5b; --h3: #f6c27f; --sun: #fff0cf; --cloud: #f3bd8b; --under: #cf8259; --city: #8a4838; --city2: #703a30; --lamp: #ffd98c; --far: #5a4a35; --near: #43372a; }
-#sky.dark { --glass: #1d2938; --h1: #243243; --h2: #2d3d4f; --h3: #3a4b5c; --sun: #f7eacb; --cloud: #46566a; --under: #35445a; --city: #17202c; --city2: #111923; --lamp: #ffd27a; --far: #26392f; --near: #1b2b24; }
-#sky.grey { --glass: #a3aba3; --cloud: #d9d6c8; --under: #bcbdb1; --city: #87918c; --city2: #737e7a; --far: #63704f; --near: #4a563d; } #sky.dark.grey { --glass: #28313c; --cloud: #414c5a; --under: #343e4b; --city: #1a222c; --city2: #131a22; --far: #26392f; --near: #1b2b24; }
+#sky { display: block; flex: 0 1 auto; min-height: 0; width: 100%; overflow: visible; --glass: #8db3b1; --h1: #a5c2b7; --h2: #c4d2bb; --h3: #e4e0bd; --sun: #fff4d2; --cloud: #f7eeda; --under: #dcd9c0; --city: #7d9a95; --city2: #66857f; --lamp: transparent; --crown: var(--city2); --edge: transparent; --far: #64794f; --near: #465a3b; }
+#sky.dawn { --glass: #8f8b9c; --h1: #b59799; --h2: #dba78e; --h3: #f3c896; --sun: #fff0cf; --cloud: #f2d3bb; --under: #cfa39a; --city: #7a6f7e; --city2: #655b6c; --lamp: #ffe2a0; --crown: #f7e4c4; --edge: #ffe2a0; --far: #5d6250; --near: #43493c; }
+#sky.dusk { --glass: #b85f45; --h1: #d17a4b; --h2: #e79a5b; --h3: #f6c27f; --sun: #fff0cf; --cloud: #f3bd8b; --under: #cf8259; --city: #8a4838; --city2: #703a30; --lamp: #ffd98c; --crown: #ffe7b5; --edge: #ffd98c; --far: #5a4a35; --near: #43372a; }
+#sky.dark { --glass: #1d2938; --h1: #243243; --h2: #2d3d4f; --h3: #3a4b5c; --sun: #f7eacb; --cloud: #46566a; --under: #35445a; --city: #26344a; --city2: #0f1722; --lamp: #ffd27a; --crown: #f4f1e4; --edge: #6fc3d0; --far: #26392f; --near: #1b2b24; }
+#sky.grey { --glass: #a3aba3; --cloud: #d9d6c8; --under: #bcbdb1; --city: #87918c; --city2: #737e7a; --far: #63704f; --near: #4a563d; } #sky.dark.grey { --glass: #28313c; --cloud: #414c5a; --under: #343e4b; --city: #222d3a; --city2: #0f1620; --far: #26392f; --near: #1b2b24; }
 #sky .frame { fill: none; stroke: var(--walnut); stroke-width: 15; } #sky .reveal { fill: none; stroke: var(--brass); stroke-width: 3; } #sky .bar { fill: none; stroke: var(--walnut); stroke-width: 6; } #sky .sill { fill: var(--walnut); } #sky .lip { fill: var(--brass); }
 #sky .tail { transform-origin: 300px 296px; animation: tail 6s ease-in-out infinite; } #sky .eyes { transform-box: fill-box; transform-origin: 50% 55%; animation: blink 6.5s infinite; } @keyframes blink { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.08); } }
 #sky .breath { transform-box: fill-box; transform-origin: 50% 100%; animation: breath 4.5s ease-in-out infinite; } @keyframes breath { 50% { transform: scaleY(1.018); } } @keyframes tail { 0%, 55%, 100% { transform: rotate(0); } 68% { transform: rotate(-13deg); } 82% { transform: rotate(7deg); } }
 #sky .drift { animation: drift 60s ease-in-out infinite alternate; } #sky .drift.b { animation-duration: 85s; animation-direction: alternate-reverse; } @keyframes drift { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
+#sky .crown { fill: none; stroke: var(--crown); stroke-width: 1.9; stroke-linecap: round; } #sky .edge { fill: none; stroke: var(--edge); stroke-width: 2; } #sky .seam { fill: none; stroke: var(--city); stroke-width: 1.8; opacity: .75; }
 #sky .twinkle { animation: twinkle 5s ease-in-out infinite; } @keyframes twinkle { 50% { opacity: .25; } } .moving #sky * { animation-play-state: paused !important; }
 #sky .rain line { stroke: #e9f0ea; stroke-width: 2.6; stroke-linecap: round; opacity: .8; } #sky .rain, #sky .snow { animation: fall .8s linear infinite; } #sky .snow { animation-duration: 6s; } #sky .snow circle { fill: #fff; } @keyframes fall { to { transform: translate(var(--lean, -18px), 80px); } }
 #sky .bolt { fill: #ffe08a; animation: bolt 7s steps(1) infinite; } @keyframes bolt { 0%, 91%, 94% { opacity: 0; } 92%, 95%, 97% { opacity: 1; } 98% { opacity: 0; } }
@@ -358,23 +359,23 @@ h1 { font-weight: 600; }
     } catch { if (Date.now() - weatherAt > 2 * 3600e3) { weather = []; sky = null; } }   // Old weather is worse than none.
     drawSky();
   }
-  // Hisham's cat: a fluffy gray tabby with a tan ruff and a white side, chin on his paw. After dark he sleeps.
-  function cat(asleep) {
-    const tuft = (n, cx, cy, rx, ry, out) => 'M' + [...Array(n * 2)].map((_, i) => { const a = i / n * Math.PI, k = i % 2 ? 1 : out; return `${(cx + Math.cos(a) * rx * k).toFixed(1)} ${(cy + Math.sin(a) * ry * k).toFixed(1)}`; }).join('L') + 'Z';
-    const eye = x => asleep ? `<path d="M${x - 6} 262q6 5 12 0" fill="none" stroke="#3b332e" stroke-width="2.4" stroke-linecap="round"/>`
-      : `<ellipse cx="${x}" cy="261" rx="6.600" ry="6" fill="#3b332e"/><ellipse cx="${x}" cy="261" rx="5.200" ry="4.900" fill="#a9a045"/><ellipse cx="${x}" cy="261" rx="2.900" ry="4.300" fill="#1c1715"/><circle cx="${x + 1.6}" cy="259" r="1.300" fill="#fff"/>`;
-    return `<g class="tail"><path d="M292 291c20-5 33 3 31 17-1 9-8 13-7 24" fill="none" stroke="#5d544e" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M318 318c-2 4-3 8-2 13" fill="none" stroke="#4b433e" stroke-width="13" stroke-linecap="round"/></g>
-      <g class="breath"><path fill="#877d75" d="M186 299c-8-34 8-58 34-65l5-6 5 4 8-6 5 5 9-4 4 6 9-2 3 6 9 1 1 7 9 4-1 7 8 6-3 6 7 8-4 6 5 9-5 8z"/>
-        <path fill="#e9e0d3" d="M240 299c-3-20 6-34 24-40l3 5 8-3 2 7 8 0 0 7 8 3-3 7 6 6-4 8z"/><path fill="#665c55" d="M214 238c18-9 44-9 60 5-16-3-26 0-34 5-8-8-16-11-26-10zM232 254c5 9 6 20 3 32-7-8-10-20-3-32z"/></g>
-      <path fill="#c4ad8e" d="${tuft(16, 185, 267, 38, 31, 1.12)}"/>
-      <path fill="#8d837a" d="M157 253l-5-27q12 3 22 14zM211 253l6-27q-12 3-23 14z"/><path fill="#e8ad95" d="M159 248l-3-16q8 3 13 11zM209 248l4-16q-8 3-14 11z"/>
-      <path fill="#8d837a" d="M184 238c20 0 32 11 32 27 0 17-14 28-32 28s-32-11-32-28c0-16 12-27 32-27z"/>
-      <path d="M184 240v11M176 241l2 10M192 241l-2 10M155 268l8 1M157 276l7-1M213 268l-8 1M211 276l-7-1" fill="none" stroke="#5d544e" stroke-width="2.800" stroke-linecap="round"/>
-      <path fill="#a4988c" d="M178 254h12l4 20h-20z"/><path fill="#f1e8dc" d="M184 273c9-3 17 2 17 10 0 7-8 11-17 11s-17-4-17-11c0-8 8-13 17-10z"/>
-      <g class="${asleep ? '' : 'eyes'}">${eye(171)}${eye(197)}</g>
-      <path fill="#dc8d76" d="M179.500 273h9l-4.500 5z"/><path d="M184 278v3M184 281q-4 4-8 1M184 281q4 4 8 1" fill="none" stroke="#6b5148" stroke-width="1.600" stroke-linecap="round"/>
-      <path d="M166 279l-21-4M166 283l-20 3M202 279l21-4M202 283l20 3" fill="none" stroke="#fffaf0" stroke-width="1.300" stroke-linecap="round" opacity=".85"/>
-      <path fill="#9c9086" d="M160 299c-3-8 4-13 13-12s16 4 15 12z"/><path d="M169 293v5M176 293v5" stroke="#6f655d" stroke-width="1.800" stroke-linecap="round"/>`;
+  // Juni: one fluffy gray cat with soft tabby stripes, lying on the sill. After dark he sleeps.
+  function juni(asleep) {
+    const both = f => f(1) + f(-1), at = (side, d) => 190 + side * d;
+    const eye = k => asleep ? `<path d="M${at(k, 17) - 8} 263q8 7 16 0" fill="none" stroke="#4a413b" stroke-width="2.800" stroke-linecap="round"/>`
+      : `<ellipse cx="${at(k, 17)}" cy="262" rx="9.600" ry="9.800" fill="#4a413b"/><ellipse cx="${at(k, 17)}" cy="262" rx="8" ry="8.300" fill="#aeb04c"/><ellipse cx="${at(k, 17)}" cy="262" rx="5.800" ry="7.200" fill="#1c1715"/><circle cx="${at(k, 17) + 2.8}" cy="258.500" r="2.700" fill="#fff"/><circle cx="${at(k, 17) - 2.6}" cy="265.800" r="1.300" fill="#fff"/>`;
+    const ear = (k, c, d) => `<path fill="${c}" d="${d.map(([o, y], i) => (i === 0 ? 'M' : i % 3 === 1 ? 'C' : ' ') + at(k, o) + ' ' + y).join('')}Z"/>`;
+    return `<g class="tail"><path d="M296 290c20-4 32 4 30 17-1 8-7 12-6 21" fill="none" stroke="#847a72" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M315 310l14 6M311 320l15 4" fill="none" stroke="#6b615a" stroke-width="3.600" stroke-linecap="round"/></g>
+      <g class="breath"><path fill="#8e847c" d="M204 299c-6-34 14-58 46-61 9-1 14-3 19-1 21 2 34 12 39 24 5 3 6 8 5 12 4 5 3 11 1 14 1 5-1 9-4 12z"/>
+        <path d="M240 241c-5 9-5 18-1 27M258 238c-5 9-5 19 0 28M276 239c-3 8-2 14 2 21M293 247c-1 5 0 9 3 13" fill="none" stroke="#6b615a" stroke-width="4.600" stroke-linecap="round"/><path d="M262 298c-4-17 9-29 27-27" fill="none" stroke="#786e66" stroke-width="2.600" stroke-linecap="round"/></g>
+      ${both(k => ear(k, '#8e847c', [[33, 252], [38, 238], [40, 222], [36, 209], [24, 212], [13, 222], [8, 235]]) + ear(k, '#eab3a0', [[31, 243], [34, 233], [35, 224], [33, 216], [26, 219], [20, 225], [16, 232]]))}
+      <path fill="#978d85" d="M190 230c17 0 34 10 39 27 2 5 8 7 11 12-4 1-5 4-4 9-5 0-7 2-9 5-9 9-23 13-37 13s-28-4-37-13c-2-3-4-5-9-5 1-5 0-8-4-9 3-5 9-7 11-12 5-17 22-27 39-27z"/>
+      <path d="M190 232v13M181 233l2 10M199 233l-2 10M153 266l8 1M155 274l7-1M227 266l-8 1M225 274l-7-1" fill="none" stroke="#6b615a" stroke-width="3" stroke-linecap="round"/>
+      ${both(k => `<ellipse cx="${at(k, 29)}" cy="276" rx="6" ry="3.600" fill="#e79c8b" opacity=".45"/>`)}<ellipse cx="190" cy="282" rx="15" ry="10" fill="#b9b0a7"/>
+      <g class="${asleep ? '' : 'eyes'}">${both(eye)}</g>
+      <path fill="#e08f7d" d="M185.500 274.500q4.500-2 9 0-1 4-4.500 5-3.500-1-4.500-5z"/><path d="M190 279.500q-1 5-6.500 4M190 279.500q1 5 6.500 4" fill="none" stroke="#5d504a" stroke-width="1.700" stroke-linecap="round"/>
+      <path d="M170 281l-22-3M171 285l-20 4M210 281l22-3M209 285l20 4" fill="none" stroke="#fffaf0" stroke-width="1.200" stroke-linecap="round" opacity=".8"/>
+      ${[172, 208].map(x => `<ellipse cx="${x}" cy="294" rx="13" ry="7.500" fill="#a39991"/><path d="M${x - 4} 293v5M${x + 4} 293v5" stroke="#786e66" stroke-width="1.700" stroke-linecap="round"/>`).join('')}`;
   }
   function drawSky() {
     const t = Date.now(), d = new Date(), up = sky?.up ?? d.setHours(7, 15, 0, 0), down = sky?.down ?? d.setHours(18, 30, 0, 0), code = sky?.code ?? 0;
@@ -385,11 +386,13 @@ h1 { font-weight: 600; }
     const puff = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path fill="var(--cloud)" d="M-62 14a15 15 0 0 1 8-28 22 22 0 0 1 34-16 27 27 0 0 1 48 6 18 18 0 0 1 28 14 12 12 0 0 1 6 24z"/><path fill="var(--under)" d="M-62 14a15 15 0 0 1-12-10h140a12 12 0 0 1-4 10z"/></g>`;
     const snow = [71, 73, 75, 77, 85, 86].includes(code), rain = code >= 51 && !snow, hard = [63, 65, 81, 82, 95, 96, 99].includes(code);
     const drops = [...Array(hard ? 40 : 20)].map((_, i) => [(i * 83) % 400 - 10, (i * 47) % 400 - 90]);
-    // Uptown Charlotte. [left, width, top], then the two towers everyone knows, drawn by hand.
-    const back = [[24, 26, 214], [54, 22, 196], [80, 24, 206], [150, 26, 188], [182, 20, 202], [236, 24, 192], [264, 26, 206], [294, 40, 216]], front = [[40, 24, 226], [92, 18, 218], [164, 28, 216], [246, 30, 220], [282, 22, 228]];
-    const lit = [...back, ...front].flatMap(([a, w, top], b) => [...Array(Math.floor((w - 6) / 6) * 5)].map((_, i) => { const n = Math.floor((w - 6) / 6); return (i * 7 + b * 5) % 4 ? '' : `M${a + 5 + i % n * 6} ${top + 7 + Math.floor(i / n) * 8}h3v4h-3z`; })).join('')
-      + [...Array(24)].map((_, i) => (i * 5) % 3 ? '' : `M${116 + i % 3 * 7} ${166 + Math.floor(i / 3) * 10}h3.500v5h-3.500z`).join('') + [...Array(21)].map((_, i) => (i * 4) % 3 ? '' : `M${210 + i % 3 * 7} ${178 + Math.floor(i / 3) * 10}h3.500v5h-3.500z`).join('');
-    const block = a => a.map(([x, w, top]) => `M${x} ${top}h${w}v90h${-w}z`).join('');
+    // Uptown Charlotte, left to right: 550 South Tryon with its open handle, the Bank of America crown, One Wells Fargo's round top,
+    // the old Hearst Tower that gets wider as it goes up, and Duke Energy Plaza's slanted roof.
+    const block = a => a.map(([x, w, top]) => `M${x} ${top}h${w}v110h${-w}z`).join('');
+    const back = block([[22, 24, 198], [92, 18, 190], [160, 24, 196], [262, 16, 194], [306, 34, 188]]);
+    const rods = [...Array(9)].map((_, i) => `M${119.6 + i * 3.1} 108V${[98, 92, 85, 78, 66, 78, 85, 92, 98][i]}`).join('');
+    const lit = [[52, 5, 166, 9, 1], [115, 6, 148, 11, 0], [194, 4, 184, 8, 2], [239, 3, 176, 8, 1], [281, 4, 182, 7, 0], [26, 3, 206, 6, 2], [312, 3, 196, 6, 1], [164, 3, 204, 6, 0]]
+      .map(([a, cols, top, rows, seed]) => [...Array(cols * rows)].map((_, i) => (i * 7 + seed * 3 + (i / cols | 0) * 2) % 5 < 2 ? `M${a + i % cols * 6.3} ${top + (i / cols | 0) * 9}h3.400v5h-3.400z` : '').join('')).join('');
     const stars = [[70, 120], [96, 76], [128, 108], [146, 52], [186, 84], [206, 132], [300, 142], [62, 164], [176, 40], [318, 176]];
     const trees = (y, k, step, from) => [...Array(Math.ceil(400 / step))].map((_, i) => `<circle cx="${from + i * step}" cy="${y + (i * 5) % 7}" r="${(k * (.82 + (i * 3) % 5 / 11)).toFixed(1)}"/>`).join('');
     const PANE = 'M22 298V160A158 146 0 0 1 338 160V298Z';
@@ -398,8 +401,12 @@ h1 { font-weight: 600; }
       ${night && !grey ? stars.map(([a, b], i) => `<circle class="${i % 3 ? '' : 'twinkle'}" style="animation-delay:${-i * .8}s" cx="${a}" cy="${b}" r="${i % 3 ? 1.6 : 2.5}" fill="var(--sun)"/>`).join('') + '<path fill="var(--sun)" d="M262 70a29 29 0 1 0 17 40 24 24 0 0 1-17-40z"/>' : grey ? '' : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="33" fill="var(--sun)"/>`}
       ${clouds ? `<g class="drift">${puff(110, 122, .92)}${clouds > 2 ? puff(278, 98, 1.12) : ''}</g>` : ''}${clouds > 1 ? `<g class="drift b">${puff(262, 152, .66)}${clouds > 2 ? puff(64, 84, 1) + puff(180, 70, 1.15) + puff(170, 152, .8) : ''}</g>` : ''}
       ${code >= 95 ? '<path class="bolt" d="M214 104l-26 46h18l-11 40 36-54h-19l13-32z"/>' : ''}
-      <path fill="var(--city)" d="${block(back)}"/><path fill="var(--city)" d="M205 300V172h7v-14c0-5 4-8 8-8s8 3 8 8v14h7v128zM216 172h8v-12c0-3-8-3-8 0z" fill-rule="evenodd"/>
-      <path fill="var(--city2)" d="M110 300V160h3v-9h3v-9h3v-8h3v-9l1.500-13 1.500 13v9h3v8h3v9h3v9h3v140z"/><path fill="var(--city2)" d="${block(front)}"/><path fill="var(--lamp)" d="${lit}"/>
+      <path fill="var(--city)" d="${back}"/>
+      <path fill="var(--city2)" fill-rule="evenodd" d="M48 300V128q0-5 5-5h30q5 0 5 5v172zM55 131v11q13 17 26 0v-11z"/><path class="edge" d="M55 131v11q13 17 26 0v-11z"/>
+      <path fill="var(--city2)" d="M109 300V142h4v-12h4v-12h3v-10h24v10h3v12h4v12h4v158z"/><path class="crown" d="${rods}"/><path class="seam" d="M121 146v120M132 146v120M143 146v120"/>
+      <path fill="var(--city2)" d="M190 300V180a16 16 0 0 1 32 0v120z"/><path class="seam" d="M196 300V181a10 10 0 0 1 20 0v119"/>
+      <path fill="var(--city2)" d="M236 300v-90c0-24-5-40-7-58h34c-2 18-7 34-7 58v90zM231 149l4-11h22l4 11zM238 135l3-7h10l3 7z"/><path class="seam" d="M246 156v110"/>
+      <path fill="var(--city2)" d="M277 300V178l29-15v137z"/><path class="seam" d="M277 191l29-13M277 204l29-10"/><path fill="var(--lamp)" d="${lit}"/>
       ${code === 45 || code === 48 ? '<g fill="var(--cloud)" opacity=".82"><rect class="drift" x="-40" y="176" width="270" height="17" rx="9"/><rect class="drift b" x="110" y="206" width="290" height="17" rx="9"/><rect class="drift" x="-10" y="236" width="320" height="17" rx="9"/></g>' : ''}
       <g fill="var(--far)">${trees(258, 21, 27, 12)}<rect y="262" width="360" height="40"/></g><g fill="var(--near)">${trees(284, 23, 31, -4)}<rect y="288" width="360" height="14"/></g>
       ${rain ? `<g class="rain">${drops.map(([a, b]) => `<line x1="${a}" y1="${b}" x2="${a - 4}" y2="${b + 17}"/><line x1="${a + 18}" y1="${b - 80}" x2="${a + 14}" y2="${b - 63}"/>`).join('')}</g>` : ''}
@@ -407,7 +414,7 @@ h1 { font-weight: 600; }
       <path class="bar" d="M180 14v284M22 160h316"/><path class="reveal" d="M31.500 298V161A148.500 137 0 0 1 328.500 161V298"/><path class="frame" d="M22 298V160A158 146 0 0 1 338 160V298"/>
       <path class="pot" fill="var(--red)" d="M60 264h42l-6 34H66z"/><path fill="none" stroke="#3c4c31" stroke-width="4" stroke-linecap="round" d="M81 264c0-16-1-30 0-44"/><g fill="#6d8150"><path d="M81 250c-22 3-34-8-36-22 18-2 32 6 36 22zM81 238c2-20 15-30 32-30 0 18-12 30-32 30z"/><path fill="#8a9c63" d="M81 224c-12-9-14-24-6-36 12 8 15 24 6 36z"/></g>
       <path class="sill" d="M0 298h360v17H0z"/><path class="lip" d="M0 298h360v3H0z"/><path class="sill" d="M14 315h332v9H14z"/>
-      ${cat(night)}`;
+      ${juni(night)}`;
   }
   drawSky(); setInterval(drawSky, 5 * 60e3);
   lookOutside(); setInterval(lookOutside, 15 * 60e3);
