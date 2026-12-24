@@ -8,7 +8,7 @@ To-dos  -> a list kept on this Pi. Changes go to hub.json in the private room-fe
            copies them to and from the Weekly To-Do app (see sync.py there)
 Browser -> HTTP on localhost only. Caddy sits in front and adds HTTPS.
 """
-import base64, hmac, json, os, secrets, socket, struct, threading, time, urllib.error, urllib.request
+import base64, hmac, json, os, re, secrets, socket, struct, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -153,6 +153,33 @@ def attempt(what, job):
         print(what, 'failed:', repr(e), flush=True)
 
 
+album = None         # today's record, picked by the "Daily album pick" task
+
+
+def read_album():
+    global album
+    try:
+        new = github('album.json')
+    except urllib.error.HTTPError as e:
+        if e.code == 404:       # no pick yet
+            return
+        raise
+    if new != album:
+        with changed:
+            album = new
+            keep('album.json', album)
+            bump()
+
+
+def good_records(records):
+    def ok(x):
+        return (isinstance(x, dict) and set(x) <= {'uri', 'name', 'by', 'art', 'n'} and isinstance(x.get('uri'), str)
+                and re.fullmatch(r'spotify:(playlist|album):[A-Za-z0-9]{22}', x['uri']) and isinstance(x.get('n', 0), int)
+                and all(isinstance(x.get(k, ''), str) and len(x.get(k, '')) <= 400 for k in ('name', 'by', 'art'))
+                and (not x.get('art') or x['art'].startswith('https://')))
+    return isinstance(records, list) and len(records) <= 6 and all(ok(x) for x in records)
+
+
 def read_feed():
     global feed
     feed = github('today.json')
@@ -164,6 +191,7 @@ def feed_watch():
     while True:
         ok = attempt('Morning feed', read_feed)
         attempt('To-do list', lambda: merge(github('todos.json')))
+        attempt('Album pick', read_album)
         if ok and not said:
             said = True
             print('Morning feed connected', flush=True)
@@ -468,10 +496,12 @@ class Api(BaseHTTPRequestHandler):
         if url.path == '/api/health':       # update.sh asks this before it keeps a new version
             alive = heard and broker.is_connected() and broker._thread is not None and broker._thread.is_alive()
             return self.reply(200 if alive else 503, {'ok': bool(alive)})
-        if url.path not in ('/api/lights', '/api/feed'):
+        if url.path not in ('/api/lights', '/api/feed', '/api/records'):
             return self.reply(404, {'error': 'not found'})
         if not self.allowed():
             return
+        if url.path == '/api/records':
+            return self.reply(200, {'records': load('records.json', []), 'album': album})
         if url.path == '/api/feed':
             return self.reply(200, feed) if feed else self.reply(404, {'error': 'no feed yet'})
         since = parse_qs(url.query).get('since', [''])[0]
@@ -483,7 +513,7 @@ class Api(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             size = int(self.headers.get('Content-Length') or 0)
-            body = json.loads(self.rfile.read(size) or b'{}') if 0 <= size <= 4000 else None
+            body = json.loads(self.rfile.read(size) or b'{}') if 0 <= size <= 12000 else None
         except ValueError:
             body = None
         if not self.allowed():
@@ -492,6 +522,12 @@ class Api(BaseHTTPRequestHandler):
             all_off()
             set_sleep(0)
             return self.reply(202, {'ok': True})
+        if self.path == '/api/records':
+            records = body.get('records') if isinstance(body, dict) else None
+            if not good_records(records):
+                return self.reply(400, {'error': 'bad request'})
+            keep('records.json', records)
+            return self.reply(200, {'ok': True})
         if self.path == '/api/update':
             if update_state != 'running':
                 ask_update()
@@ -543,6 +579,7 @@ class Api(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     load_todos()
+    album = load('album.json', None)
     feed, sleep_until = load('feed.json', None), load('sleep.json', 0)
     if sleep_until and time.time() - sleep_until > 1800:
         sleep_until = 0      # the Pi was off when it ran out: don't surprise anyone hours later

@@ -36,3 +36,5 @@ Scenes are in `pi/scenes.json`: `true`, `false`, or a brightness from 1 to 100 f
 The ESP32 panel can control the Govee light over MQTT too: publish `ON`, `OFF`, `TOGGLE` or `1` to `100` to `room/govee/set`. Its state comes back on `stat/govee/POWER`.
 
 On the main page, tap the clock to switch between the music and the big clock. The big clock stays until you tap it again or tap the now-playing tab. Press and hold the clock for the morning brief.
+
+With nothing playing, tapping the clock opens the record wall: six playlists or albums (press and hold one to swap it) and the daily album pick at the end. The page is its own Spotify player through the Web Playback SDK, which needs Premium, so the Spotify app doesn't have to be open. The six are saved in `/var/lib/room-hub` on the Pi. The daily pick comes from `album.json` in `room-feed`.

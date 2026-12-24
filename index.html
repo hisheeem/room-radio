@@ -107,6 +107,23 @@ h1 { font-weight: 600; }
 #barArt { flex: none; width: 62px; height: 62px; object-fit: cover; border-radius: 10px; background: var(--dim); } #barText { flex: 1; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.25; letter-spacing: -.02em; } #barText p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #barSong { font-weight: 600; } #barBy { color: var(--brass); }
 #barPlay { flex: none; width: 52px; height: 52px; display: grid; place-items: center; } #barPlay svg { width: 27px; height: 27px; fill: currentColor; } #barAt { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--red); transform-origin: 0 50%; scale: 0 1; }
 
+/* ---------- Record wall: six of his, and today's pick at the end of the bottom ledge ---------- */
+#wall { --s: min(calc((100vw - var(--l) - var(--r)) * .197), 29.5vh); --g: calc(var(--s) * .165); --led: 54px; --top: calc((var(--fullh) - var(--s) * 2 - var(--led) * 2 - 4.5vh) / 2); --two: calc(var(--top) + var(--s) + var(--led) + 4.5vh); --big: calc(var(--s) * 1.34); --px: calc(var(--l) + var(--s) * 3 + var(--g) * 3 + 3.4vw); }
+.ledge { position: absolute; left: 0; height: var(--led); background: var(--walnut); } .ledge.one { top: calc(var(--top) + var(--s)); width: calc(var(--l) + var(--s) * 3 + var(--g) * 2.9); } .ledge.two { top: calc(var(--two) + var(--s)); width: 100%; }
+#wall .dial { position: absolute; right: var(--r); top: calc(var(--m) * .7); height: 15vh; }
+.record { position: absolute; width: var(--s); height: calc(var(--s) + var(--led)); text-align: left; color: var(--cream); -webkit-touch-callout: none; } .record.today { width: var(--big); height: calc(var(--big) + var(--led)); }
+.record .sleeve { position: absolute; z-index: 1; inset: 0 0 var(--led); transition: translate .45s var(--ease); } .record img, .record .blank { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 3px; pointer-events: none; background: var(--dim); }
+.record .blank { display: grid; place-items: center; color: var(--cream); font-size: calc(var(--s) * .3); font-weight: 300; }
+.record .disc { position: absolute; top: calc(var(--s) * .03); left: calc(var(--s) * .13); width: calc(var(--s) * .94); aspect-ratio: 1; transition: translate .5s var(--ease); } .today .disc { top: calc(var(--big) * .03); left: calc(var(--big) * .13); width: calc(var(--big) * .94); } .disc svg { display: block; width: 100%; }
+.record:active .disc { translate: 9% 0; } .record.playing .disc { translate: 34% 0; } .record.playing .disc svg { animation: spin 1.8s linear infinite; } @keyframes spin { to { rotate: 1turn; } } .record.playing .sleeve { translate: -4% 0; }
+.record .tag { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--led); display: flex; flex-direction: column; justify-content: center; font-size: clamp(14px, 1.42vw, 18px); line-height: 1.22; letter-spacing: -.015em; } .tag span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .tag span:first-child { font-weight: 600; } .tag span + span { color: var(--brass); }
+#pick { position: absolute; left: var(--px); right: var(--r); bottom: calc(var(--fullh) - var(--two) - var(--s) + var(--big) + 2.4vh); max-height: 34vh; padding-right: 17vh; } #pickHead { font-size: clamp(20px, 2.1vw, 28px); font-weight: 600; line-height: 1.12; letter-spacing: -.035em; } #pickWhy { margin-top: 8px; color: var(--soft); font-size: clamp(15px, 1.45vw, 19px); line-height: 1.35; letter-spacing: -.012em; }
+#picker { position: absolute; z-index: 5; inset: 0; padding: var(--t) var(--r) 0 var(--l); background: var(--tan); display: flex; flex-direction: column; gap: 24px; } #picker header { display: flex; justify-content: space-between; align-items: center; } #picker h1 { font-size: clamp(34px, 4.4vw, 56px); letter-spacing: -.045em; line-height: 1; } #pickerDone { height: 54px; padding: 0 26px; border-radius: 99px; background: var(--ink); color: var(--tan); font-size: 20px; font-weight: 600; }
+#choices { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); align-content: start; gap: 24px 20px; overflow: hidden auto; overscroll-behavior: auto contain; touch-action: pan-x pan-y; scrollbar-width: none; padding-bottom: 60px; } #choices::-webkit-scrollbar { display: none; }
+#choices button { text-align: left; font-size: 16px; line-height: 1.25; letter-spacing: -.01em; min-width: 0; } #choices img, #choices .blank { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; background: var(--dim); margin-bottom: 8px; pointer-events: none; } #choices b, #choices i { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-style: normal; } #choices i { color: var(--soft); }
+#rejoin { position: absolute; z-index: 4; left: 50%; top: 50%; translate: -50% -50%; width: min(440px, 80vw); padding: 26px; border-radius: 22px; background: var(--cream); color: var(--walnut); } #rejoin button { width: 100%; height: 52px; margin-top: 16px; border-radius: 12px; background: var(--walnut); color: var(--cream); font-weight: 600; }
+@media (orientation: portrait) { #wall { --s: 25vw; --top: 19vh; } .ledge.one { width: 100%; } #wall { --big: 30vw; --px: var(--l); } .record.today { top: calc(var(--two) + var(--s) + var(--led) + 5vh) !important; } .today .tag { left: calc(var(--l) * -1); width: 100vw; padding-left: var(--l); background: var(--walnut); } #pick { left: calc(var(--l) + 42vw); top: calc(var(--two) + var(--s) + var(--led) + 5vh); bottom: auto; padding-right: 0; } }
+
 /* ---------- Morning recap: yesterday above, today below ---------- */
 #recap .top { grid-template-columns: minmax(0, 1fr) auto; column-gap: 5vw; }
 #yesterday { display: flex; flex-direction: column; justify-content: space-between; margin-block: -.2em -.1em; view-transition-name: yesterday; }
@@ -214,6 +231,7 @@ h1 { font-weight: 600; }
   <div class="top"><div id="cover"><img class="art" alt=""></div><div id="copy"><p id="about"></p><p id="after"></p></div><div class="dial"></div></div>
   <div class="low"><h1 id="title"></h1><svg id="scale" class="scale" role="img" aria-label="Song progress"></svg></div>
   <div id="controls">
+    <button id="toRecords" aria-label="Records"><svg viewBox="0 0 28 28"><path fill-rule="evenodd" d="M14 2.500a11.500 11.500 0 1 0 0 23 11.500 11.500 0 0 0 0-23zm0 7.300a4.200 4.200 0 1 1 0 8.400 4.200 4.200 0 0 1 0-8.400zm0 2.900a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z"/></svg></button>
     <button id="prev" aria-label="Previous song"><svg viewBox="0 0 28 28"><path d="M13.600 7.600v12.800c0 .9-.95 1.420-1.700.95L1.900 15c-.75-.46-.75-1.540 0-2L11.900 6.650c.75-.47 1.700.05 1.700.95zm12.400 0v12.800c0 .9-.95 1.420-1.700.95L14.300 15c-.75-.46-.75-1.540 0-2l10-6.350c.75-.47 1.700.05 1.700.95z"/></svg></button>
     <button id="play" aria-label="Play or pause"><svg viewBox="0 0 28 28"><path id="playIcon"/></svg></button>
     <button id="next" aria-label="Next song"><svg viewBox="0 0 28 28"><path d="M14.400 7.600v12.800c0 .9.95 1.420 1.700.95l10-6.350c.75-.46.75-1.540 0-2l-10-6.350c-.75-.47-1.700.05-1.700.95zM2 7.600v12.800c0 .9.95 1.420 1.700.95l10-6.350c.75-.46.75-1.540 0-2l-10-6.350C2.950 6.180 2 6.700 2 7.600z"/></svg></button>
@@ -222,6 +240,11 @@ h1 { font-weight: 600; }
 
 <section id="idle" class="page" hidden><div class="dial"></div><div id="side"><svg id="sky" viewBox="0 0 360 344" preserveAspectRatio="xMinYMid meet" aria-hidden="true"></svg><p id="date"></p><div id="playing" hidden><img id="barArt" alt=""><div id="barText"><p id="barSong"></p><p id="barBy"></p></div><button id="barPlay" aria-label="Play or pause"><svg viewBox="0 0 28 28"><path id="barIcon"/></svg></button><i id="barAt"></i></div></div></section>
 
+<section id="wall" class="page" hidden>
+  <div class="ledge one"></div><div class="ledge two"></div><div id="records"></div>
+  <div id="pick"><p id="pickHead"></p><p id="pickWhy"></p></div><div class="dial"></div>
+  <div id="picker" hidden><header><h1>Choose a record</h1><button id="pickerDone">Done</button></header><div id="choices"></div></div>
+</section>
 <section id="recap" class="page" hidden>
   <div class="band"></div>
   <div class="top"><div id="yesterday"><p id="when"></p><h1 id="moment"></h1><p id="quote"></p></div><div class="dial"></div></div>
@@ -256,7 +279,8 @@ h1 { font-weight: 600; }
 {
   const $ = id => document.getElementById(id);
   const REDIRECT = location.origin + location.pathname;
-  const SCOPES = 'user-read-playback-state user-modify-playback-state';
+  // The last five are for the record wall: your playlists and albums, and playing out loud from this page.
+  const SCOPES = 'user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative user-library-read streaming user-read-email user-read-private';
   const store = {
     get: k => { try { return localStorage.getItem('rr_' + k); } catch { return null; } },
     set: (k, v) => { try { v == null ? localStorage.removeItem('rr_' + k) : localStorage.setItem('rr_' + k, v); } catch {} },
@@ -264,13 +288,13 @@ h1 { font-weight: 600; }
   let shown = '', shownAt = 0;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let tab = 'home', changing = null;
-  const ground = () => document.documentElement.classList.toggle('clock', tab === 'home' ? shown === 'idle' : tab === 'todo' || tab === 'timer');   // What shows in the sliver under the page.
+  const ground = () => document.documentElement.classList.toggle('clock', tab === 'home' ? shown === 'idle' || shown === 'wall' : tab === 'todo' || tab === 'timer');   // What shows in the sliver under the page.
   function show(name, ready = () => {}) {
     if (name === 'setup' && tab !== 'home') { tab = 'home'; $('pages').scrollLeft = 0; }
     $('dots').hidden = name === 'setup';
     if (name === shown) return ready();
     shown = name; shownAt = Date.now();
-    const swap = () => { ['player', 'idle', 'recap', 'setup'].forEach(i => $(i).hidden = i !== name); ground(); turnHands(); ready(); };
+    const swap = () => { ['player', 'idle', 'recap', 'wall', 'setup'].forEach(i => $(i).hidden = i !== name); ground(); turnHands(); ready(); };
     if (document.startViewTransition && !calm.matches && !document.hidden && still()) { const c = changing = document.startViewTransition(swap); c.finished.finally(() => { if (changing === c) changing = null; }); } else swap();
   }
   let noteTimer;
@@ -280,8 +304,7 @@ h1 { font-weight: 600; }
   const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const random = () => b64(crypto.getRandomValues(new Uint8Array(48)));
 
-  async function connect() {
-    const id = $('cid').value.trim();
+  async function connect(id) {
     if (!/^[0-9a-f]{32}$/i.test(id)) return $('msg').textContent = 'A Client ID is 32 letters and numbers. Check that you copied all of it.';
     const verifier = random(), state = random();
     store.set('client', id); store.set('verifier', verifier); store.set('state', state);
@@ -299,18 +322,20 @@ h1 { font-weight: 600; }
     store.set('access', t.access_token);
     store.set('expires', Date.now() + (t.expires_in - 60) * 1000);
     if (t.refresh_token) store.set('refresh', t.refresh_token);
+    if (t.scope) store.set('scope', t.scope);
   }
 
   // One refresh at a time: Spotify can retire the old refresh token as soon as it is used.
   let refreshing;
   const refresh = () => refreshing ??= tokenCall({ grant_type: 'refresh_token', refresh_token: store.get('refresh') }).finally(() => refreshing = null);
 
-  async function api(path, method = 'GET', retry = true) {
+  async function web(path, method = 'GET', body, retry = true) {
     if (Date.now() > +store.get('expires')) await refresh();
-    const r = await fetch('https://api.spotify.com/v1/me/player' + path, { method, headers: { Authorization: 'Bearer ' + store.get('access') } });
-    if (r.status === 401 && retry) { await refresh(); return api(path, method, false); }
+    const r = await fetch('https://api.spotify.com/v1' + path, { method, headers: { Authorization: 'Bearer ' + store.get('access'), ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
+    if (r.status === 401 && retry) { await refresh(); return web(path, method, body, false); }
     return r;
   }
+  const api = (path, method) => web('/me/player' + path, method);
 
   // ---- Drawing ----
   const PLAY = 'M7.500 5.300v17.400c0 1.150 1.260 1.850 2.240 1.250l14-8.700c.93-.58.93-1.920 0-2.500l-14-8.700C8.760 3.450 7.500 4.150 7.500 5.300z';
@@ -403,6 +428,7 @@ h1 { font-weight: 600; }
   const FEED = 'https://api.github.com/repos/hisheeem/room-feed/contents/today.json';
   const HUB = !location.hostname.endsWith('github.io');
   let tasks = null;   // The live to-do list, when the Pi serves this page.
+  let wallAt = 0;   // When the record wall was last touched. It closes itself after a while.
   let feed = null, peek = 0, peekAt = 0, briefOff = 0, big = !!store.get('big');   // `big`: he wants the clock page even while music plays.
   try { feed = JSON.parse(store.get('feed')); } catch {}
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -425,6 +451,8 @@ h1 { font-weight: 600; }
   function rest() {
     if (Date.now() < night) return show('idle', tick);
     const h = new Date().getHours(), usual = isFresh() && h >= 8 && h < 11 && Date.now() - briefOff > 3 * 3600e3, asked = peek && Date.now() - peekAt < 60000;
+    if (wallAt && Date.now() - wallAt < 90e3) return show('wall', drawWall);
+    wallAt = 0;
     if (asked && feed?.v === 2) return show('recap', () => { drawRecap(); tick(); });
     if (now?.item) return big ? show('idle', tick) : show('player', () => { fitTitle(); drawScale(); tick(); });   // Music comes before the usual brief.
     usual ? show('recap', () => { drawRecap(); tick(); }) : show('idle', tick);
@@ -454,7 +482,7 @@ h1 { font-weight: 600; }
       d.append(bar, day(w.date).toLocaleDateString([], { weekday: 'narrow' })); return d;
     }));
   }
-  setTimeout(readFeed); setInterval(readFeed, 10 * 60e3); setInterval(() => (shown === 'idle' || shown === 'recap') && rest(), 5000);
+  setTimeout(readFeed); setInterval(readFeed, 10 * 60e3); setInterval(() => ['idle', 'recap', 'wall'].includes(shown) && rest(), 5000);
 
   function brief() {
     if (feed?.v !== 2) return HUB ? note('The Pi doesn’t have the brief yet. Run its installer again to add the token.') : store.get('token') ? (note('Getting the brief. Try again in a moment.'), readFeed()) : askToken();
@@ -462,9 +490,10 @@ h1 { font-weight: 600; }
   }
   function tapClock() {   // The clock grows to fill the page, or steps aside for the music again.
     if (night) return setNight(false);   // The first tap wakes it, the second ends the night.
-    if (shown === 'recap') { peek = 0; briefOff = Date.now(); }
-    else if (now?.item) { big = shown !== 'idle'; store.set('big', big ? '1' : null); }
-    else return note('Press and hold for the morning brief.');
+    if (shown === 'wall') wallAt = 0;
+    else if (shown === 'recap') { peek = 0; briefOff = Date.now(); }
+    else if (shown === 'idle' && !now?.is_playing) return openWall();   // Nothing on: pick a record.
+    else { big = shown !== 'idle'; store.set('big', big ? '1' : null); }
     rest();
   }
   let press, long = false;
@@ -630,7 +659,7 @@ h1 { font-weight: 600; }
   async function command(path, method) {
     try {
       const r = await api(path, method);
-      if (r.status === 404) note('Start a song in Spotify first.');
+      if (r.status === 404) note('Nothing is lined up. Pick a record first.');
       else if (r.status === 403) note('Spotify would not allow that right now.');
       else if (!r.ok) note('That did not work. Try again.');
     } catch { note('No connection to Spotify.'); }
@@ -673,7 +702,7 @@ h1 { font-weight: 600; }
     const playing = now.is_playing;
     now.progress_ms += playing ? Date.now() - seenAt : 0; seenAt = Date.now(); now.is_playing = !playing;   // Answer the tap at once; Spotify confirms a moment later.
     drawBar(); tick();
-    command(playing ? '/pause' : '/play', 'PUT');
+    if (now.device?.id === hubPlayer && sdk) { sdk.activateElement(); sdk.togglePlay(); later(700); } else command(playing ? '/pause' : '/play', 'PUT');
   }
   $('play').onclick = () => toggle($('play'));
   // The small now-playing tab on the clock page.
@@ -686,6 +715,140 @@ h1 { font-weight: 600; }
   }
   $('playing').onclick = e => { e.stopPropagation(); if (swiped) return; if (e.target.closest('#barPlay')) return toggle($('barPlay')); big = false; store.set('big', null); rest(); };
   for (const e of ['pointerdown', 'pointerup']) $('playing').addEventListener(e, x => x.stopPropagation());
+
+  // ---- The hub as a Spotify player, so the Spotify app does not have to be open. ----
+  let sdk = null, hubPlayer = '', sdkFailed = '';
+  const allowed = () => ['streaming', 'playlist-read-private', 'user-library-read'].every(x => (store.get('scope') ?? '').split(' ').includes(x));
+  function loadPlayer() {
+    if (sdk || !allowed()) return;
+    window.onSpotifyWebPlaybackSDKReady = () => {
+      sdk = new Spotify.Player({ name: 'Room hub', volume: 1, getOAuthToken: async give => { try { if (Date.now() > +store.get('expires')) await refresh(); give(store.get('access')); } catch {} } });
+      sdk.addListener('ready', e => { hubPlayer = e.device_id; sdkFailed = ''; });
+      sdk.addListener('not_ready', () => { hubPlayer = ''; });
+      sdk.addListener('player_state_changed', () => later(250));
+      sdk.addListener('autoplay_failed', () => note('The iPad wants one more tap. Press play.'));
+      for (const e of ['initialization_error', 'authentication_error', 'account_error']) sdk.addListener(e, x => { sdkFailed = x.message; hubPlayer = ''; });
+      sdk.connect();
+    };
+    document.head.append(Object.assign(document.createElement('script'), { src: 'https://sdk.scdn.co/spotify-player.js', async: true }));
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sdk && !hubPlayer) sdk.connect(); });
+
+  // ---- Record wall ----
+  let records = [], pick = null, pickArt = '', spinning = '', slot = 0, library = null, freshAt = 0;
+  const DISC = '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#1b110c"/><g fill="none" stroke="#3a2920" stroke-width="1.500"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="74"/><circle cx="100" cy="100" r="60"/><circle cx="100" cy="100" r="46"/></g><circle cx="100" cy="100" r="33" fill="#f0593a"/><path d="M100 72v10M100 118v10" stroke="#1b110c" stroke-width="4"/><circle cx="100" cy="100" r="5" fill="#1b110c"/></svg>';
+  const face = x => [...(x.images ?? [])].sort((a, b) => (a.width || 999) - (b.width || 999)).find(i => (i.width || 999) >= 290)?.url ?? x.images?.[0]?.url ?? '';
+  const toRecord = x => ({ uri: x.uri, name: x.name.slice(0, 200), by: (x.type === 'album' ? x.artists.map(a => a.name).join(', ') : x.owner?.display_name ?? 'Playlist').slice(0, 200), art: face(x), n: (x.items ?? x.tracks)?.total ?? 0 });
+  async function loadRecords() {
+    try { records = JSON.parse(store.get('records')) ?? []; } catch {}
+    if (HUB && store.get('hub')) try { const r = await hub('records'); if (r.ok) { const j = await r.json(); if (j.records.length) records = j.records; if (j.album?.date !== pick?.date || j.album?.title !== pick?.title) { pick = j.album; pickArt = ''; } } } catch {}
+    if (shown === 'wall') drawWall();
+  }
+  function keepRecords() {
+    store.set('records', JSON.stringify(records));
+    if (HUB && store.get('hub')) hub('records', { method: 'POST', body: JSON.stringify({ records }) }).then(r => { if (!r.ok) throw 0; }).catch(() => note('The Pi did not save that. It is only on this iPad for now.'));
+  }
+  const all = async path => { const out = []; for (let at = 0; at < 200; at += 50) { const r = await web(`${path}?limit=50&offset=${at}`); if (!r.ok) throw r; const j = await r.json(); out.push(...j.items.filter(Boolean)); if (!j.next) break; } return out; };
+  async function loadLibrary() {
+    const [lists, albums] = await Promise.all([all('/me/playlists'), all('/me/albums').catch(() => [])]);
+    return library = [...lists.map(toRecord), ...albums.map(x => toRecord(x.album))].filter(x => /^spotify:(playlist|album):\w{22}$/.test(x.uri));
+  }
+  async function freshen() {   // Playlist covers move to new addresses, so look them up again now and then.
+    if (Date.now() - freshAt < 3 * 3600e3 || !allowed()) return; freshAt = Date.now();
+    try {
+      if (!records.length) { records = (await loadLibrary()).slice(0, 6); if (records.length) keepRecords(); }
+      else {
+        const next = await Promise.all(records.map(async x => { const [, type, id] = x.uri.split(':'); try { const r = await web(`/${type}s/${id}`); return r.ok ? toRecord({ ...await r.json(), type }) : x; } catch { return x; } }));
+        if (JSON.stringify(next) !== JSON.stringify(records)) { records = next; keepRecords(); }
+      }
+    } catch { freshAt = 0; note('Spotify did not send your records. Try again in a minute.'); }
+    try {
+      if (pick && pick.found !== pick.date) {
+        let a = null; const id = /^spotify:album:(\w{22})$/.exec(pick.uri ?? '')?.[1];
+        if (id) { const r = await web('/albums/' + id); if (r.ok) a = await r.json(); }
+        if (!a) { const r = await web('/search?type=album&limit=1&q=' + encodeURIComponent(`album:${pick.title} artist:${pick.artist}`)); if (r.ok) a = (await r.json()).albums?.items?.[0]; }
+        if (a) { pickArt = face(a); pick.uri = a.uri; pick.found = pick.date; }
+      }
+    } catch {}
+    if (shown === 'wall') drawWall();
+  }
+  function openWall() {
+    wallAt = Date.now(); rest();
+    if (allowed()) freshen(); loadRecords().then(() => { if (pick && pick.found !== pick.date) { freshAt = 0; freshen(); } });
+    if (!store.get('wallHint')) { store.set('wallHint', '1'); note('Press and hold a record to swap it.'); }
+  }
+  let wallKey = '';
+  function drawWall() {
+    const old = $('rejoin'), need = !allowed();
+    if (need && !old) {
+      const el = Object.assign(document.createElement('div'), { id: 'rejoin', innerHTML: '<strong>Connect Spotify again</strong><p>The record wall needs to see your playlists and play music from this iPad. You only do this once.</p><button>Connect</button>' });
+      el.querySelector('button').onclick = () => { store.set('toWall', '1'); connect(store.get('client')); }; $('wall').append(el);
+    } else if (!need) old?.remove();
+    const today = new Date().toLocaleDateString('en-CA'), key = JSON.stringify([records, pick, pickArt, spinning, today]);
+    if (key === wallKey) return; wallKey = key;
+    const make = (x, i, cls = '') => {
+      const b = Object.assign(document.createElement('button'), { className: 'record ' + cls + (x && x.uri === spinning ? ' playing' : '') });
+      const col = i % 3, row = i / 3 | 0;
+      b.style.cssText = i < 6 ? `left:calc(var(--l) + (var(--s) + var(--g)) * ${col});top:var(--${row ? 'two' : 'top'})` : 'left:var(--px);top:calc(var(--two) + var(--s) - var(--big))';
+      b.innerHTML = `${x ? `<div class="disc">${DISC}</div>` : ''}<div class="sleeve">${x?.art ? '<img alt="">' : `<div class="blank">${x ? '' : '+'}</div>`}</div><div class="tag"><span></span><span></span></div>`;
+      if (x?.art) b.querySelector('img').src = x.art;
+      const [t, u] = b.querySelectorAll('.tag span'); t.textContent = x ? x.name : 'Add a record'; u.textContent = x?.by ?? '';
+      let hold, held;
+      b.onpointerdown = () => { held = false; if (i < 6) hold = setTimeout(() => { held = true; if (!swiped) openPicker(i); }, 550); };
+      b.onpointerup = b.onpointercancel = b.onpointerleave = () => clearTimeout(hold);
+      b.onclick = () => { if (held || swiped) return; x ? drop(x, b) : openPicker(i); };
+      b.oncontextmenu = e => e.preventDefault();
+      return b;
+    };
+    $('records').replaceChildren(...Array.from({ length: 6 }, (_, i) => make(records[i], i)), ...(pick ? [make({ uri: pick.uri, name: pick.title, by: [pick.artist, pick.year].filter(Boolean).join(', '), art: pickArt }, 6, 'today')] : []));
+    $('pickHead').textContent = !pick ? 'Today’s record' : pick.date === today ? 'Today’s record' : 'Latest pick';
+    $('pickWhy').textContent = pick ? pick.why ?? '' : 'Claude’s album pick lands here every morning.';
+  }
+  async function drop(x, el) {   // Put the record on.
+    if (!allowed() || spinning) return; if (!x.uri) return note('That one isn’t on Spotify.');
+    try { sdk?.activateElement(); } catch {}   // Sound is only allowed after a tap, so this has to come first.
+    spinning = x.uri; wallKey = ''; wallAt = Date.now(); el.classList.add('playing');
+    const done = text => { spinning = ''; wallKey = ''; el.classList.remove('playing'); if (text) note(text); drawWall(); };
+    try {
+      let to = now?.is_playing && now.device?.id || hubPlayer;   // Already playing somewhere? Keep it there.
+      if (!to) { const r = await api('/devices'), d = r.ok ? (await r.json()).devices.filter(d => d.id && !d.is_restricted) : []; to = (d.find(d => d.is_active) ?? d.find(d => d.type === 'Tablet') ?? d[0])?.id; }
+      if (!to) return done('Nothing to play on yet. Open Spotify on this iPad once, then try again.');
+      const list = x.uri.includes(':playlist:'), start = list && x.n > 1 ? { offset: { position: Math.random() * Math.min(x.n, 500) | 0 } } : {};   // A playlist starts somewhere new each time, an album at the top.
+      const play = extra => web('/me/player/play?device_id=' + to, 'PUT', { context_uri: x.uri, ...extra });
+      let r = await play(start); if (r.status === 400 && list) r = await play({});
+      if (!r.ok) return done(r.status === 404 ? 'Spotify lost the player. Try again in a few seconds.' : r.status === 403 ? 'Spotify would not play that one.' : 'That did not work. Try again.');
+      api('/shuffle?state=' + list, 'PUT').catch(() => {});
+      const before = songId;
+      for (let i = 0; i < 8; i++) { await new Promise(f => setTimeout(f, 700)); await poll(); if (now?.is_playing && (songId !== before || now.context?.uri === x.uri)) break; }
+      if (!now?.is_playing) return done('It is taking a while. If nothing starts, tap it again.');
+      const img = $('records').querySelector('.playing img') ?? el.querySelector('img'); if (img) img.style.viewTransitionName = 'cover';   // The sleeve becomes the big cover.
+      spinning = ''; wallAt = 0; big = false; store.set('big', null); rest();
+      setTimeout(() => { wallKey = ''; drawWall(); }, 1500);
+    } catch { done('No connection to Spotify.'); }
+  }
+  async function openPicker(i) {
+    if (!allowed()) return; slot = i; pickerReady = false; $('picker').hidden = false; wallAt = Date.now() + 120e3; $('choices').textContent = library ? '' : 'Getting your playlists and albums.';
+    try { if (!library) await loadLibrary(); } catch { return $('choices').textContent = 'Spotify did not send your library. Close this and try again.'; }
+    $('choices').replaceChildren(...library.map(x => {
+      const b = document.createElement('button'), art = x.art ? Object.assign(document.createElement('img'), { src: x.art, alt: '', loading: 'lazy' }) : Object.assign(document.createElement('div'), { className: 'blank' });
+      b.append(art, Object.assign(document.createElement('b'), { textContent: x.name }), Object.assign(document.createElement('i'), { textContent: x.by }));
+      b.onclick = () => {
+        if (swiped) return; const at = records.findIndex(y => y.uri === x.uri), to = Math.min(slot, records.length);
+        if (at >= 0 && at !== to) [records[at], records[to]] = [records[to] ?? records[at], x]; else records[to] = x;
+        records = records.filter((y, k) => y && records.findIndex(z => z.uri === y.uri) === k); keepRecords(); closePicker();
+      };
+      return b;
+    }));
+  }
+  function closePicker() { $('picker').hidden = true; library = null; wallAt = Date.now(); drawWall(); }
+  // Letting go of the held record also counts as a tap on whatever just opened under the finger. Wait for a new touch.
+  let pickerReady = false;
+  $('picker').addEventListener('pointerdown', () => { pickerReady = true; }, true);
+  $('picker').addEventListener('click', e => { if (!pickerReady) e.stopPropagation(); }, true);
+  $('pickerDone').onclick = () => { if (!swiped) closePicker(); };
+  $('wall').addEventListener('pointerdown', () => { wallAt = Math.max(wallAt, Date.now()); });
+  $('wall').querySelector('.dial').onclick = () => { if (!swiped) tapClock(); };
+  $('toRecords').onclick = () => openWall();
 
   // ---- Pages side by side. `pos` is where the scroll is: 0 is the main page, 1 the next one, 0.5 halfway. ----
   const TABS = HUB ? ['home', 'lights', 'todo', 'timer'] : ['home', 'todo', 'timer'];
@@ -729,7 +892,7 @@ h1 { font-weight: 600; }
     $('update').textContent = busy ? 'Updating' : state === 'failed' ? 'Update didn’t work. Try again' : 'Update ready';
   }
   $('update').onclick = async () => { if (swiped) return; drawUpdate('running'); try { if (!(await hub('update', { method: 'POST', body: '{}' })).ok) throw 0; } catch { drawUpdate('ready'); note('That did not reach the hub. Try again.'); } };
-  setInterval(() => { if (newer && !T.end && !T.ringing && !saving && !document.activeElement?.matches('input') && !moving) location.reload(); }, 1000);
+  setInterval(() => { if (newer && !(now?.is_playing && now.device?.id === hubPlayer) && !T.end && !T.ringing && !saving && !document.activeElement?.matches('input') && !moving) location.reload(); }, 1000);
   async function follow() {
     hubCall?.abort(); const call = hubCall = new AbortController();
     if (!HUB || !store.get('hub')) return;
@@ -976,7 +1139,7 @@ h1 { font-weight: 600; }
     show('setup');
     $('uri').textContent = REDIRECT; $('cid').value = store.get('client') ?? ''; $('msg').textContent = text;
   }
-  $('connect').onclick = connect;
+  $('connect').onclick = () => connect($('cid').value.trim());
   $('copyUri').onclick = async () => { try { await navigator.clipboard.writeText(REDIRECT); $('copyUri').textContent = 'Copied'; } catch { $('msg').textContent = 'Press and hold the address to copy it.'; } };
 
   async function start() {
@@ -989,6 +1152,7 @@ h1 { font-weight: 600; }
       catch { return setup('Spotify did not accept that. Check the Client ID and the redirect address.'); }
       finally { store.set('verifier', null); store.set('state', null); }
     }
+    if (store.get('refresh')) { loadPlayer(); loadRecords(); if (store.get('toWall')) { store.set('toWall', null); openWall(); } }
     store.get('refresh') ? poll() : setup();
   }
   start();
