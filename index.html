@@ -797,12 +797,12 @@ h1 { font-weight: 600; }
     return b;
   });
   $('records').append(...slots);
-  function fill(b, x) {
+  function fill(b, x, hours) {
     const img = b.querySelector('img'), blank = b.querySelector('.blank'), [t, u] = b.querySelectorAll('.tag span');
     b.rec = x; b.classList.toggle('playing', !!x && x.uri === spinning); b.querySelector('.disc').hidden = !x;
     if (x?.art) { if (img.getAttribute('src') !== x.art) img.src = x.art; } else img.removeAttribute('src');
     img.hidden = !x?.art; blank.hidden = !!x?.art; blank.textContent = x ? '' : '+';
-    t.textContent = x ? x.name : 'Add a record'; u.textContent = x?.by ?? '';
+    t.textContent = x ? x.name : 'Add a record'; u.textContent = x && hours || (x?.by ?? '');
   }
   let wallKey = '';
   function drawWall() {
@@ -813,11 +813,40 @@ h1 { font-weight: 600; }
     } else if (!need) old?.remove();
     const today = new Date().toLocaleDateString('en-CA'), key = JSON.stringify([records, pick, pickArt, spinning, today]);
     if (key === wallKey) return; wallKey = key;
-    for (let i = 0; i < 6; i++) fill(slots[i], records[i]);
+    for (let i = 0; i < 6; i++) fill(slots[i], records[i], HOURS[i]);
     fill(slots[6], pick && { uri: pick.uri, name: pick.title, by: [pick.artist, pick.year].filter(Boolean).join(', '), art: pickArt }); slots[6].hidden = !pick;
     $('pickHead').textContent = !pick ? 'Today’s record' : pick.date === today ? 'Today’s record' : 'Latest pick';
     $('pickWhy').textContent = pick ? pick.why ?? '' : 'Claude’s album pick lands here every morning.';
   }
+  async function putOn(x, to) {
+    const list = x.uri.includes(':playlist:'), go = extra => web('/me/player/play?device_id=' + to, 'PUT', { context_uri: x.uri, ...extra });
+    const r = await go(list && x.n > 1 ? { offset: { position: Math.random() * Math.min(x.n, 500) | 0 } } : {});   // A playlist starts somewhere new each time, an album at the top.
+    return r.status === 400 && list ? go({}) : r;
+  }
+  // ---- The wall follows the day. Records 2 to 6 each own some hours. If the one for right now is playing when its hours end,
+  // the next one takes over after the song. The first record, the album pick and anything played out of its hours are left alone. ----
+  const HOURS = ['', '5 to 11 AM', '11 AM to 4 PM', '4 to 8 PM', '8 PM to midnight', 'Midnight to 5 AM'];
+  const slotNow = () => { const h = new Date().getHours(); return h < 5 ? 5 : h < 11 ? 1 : h < 16 ? 2 : h < 20 ? 3 : 4; };
+  let following = null, crossing = false, turnAt = 0;
+  try { following = JSON.parse(store.get('following')); } catch {}
+  const setFollowing = f => { following = f; store.set('following', f && JSON.stringify(f)); };
+  async function followDay() {
+    if (!following || crossing || spinning || held != null || Date.now() < turnAt || !now?.is_playing || !now.item || now.context?.uri !== following.uri || now.device?.id !== following.dev) return;
+    const slot = slotNow(), next = records[slot]; if (slot === following.slot || !next) return;
+    if (next.uri === following.uri) return setFollowing({ ...following, slot });
+    if (following.due !== slot) { setFollowing({ ...following, due: slot, song: songId }); note(`${next.name} is up after this song.`); }
+    if (songId === following.song && now.item.duration_ms - now.progress_ms - (Date.now() - seenAt) > 1000) return;
+    crossing = true; turnAt = Date.now() + 60e3;   // If it fails, try again in a minute.
+    try {
+      const was = following, r = await putOn(next, was.dev);
+      if (r.ok) {
+        if (following === was) setFollowing({ uri: next.uri, dev: was.dev, slot });
+        api('/shuffle?state=' + next.uri.includes(':playlist:'), 'PUT').catch(() => {}); later(700);
+      }
+    } catch {}
+    crossing = false;
+  }
+  setInterval(followDay, 500);
   async function drop(x, el) {   // Put the record on.
     if (!allowed() || spinning) return;
     try { sdk?.activateElement(); } catch {}   // Sound is only allowed after a tap, so this has to come first.
@@ -831,11 +860,7 @@ h1 { font-weight: 600; }
       if (!to) { if (!hubPlayer) await wakePlayer(); to = hubPlayer; }
       if (!to) { const r = await api('/devices'), d = r.ok ? (await r.json()).devices.filter(d => d.id && !d.is_restricted) : []; to = (d.find(d => d.is_active) ?? d.find(d => d.type === 'Tablet') ?? d[0])?.id; }
       if (!to) return done('Nothing to play on yet. Open Spotify on this iPad once, then try again.');
-      const play = async () => {
-        const go = extra => web('/me/player/play?device_id=' + to, 'PUT', { context_uri: x.uri, ...extra });
-        const r = await go(list && x.n > 1 ? { offset: { position: Math.random() * Math.min(x.n, 500) | 0 } } : {});   // A playlist starts somewhere new each time, an album at the top.
-        return r.status === 400 && list ? go({}) : r;
-      };
+      const play = () => putOn(x, to);
       const began = async ms => { for (const end = Date.now() + ms; Date.now() < end;) { await nap(600); await poll(); if (now?.is_playing && (songId !== before || now.context?.uri === x.uri)) return true; } return false; };
       let r = await play();
       if (r.status === 404 && sdk) { await wakePlayer(true); if (hubPlayer) { to = hubPlayer; await nap(400); r = await play(); } }
@@ -849,6 +874,7 @@ h1 { font-weight: 600; }
         on = await began(6000);
       }
       if (!on) return done('It is taking a while. If nothing starts, tap it again.');
+      const slot = slots.indexOf(el); setFollowing(slot === slotNow() ? { uri: x.uri, dev: now.device?.id, slot } : null); turnAt = 0;
       const img = el.querySelector('img'); if (!img.hidden) img.style.viewTransitionName = 'cover';   // The sleeve becomes the big cover.
       spinning = ''; wallAt = 0; big = false; store.set('big', null); rest();
       setTimeout(() => { img.style.viewTransitionName = ''; wallKey = ''; drawWall(); }, 1500);
