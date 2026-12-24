@@ -38,7 +38,7 @@ def update(dev, **new):
 
 def snapshot():
     return {'rev': rev, 'lights': [{'id': d['id'], 'name': d['name'], 'type': d['type'], 'art': d.get('art'),
-                                    'all_off': bool(d.get('all_off')), 'manual': d['id'] in MANUAL, **state[d['id']]} for d in DEVICES], 'todos': visible_todos(), 'synced': synced, 'scenes': SCENES,
+                                    'all_off': bool(d.get('all_off')), 'manual': d['id'] in MANUAL, **state[d['id']]} for d in DEVICES], 'version': version, 'update': update_state, 'todos': visible_todos(), 'synced': synced, 'scenes': SCENES,
             'sleep_left': max(0, round(sleep_until - time.time())) if sleep_until else 0}
 
 
@@ -193,6 +193,73 @@ def send_watch():
             unsent.set()
 
 
+# ---- Updates. This program can't install anything itself: it leaves a request, and a root service does the rest (update.sh). ----
+VERSION_URL = os.environ.get('HUB_VERSION_URL', 'https://api.github.com/repos/hisheeem/room-radio/commits/pi-hub')
+updating, update_state = 0, None      # update_state: None, 'ready', 'running' or 'failed'
+
+
+def local(name):
+    try:
+        with open(os.path.join(HERE, name)) as f:
+            return f.read().strip()
+    except OSError:
+        return ''
+
+
+version = local('VERSION')
+
+
+def set_update(new):
+    global update_state
+    with changed:
+        if update_state != new:
+            update_state = new
+            bump()
+
+
+def ask_update():
+    global updating
+    updating = time.time()
+    set_update('running')
+    with open(os.path.join(STATE, 'update-request'), 'w'):
+        pass
+
+
+def newest():
+    req = urllib.request.Request(VERSION_URL, headers={'Accept': 'application/vnd.github.sha', 'User-Agent': 'room-hub'})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        sha = r.read(100).decode().strip()
+    if len(sha) == 40:
+        if sha == version:
+            set_update(None)
+        elif update_state != 'failed':
+            set_update('ready')
+
+
+def update_watch():
+    global updating
+    try:        # a failed update puts this version back and starts it again
+        last = json.loads(local('update-status.json'))
+        if not last['ok'] and time.time() - last['at'] < 120:
+            set_update('failed')
+    except (ValueError, KeyError, TypeError):
+        pass
+    checked = 0
+    while True:
+        if updating:
+            try:
+                last = json.loads(local('update-status.json'))
+            except ValueError:
+                last = {}
+            if last.get('at', 0) >= int(updating) and not last.get('ok') or time.time() - updating > 600:
+                updating = 0
+                set_update('failed')
+        elif time.time() - checked > 300:
+            checked = time.time()
+            attempt('Update check', newest)
+        time.sleep(2)
+
+
 # ---- Scenes and the sleep timer ----
 sleep_until = 0
 
@@ -246,7 +313,8 @@ def on_connect(client, _userdata, _flags, rc, *_):
         print('MQTT login failed:', rc, flush=True)
         return
     print('MQTT connected', flush=True)
-    client.subscribe([('stat/+/POWER', 0), ('stat/+/STATUS10', 0), ('tele/+/LWT', 0), ('room/govee/set', 0)])
+    client.subscribe([('stat/+/POWER', 0), ('stat/+/STATUS10', 0), ('tele/+/LWT', 0), ('room/govee/set', 0), ('room/health', 0)])
+    client.publish('room/health', 'ON')
     for p in PLUGS:
         client.publish(f'cmnd/{p}/POWER', '')     # an empty command asks a plug for its state
 
@@ -256,10 +324,21 @@ def on_disconnect(*_):
         update(p, online=False)
 
 
-def on_message(client, _userdata, msg):
+heard = False       # a message went all the way through, so the light code works
+
+
+def on_message(client, userdata, msg):
+    global heard
+    handle_message(client, userdata, msg)
+    heard = True
+
+
+def handle_message(client, _userdata, msg):
     text = msg.payload.decode('utf-8', 'replace').strip()
     if msg.topic == 'room/govee/set':
         return govee_text(text)
+    if msg.topic == 'room/health':       # our own hello, run through the same code as a plug's
+        return update(DEVICES[0]['id'])
     kind, dev, leaf = msg.topic.split('/')
     if dev not in PLUGS:
         return
@@ -386,6 +465,9 @@ class Api(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlparse(self.path)
+        if url.path == '/api/health':       # update.sh asks this before it keeps a new version
+            alive = heard and broker.is_connected() and broker._thread is not None and broker._thread.is_alive()
+            return self.reply(200 if alive else 503, {'ok': bool(alive)})
         if url.path not in ('/api/lights', '/api/feed'):
             return self.reply(404, {'error': 'not found'})
         if not self.allowed():
@@ -409,6 +491,10 @@ class Api(BaseHTTPRequestHandler):
         if self.path == '/api/off':
             all_off()
             set_sleep(0)
+            return self.reply(202, {'ok': True})
+        if self.path == '/api/update':
+            if update_state != 'running':
+                ask_update()
             return self.reply(202, {'ok': True})
         if self.path == '/api/sleep':
             minutes = body.get('minutes') if isinstance(body, dict) else None
@@ -460,7 +546,7 @@ if __name__ == '__main__':
     feed, sleep_until = load('feed.json', None), load('sleep.json', 0)
     if sleep_until and time.time() - sleep_until > 1800:
         sleep_until = 0      # the Pi was off when it ran out: don't surprise anyone hours later
-    for job in (sleep_watch, power_watch):
+    for job in (sleep_watch, power_watch, update_watch):
         threading.Thread(target=job, daemon=True).start()
     if CONFIG.get('feed_token'):
         for job in (feed_watch, send_watch):

@@ -23,7 +23,7 @@ On the Pi:
     curl -fL https://github.com/hisheeem/room-radio/archive/refs/heads/pi-hub.tar.gz | tar xz
     sudo bash room-radio-pi-hub/pi/install.sh
 
-It asks for the MQTT login and a GitHub token once, and prints a hub code. The token needs Contents: Read and write on `room-feed` and nothing else. You can skip it; the to-do list still works without the morning's items. Run it again to update. Nothing secret is in this repo: the MQTT password, hub code and certificate key stay in `/etc/room-hub` on the Pi.
+It asks for the MQTT login and a GitHub token once, and prints a hub code. The token needs Contents: Read and write on `room-feed` and nothing else. You can skip it; the to-do list still works without the morning's items. The hub shows "Update ready" when this branch has something new. Tapping it installs the update, and puts the old version back if the new one doesn't answer. You can also run the two commands again. Nothing secret is in this repo: the MQTT password, hub code and certificate key stay in `/etc/room-hub` on the Pi.
 
 Devices are listed in `pi/devices.json`. A plug's `id` is its Tasmota topic. `all_off` decides whether All off includes it. `art` picks its drawing: `floor`, `table`, `strip`, `stick` or `candle`.
 

@@ -34,7 +34,7 @@ html.night, .night { --tan: #cfab72; --soft: #654626; }
   :root, html.night { --tan: #000; --walnut: #1b0f0a; --ink: #d8b78e; --soft: #8c6848; --cream: #d8b78e; --dim: #543a28; --brass: #8c6848; --red: #dc5133; }
   #cover { filter: brightness(.82); }
 }
-/* Asleep: 1 to 8 in the morning with nothing playing. A dim clock on black. */
+/* Asleep: after Goodnight, or 1 to 8 in the morning in a dark room. A dim clock on black. */
 html.sleep { --tan: #000; --walnut: #000; --ink: #6e4a31; --cream: #6e4a31; --dim: #2c1d13; --red: #7c2f1d; --soft: #46301f; }
 * { box-sizing: border-box; min-width: 0; margin: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
@@ -177,6 +177,7 @@ h1 { font-weight: 600; }
 #presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; } #timer button { height: 60px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 14%, transparent); font-size: clamp(18px, 1.8vw, 23px); font-weight: 600; letter-spacing: -.02em; transition: scale .3s var(--ease); } #timer button:active { scale: .95; }
 #timerMain { display: flex; gap: 10px; } #go { flex: 1; background: var(--ink) !important; color: var(--tan); } #reset { padding: 0 24px; } #go:disabled { opacity: .3; }
 #timer.ring { animation: ring .9s steps(1) infinite; } #timer.ring #face { animation: shake .45s ease-in-out infinite alternate; } @keyframes ring { 50% { background: var(--red); } } @keyframes shake { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
+#update { position: fixed; z-index: 6; left: max(18px, calc(env(safe-area-inset-left) + 14px)); bottom: calc(env(safe-area-inset-bottom) + 8px); padding: 5px 13px; border-radius: 99px; background: var(--red); color: #1b0f0a; font-size: 16px; font-weight: 600; transition: scale .3s var(--ease); } #update:active { scale: .95; } #update:disabled { background: var(--dim); color: var(--cream); } .sleep #update { display: none; }
 #chip { position: fixed; z-index: 6; right: max(18px, calc(env(safe-area-inset-right) + 14px)); bottom: calc(env(safe-area-inset-bottom) + 8px); padding: 5px 13px; border-radius: 99px; background: var(--red); color: #1b0f0a; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; } .sleep #chip { display: none; }
 @media (orientation: portrait) { #face { width: 80vw; left: 10vw; top: 7vh; transform: none; } #timerSide { left: 10vw; right: 10vw; top: auto; bottom: 7vh; transform: none; } #left { font-size: 19vw; } #until { font-size: 3vw; } }
 
@@ -235,6 +236,7 @@ h1 { font-weight: 600; }
   <ul id="list"></ul></div></div></section>
 <section id="timer" class="page"><div id="face"></div><div id="timerSide"><p id="left" role="timer"></p><p id="until"></p><div id="presets"></div><div id="timerMain"><button id="go">Start</button><button id="reset">Reset</button></div></div></section>
 </div>
+<button id="update" hidden></button>
 <button id="chip" aria-label="Open the timer" hidden></button>
 <div id="dots" aria-hidden="true" hidden></div>
 
@@ -337,7 +339,7 @@ h1 { font-weight: 600; }
     document.querySelectorAll('.dial').forEach(el => { if (el.offsetParent) for (const [k, deg] of [['h', hr * 30], ['m', min * 6], ['s', sec * 6]]) el.querySelector('.' + k).setAttribute('transform', `rotate(${deg.toFixed(2)} 250 250)`); });
   }
   // ---- Weather for Charlotte, from Open-Meteo. No key, and nothing about the listener is sent. ----
-  let weather = [], awakeUntil = 0;
+  let weather = [], awakeUntil = 0, night = +store.get('night') || 0;   // `night`: Goodnight was pressed, and lasts until this moment.
   const SKY = { 0: 'clear', 1: 'mostly clear', 2: 'partly cloudy', 3: 'cloudy', 45: 'foggy', 48: 'foggy', 51: 'drizzling', 53: 'drizzling', 55: 'drizzling', 56: 'freezing drizzle', 57: 'freezing drizzle',
     61: 'light rain', 63: 'raining', 65: 'pouring', 66: 'freezing rain', 67: 'freezing rain', 71: 'light snow', 73: 'snowing', 75: 'heavy snow', 77: 'snowing', 80: 'showers', 81: 'showers', 82: 'pouring', 85: 'snow showers', 86: 'snow showers', 95: 'thunderstorms', 96: 'thunderstorms', 99: 'thunderstorms' };
   let weatherAt = 0, sky = null;
@@ -416,6 +418,7 @@ h1 { font-weight: 600; }
   }
   // 8 to 11 in the morning the brief is the resting page. Any other time, holding the clock brings it up for a minute.
   function rest() {
+    if (Date.now() < night) return show('idle', tick);
     const h = new Date().getHours(), usual = isFresh() && h >= 8 && h < 11 && Date.now() - briefOff > 3 * 3600e3, asked = peek && Date.now() - peekAt < 60000;
     if (asked && feed?.v === 2) return show('recap', () => { drawRecap(); tick(); });
     if (now?.item) return big ? show('idle', tick) : show('player', () => { fitTitle(); drawScale(); tick(); });   // Music comes before the usual brief.
@@ -450,9 +453,10 @@ h1 { font-weight: 600; }
 
   function brief() {
     if (feed?.v !== 2) return HUB ? note('The Pi doesn’t have the brief yet. Run its installer again to add the token.') : store.get('token') ? (note('Getting the brief. Try again in a moment.'), readFeed()) : askToken();
-    peek = 1; peekAt = Date.now(); rest();
+    night = 0; store.set('night', null); peek = 1; peekAt = Date.now(); rest();
   }
   function tapClock() {   // The clock grows to fill the page, or steps aside for the music again.
+    if (night) return setNight(false);   // The first tap wakes it, the second ends the night.
     if (shown === 'recap') { peek = 0; briefOff = Date.now(); }
     else if (now?.item) { big = shown !== 'idle'; store.set('big', big ? '1' : null); }
     else return note('Press and hold for the morning brief.');
@@ -586,7 +590,8 @@ h1 { font-weight: 600; }
     $('date').append(Object.assign(document.createElement('span'), { textContent: d.toLocaleDateString([], { month: 'long', day: 'numeric' }) }));
     if (weather.length) $('date').append(Object.assign(document.createElement('small'), { textContent: weather.join('\n') }));
     // Asleep, the clock also drifts a few pixels a minute, so that no line sits in one place all night.
-    const asleep = tab === 'home' && !now?.is_playing && !$('idle').hidden && h >= 1 && h < 8 && Date.now() > awakeUntil && Date.now() - shownAt > 1800, n = d.getMinutes();
+    const late = h >= 1 && h < 8 && !now?.is_playing && !lights.some(glowing);   // Up late with a light on: stay bright.
+    const asleep = tab === 'home' && !$('idle').hidden && (Date.now() < night || late) && Date.now() > awakeUntil && Date.now() - shownAt > 1800, n = d.getMinutes();
     document.documentElement.classList.toggle('sleep', asleep);
     $('idle').style.translate = asleep ? `${(Math.sin(n / 60 * 6.283) * 12).toFixed(1)}px ${(Math.cos(n / 30 * 6.283) * 8).toFixed(1)}px` : '';
     const colour = getComputedStyle(document.documentElement).getPropertyValue('--tan').trim(), meta = document.querySelector('[name=theme-color]');
@@ -711,6 +716,15 @@ h1 { font-weight: 600; }
   // ---- The hub on the Pi. It answers as soon as something changes, so this never has to ask often. ----
   let synced = null, lights = [], hubRev = '', hubCall = null, sliding = false, saving = 0;
   function hub(path, options = {}) { return fetch('/api/' + path, { ...options, headers: { Authorization: 'Bearer ' + (store.get('hub') ?? '') } }); }
+  // ---- Updates: the Pi says when there is a new version. After it installs, this page reloads itself. ----
+  let running = '', newer = false, updateAt = 0;
+  function drawUpdate(state) {
+    const busy = state === 'running'; if (!busy) updateAt = 0; else updateAt ||= Date.now();
+    $('update').hidden = !state || shown === 'setup'; $('update').disabled = busy;
+    $('update').textContent = busy ? 'Updating' : state === 'failed' ? 'Update didn’t work. Try again' : 'Update ready';
+  }
+  $('update').onclick = async () => { if (swiped) return; drawUpdate('running'); try { if (!(await hub('update', { method: 'POST', body: '{}' })).ok) throw 0; } catch { drawUpdate('ready'); note('That did not reach the hub. Try again.'); } };
+  setInterval(() => { if (newer && !T.end && !T.ringing && !saving && !document.activeElement?.matches('input') && !moving) location.reload(); }, 1000);
   async function follow() {
     hubCall?.abort(); const call = hubCall = new AbortController();
     if (!HUB || !store.get('hub')) return;
@@ -721,8 +735,8 @@ h1 { font-weight: 600; }
         if (r.status === 401) { store.set('hub', null); note('That hub code did not work.'); return askCode(); }
         if (!r.ok) throw 0;
         const s = await r.json(); if (call.signal.aborted) return;
-        lights = s.lights; hubRev = s.rev; scenes = s.scenes ?? []; sleepEnd = s.sleep_left ? Date.now() + s.sleep_left * 1000 : 0; synced = s.synced; drawScenes(); drawLights(); if (!saving) { tasks = s.todos; drawTodo(); if (shown === 'recap') drawRecap(); }
-      } catch { if (call.signal.aborted) return; lights = lights.map(l => ({ ...l, online: false })); drawLights(); hubRev = ''; await new Promise(f => setTimeout(f, 3000)); }
+        lights = s.lights; hubRev = s.rev; scenes = s.scenes ?? []; sleepEnd = s.sleep_left ? Date.now() + s.sleep_left * 1000 : 0; synced = s.synced; drawScenes(); drawUpdate(s.update); if (s.version) { running ||= s.version; newer = s.version !== running; } drawLights(); if (!saving) { tasks = s.todos; drawTodo(); if (shown === 'recap') drawRecap(); }
+      } catch { if (call.signal.aborted) return; if (!updateAt || Date.now() - updateAt > 180e3) { lights = lights.map(l => ({ ...l, online: false })); drawLights(); } hubRev = ''; await new Promise(f => setTimeout(f, 3000)); }
     }
   }
 
@@ -757,7 +771,13 @@ h1 { font-weight: 600; }
     sweep(); sleepEnd = x.off_in ? Date.now() + x.off_in * 60e3 : 0; drawScenes();
     for (const l of lights) { const w = x.set[l.id]; if (w == null || !l.online || l.manual && w) continue; l.on = !!w; if (typeof w === 'number') l.brightness = w; }
     drawLights(); send('scenes/' + x.id);
+    setNight(!!x.dim);
     if (x.off_in) note(`Goodnight. The rest goes off in ${x.off_in} minutes.`);
+  }
+  function setNight(on) {   // Until 8 in the morning, or three hours for a nap.
+    const d = new Date(), h = d.getHours(); if (h >= 18) d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0);
+    const was = night; night = !on ? 0 : h >= 8 && h < 18 ? Date.now() + 3 * 3600e3 : +d; store.set('night', night || null);
+    if (on) { awakeUntil = 0; peek = 0; rest(); setTimeout(() => go('home'), 1900); } else if (was) { rest(); tick(); }
   }
   setInterval(drawScenes, 5000);
   const glowing = l => l.on && l.online && !(l.manual && l.working === false);   // The warmer can have power and still be off.
@@ -771,7 +791,7 @@ h1 { font-weight: 600; }
       if (l.type === 'govee') {
         const s = Object.assign(document.createElement('input'), { type: 'range', min: 1, max: 100, ariaLabel: l.name + ' brightness' }); el.append(s);
         s.oninput = () => { sliding = true; reach(el, +s.value); };
-        s.onchange = () => { sliding = false; const now = lights.find(x => x.id === l.id); now.brightness = +s.value; now.on = true; drawLights(); send('lights/' + l.id, { brightness: +s.value }); };
+        s.onchange = () => { sliding = false; const now = lights.find(x => x.id === l.id); now.brightness = +s.value; now.on = true; if (night) setNight(false); drawLights(); send('lights/' + l.id, { brightness: +s.value }); };
       }
       return el;
     })); }
@@ -791,7 +811,7 @@ h1 { font-weight: 600; }
   function flick(id) {
     const l = lights.find(x => x.id === id);
     if (!l.online) return note(l.name + ' isn’t responding. Check that it’s plugged in.');
-    l.on = !l.on; if (l.manual) { l.working = l.on ? false : null; if (l.on) note('It has power. Now press the button on the ' + l.name.toLowerCase() + '.'); }
+    l.on = !l.on; if (l.on && night) setNight(false); if (l.manual) { l.working = l.on ? false : null; if (l.on) note('It has power. Now press the button on the ' + l.name.toLowerCase() + '.'); }
     drawLights(); send('lights/' + id, { on: l.on });   // Answer the tap at once; the plug confirms a moment later.
   }
   $('allOff').onclick = () => {

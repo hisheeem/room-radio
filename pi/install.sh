@@ -5,9 +5,11 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 HOST=$(hostname -s)
 
-echo "Installing packages..."
-apt-get update -qq
-apt-get install -y -qq caddy python3-paho-mqtt openssl >/dev/null
+if ! dpkg -s caddy python3-paho-mqtt openssl curl >/dev/null 2>&1; then
+  echo "Installing packages..."
+  apt-get update -qq
+  apt-get install -y -qq caddy python3-paho-mqtt openssl curl >/dev/null
+fi
 id room-hub >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin room-hub
 install -d -m 755 /etc/room-hub /opt/room-hub /opt/room-hub/www /opt/room-hub/public
 
@@ -22,7 +24,7 @@ with os.fdopen(fd, 'w') as f:
     json.dump({'mqtt_user': os.environ['MU'], 'mqtt_password': os.environ['MP'], 'code': code}, f)
 PY
 fi
-if ! grep -q '"feed_token": "[^"]' /etc/room-hub/config.json; then
+if [ -z "${HUB_AUTO:-}" ] && ! grep -q '"feed_token": "[^"]' /etc/room-hub/config.json; then
   echo
   echo "GitHub token for the morning recap and to-dos (room-feed only, Contents: Read and write)."
   read -rsp "Paste it, or press Enter to skip (nothing shows): " FT </dev/tty; echo
@@ -59,14 +61,19 @@ chown root:caddy /etc/room-hub/ca.key; chmod 640 /etc/room-hub/ca.key; chmod 644
 
 install -m 644 index.html icon.png inter.woff2 inter-LICENSE.txt /opt/room-hub/www/
 install -m 644 /etc/room-hub/ca.crt /opt/room-hub/public/ca.crt
-install -m 644 pi/hub.py pi/devices.json pi/scenes.json /opt/room-hub/
-install -m 644 pi/room-hub.service /etc/systemd/system/
+install -m 644 pi/hub.py pi/devices.json pi/scenes.json pi/update.sh /opt/room-hub/
+install -m 644 pi/room-hub.service pi/room-hub-update.service pi/room-hub-update.path /etc/systemd/system/
+# Which version this is, so the hub can tell when there is a newer one.
+VERSION=${HUB_VERSION:-$(curl -fsS --max-time 15 -H 'Accept: application/vnd.github.sha' https://api.github.com/repos/hisheeem/room-radio/commits/pi-hub || true)}
+printf '%s' "$VERSION" > /opt/room-hub/VERSION
 if [ -f /etc/caddy/Caddyfile ] && ! grep -q '^# room-hub' /etc/caddy/Caddyfile; then cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.before-room-hub; fi
 sed "s/HOSTNAME/$HOST/g" pi/Caddyfile > /etc/caddy/Caddyfile
 
 systemctl daemon-reload
-systemctl enable -q room-hub caddy
+systemctl enable -q room-hub caddy room-hub-update.path
+systemctl start room-hub-update.path
 systemctl restart room-hub caddy
+[ -z "${HUB_AUTO:-}" ] || exit 0
 sleep 5
 echo
 systemctl is-active -q room-hub && echo "Lights API: running" || echo "Lights API: NOT running. See: journalctl -u room-hub -n 30"

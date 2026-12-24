@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for an update request from the room hub
+
+[Path]
+PathExists=/var/lib/room-hub/update-request
+
+[Install]
+WantedBy=multi-user.target
