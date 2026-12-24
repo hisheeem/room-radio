@@ -180,6 +180,22 @@ def good_records(records):
     return isinstance(records, list) and len(records) <= 6 and all(ok(x) for x in records)
 
 
+def read_records():         # a new set of records sent from Claude. Each one is used once, so later swaps on the iPad stay.
+    try:
+        new = github('records.json')
+    except urllib.error.HTTPError as e:
+        if e.code == 404:       # never sent any
+            return
+        raise
+    if new['rev'] == load('records-rev.json', None):
+        return
+    if good_records(new['records']):
+        keep('records.json', new['records'])
+    else:
+        print('Records in the feed are not valid, skipped', flush=True)
+    keep('records-rev.json', new['rev'])
+
+
 def read_feed():
     global feed
     feed = github('today.json')
@@ -192,6 +208,7 @@ def feed_watch():
         ok = attempt('Morning feed', read_feed)
         attempt('To-do list', lambda: merge(github('todos.json')))
         attempt('Album pick', read_album)
+        attempt('Records', read_records)
         if ok and not said:
             said = True
             print('Morning feed connected', flush=True)

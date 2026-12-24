@@ -113,7 +113,7 @@ h1 { font-weight: 600; }
 #wall .dial { position: absolute; right: var(--r); top: calc(var(--m) * .7); height: 15vh; }
 .record { position: absolute; width: var(--s); height: calc(var(--s) + var(--led)); text-align: left; color: var(--cream); -webkit-touch-callout: none; } .record.today { width: var(--big); height: calc(var(--big) + var(--led)); }
 .record .sleeve { position: absolute; z-index: 1; inset: 0 0 var(--led); transition: translate .45s var(--ease); } .record img, .record .blank { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 3px; pointer-events: none; background: var(--dim); }
-.record .blank { display: grid; place-items: center; color: var(--cream); font-size: calc(var(--s) * .3); font-weight: 300; }
+.record [hidden] { display: none !important; } .record * { pointer-events: none; } .record .blank { display: grid; place-items: center; color: var(--cream); font-size: calc(var(--s) * .3); font-weight: 300; }
 .record .disc { position: absolute; top: calc(var(--s) * .03); left: calc(var(--s) * .13); width: calc(var(--s) * .94); aspect-ratio: 1; transition: translate .5s var(--ease); } .today .disc { top: calc(var(--big) * .03); left: calc(var(--big) * .13); width: calc(var(--big) * .94); } .disc svg { display: block; width: 100%; }
 .record:active .disc { translate: 9% 0; } .record.playing .disc { translate: 34% 0; } .record.playing .disc svg { animation: spin 1.8s linear infinite; } @keyframes spin { to { rotate: 1turn; } } .record.playing .sleeve { translate: -4% 0; }
 .record .tag { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--led); display: flex; flex-direction: column; justify-content: center; font-size: clamp(14px, 1.42vw, 18px); line-height: 1.22; letter-spacing: -.015em; } .tag span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .tag span:first-child { font-weight: 600; } .tag span + span { color: var(--brass); }
@@ -733,6 +733,13 @@ h1 { font-weight: 600; }
     document.head.append(Object.assign(document.createElement('script'), { src: 'https://sdk.scdn.co/spotify-player.js', async: true }));
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && sdk && !hubPlayer) sdk.connect(); });
+  const nap = ms => new Promise(f => setTimeout(f, ms));
+  async function wakePlayer(fresh) {   // Spotify forgets a player that has been quiet for a while. Sign it in again.
+    if (!sdk) return;
+    if (fresh) { try { sdk.disconnect(); } catch {} hubPlayer = ''; }
+    if (!hubPlayer) sdk.connect();
+    for (let i = 0; i < 25 && !hubPlayer && !sdkFailed; i++) await nap(200);
+  }
 
   // ---- Record wall ----
   let records = [], pick = null, pickArt = '', spinning = '', slot = 0, library = null, freshAt = 0;
@@ -741,7 +748,7 @@ h1 { font-weight: 600; }
   const toRecord = x => ({ uri: x.uri, name: x.name.slice(0, 200), by: (x.type === 'album' ? x.artists.map(a => a.name).join(', ') : x.owner?.display_name ?? 'Playlist').slice(0, 200), art: face(x), n: (x.items ?? x.tracks)?.total ?? 0 });
   async function loadRecords() {
     try { records = JSON.parse(store.get('records')) ?? []; } catch {}
-    if (HUB && store.get('hub')) try { const r = await hub('records'); if (r.ok) { const j = await r.json(); if (j.records.length) records = j.records; if (j.album?.date !== pick?.date || j.album?.title !== pick?.title) { pick = j.album; pickArt = ''; } } } catch {}
+    if (HUB && store.get('hub')) try { const r = await hub('records'); if (r.ok) { const j = await r.json(); if (j.records.length) { if (j.records.map(x => x.uri).join() !== records.map(x => x.uri).join()) freshAt = 0; records = j.records; store.set('records', JSON.stringify(records)); } if (j.album?.date !== pick?.date || j.album?.title !== pick?.title) { pick = j.album; pickArt = ''; } } } catch {}
     if (shown === 'wall') drawWall();
   }
   function keepRecords() {
@@ -753,29 +760,49 @@ h1 { font-weight: 600; }
     const [lists, albums] = await Promise.all([all('/me/playlists'), all('/me/albums').catch(() => [])]);
     return library = [...lists.map(toRecord), ...albums.map(x => toRecord(x.album))].filter(x => /^spotify:(playlist|album):\w{22}$/.test(x.uri));
   }
+  async function findPick() {
+    if (!pick || pick.found === pick.date) return;
+    const p = pick; let a = null; const id = /^spotify:album:(\w{22})$/.exec(p.uri ?? '')?.[1];
+    if (id) { const r = await web('/albums/' + id); if (r.ok) a = await r.json(); }
+    if (!a) { const r = await web('/search?type=album&limit=1&q=' + encodeURIComponent(`album:${p.title} artist:${p.artist}`)); if (r.ok) a = (await r.json()).albums?.items?.[0]; }
+    if (a && p === pick) { pickArt = face(a); p.uri = a.uri; p.found = p.date; }
+  }
   async function freshen() {   // Playlist covers move to new addresses, so look them up again now and then.
     if (Date.now() - freshAt < 3 * 3600e3 || !allowed()) return; freshAt = Date.now();
     try {
       if (!records.length) { records = (await loadLibrary()).slice(0, 6); if (records.length) keepRecords(); }
       else {
-        const next = await Promise.all(records.map(async x => { const [, type, id] = x.uri.split(':'); try { const r = await web(`/${type}s/${id}`); return r.ok ? toRecord({ ...await r.json(), type }) : x; } catch { return x; } }));
-        if (JSON.stringify(next) !== JSON.stringify(records)) { records = next; keepRecords(); }
+        const was = records, next = await Promise.all(records.map(async x => { const [, type, id] = x.uri.split(':'); try { const r = await web(`/${type}s/${id}`); return r.ok ? toRecord({ ...await r.json(), type }) : x; } catch { return x; } }));
+        if (records === was && JSON.stringify(next) !== JSON.stringify(records)) { records = next; keepRecords(); }
       }
     } catch { freshAt = 0; note('Spotify did not send your records. Try again in a minute.'); }
-    try {
-      if (pick && pick.found !== pick.date) {
-        let a = null; const id = /^spotify:album:(\w{22})$/.exec(pick.uri ?? '')?.[1];
-        if (id) { const r = await web('/albums/' + id); if (r.ok) a = await r.json(); }
-        if (!a) { const r = await web('/search?type=album&limit=1&q=' + encodeURIComponent(`album:${pick.title} artist:${pick.artist}`)); if (r.ok) a = (await r.json()).albums?.items?.[0]; }
-        if (a) { pickArt = face(a); pick.uri = a.uri; pick.found = pick.date; }
-      }
-    } catch {}
+    try { await findPick(); } catch {}
     if (shown === 'wall') drawWall();
   }
   function openWall() {
     wallAt = Date.now(); rest();
-    if (allowed()) freshen(); loadRecords().then(() => { if (pick && pick.found !== pick.date) { freshAt = 0; freshen(); } });
+    loadRecords().then(() => { if (pick && pick.found !== pick.date) freshAt = 0; freshen(); });
     if (!store.get('wallHint')) { store.set('wallHint', '1'); note('Press and hold a record to swap it.'); }
+  }
+  // The buttons are made once and only change what they show. Swapping them out while a finger is down loses the tap.
+  const slots = Array.from({ length: 7 }, (_, i) => {
+    const b = Object.assign(document.createElement('button'), { className: i < 6 ? 'record' : 'record today', hidden: i === 6 }), col = i % 3, row = i / 3 | 0;
+    b.style.cssText = i < 6 ? `left:calc(var(--l) + (var(--s) + var(--g)) * ${col});top:var(--${row ? 'two' : 'top'})` : 'left:var(--px);top:calc(var(--two) + var(--s) - var(--big))';
+    b.innerHTML = `<div class="disc">${DISC}</div><div class="sleeve"><img alt="" hidden><div class="blank">+</div></div><div class="tag"><span></span><span></span></div>`;
+    let hold, held;
+    b.onpointerdown = () => { held = false; if (i < 6) hold = setTimeout(() => { held = true; if (!swiped) openPicker(i); }, 550); };
+    b.onpointerup = b.onpointercancel = b.onpointerleave = () => clearTimeout(hold);
+    b.onclick = () => { if (held || swiped) return; b.rec ? drop(b.rec, b) : openPicker(i); };
+    b.oncontextmenu = e => e.preventDefault();
+    return b;
+  });
+  $('records').append(...slots);
+  function fill(b, x) {
+    const img = b.querySelector('img'), blank = b.querySelector('.blank'), [t, u] = b.querySelectorAll('.tag span');
+    b.rec = x; b.classList.toggle('playing', !!x && x.uri === spinning); b.querySelector('.disc').hidden = !x;
+    if (x?.art) { if (img.getAttribute('src') !== x.art) img.src = x.art; } else img.removeAttribute('src');
+    img.hidden = !x?.art; blank.hidden = !!x?.art; blank.textContent = x ? '' : '+';
+    t.textContent = x ? x.name : 'Add a record'; u.textContent = x?.by ?? '';
   }
   let wallKey = '';
   function drawWall() {
@@ -786,44 +813,45 @@ h1 { font-weight: 600; }
     } else if (!need) old?.remove();
     const today = new Date().toLocaleDateString('en-CA'), key = JSON.stringify([records, pick, pickArt, spinning, today]);
     if (key === wallKey) return; wallKey = key;
-    const make = (x, i, cls = '') => {
-      const b = Object.assign(document.createElement('button'), { className: 'record ' + cls + (x && x.uri === spinning ? ' playing' : '') });
-      const col = i % 3, row = i / 3 | 0;
-      b.style.cssText = i < 6 ? `left:calc(var(--l) + (var(--s) + var(--g)) * ${col});top:var(--${row ? 'two' : 'top'})` : 'left:var(--px);top:calc(var(--two) + var(--s) - var(--big))';
-      b.innerHTML = `${x ? `<div class="disc">${DISC}</div>` : ''}<div class="sleeve">${x?.art ? '<img alt="">' : `<div class="blank">${x ? '' : '+'}</div>`}</div><div class="tag"><span></span><span></span></div>`;
-      if (x?.art) b.querySelector('img').src = x.art;
-      const [t, u] = b.querySelectorAll('.tag span'); t.textContent = x ? x.name : 'Add a record'; u.textContent = x?.by ?? '';
-      let hold, held;
-      b.onpointerdown = () => { held = false; if (i < 6) hold = setTimeout(() => { held = true; if (!swiped) openPicker(i); }, 550); };
-      b.onpointerup = b.onpointercancel = b.onpointerleave = () => clearTimeout(hold);
-      b.onclick = () => { if (held || swiped) return; x ? drop(x, b) : openPicker(i); };
-      b.oncontextmenu = e => e.preventDefault();
-      return b;
-    };
-    $('records').replaceChildren(...Array.from({ length: 6 }, (_, i) => make(records[i], i)), ...(pick ? [make({ uri: pick.uri, name: pick.title, by: [pick.artist, pick.year].filter(Boolean).join(', '), art: pickArt }, 6, 'today')] : []));
+    for (let i = 0; i < 6; i++) fill(slots[i], records[i]);
+    fill(slots[6], pick && { uri: pick.uri, name: pick.title, by: [pick.artist, pick.year].filter(Boolean).join(', '), art: pickArt }); slots[6].hidden = !pick;
     $('pickHead').textContent = !pick ? 'Today’s record' : pick.date === today ? 'Today’s record' : 'Latest pick';
     $('pickWhy').textContent = pick ? pick.why ?? '' : 'Claude’s album pick lands here every morning.';
   }
   async function drop(x, el) {   // Put the record on.
-    if (!allowed() || spinning) return; if (!x.uri) return note('That one isn’t on Spotify.');
+    if (!allowed() || spinning) return;
     try { sdk?.activateElement(); } catch {}   // Sound is only allowed after a tap, so this has to come first.
-    spinning = x.uri; wallKey = ''; wallAt = Date.now(); el.classList.add('playing');
+    spinning = x.uri || 'soon'; wallAt = Date.now(); el.classList.add('playing');
     const done = text => { spinning = ''; wallKey = ''; el.classList.remove('playing'); if (text) note(text); drawWall(); };
     try {
-      let to = now?.is_playing && now.device?.id || hubPlayer;   // Already playing somewhere? Keep it there.
+      if (!x.uri && el === slots[6]) { await findPick(); x = { ...x, uri: pick.uri }; spinning = x.uri || 'soon'; }
+      if (!x.uri) return done('That one isn’t on Spotify.');
+      const list = x.uri.includes(':playlist:'), before = songId;
+      let to = now?.is_playing && now.device?.id;   // Already playing somewhere? Keep it there.
+      if (!to) { if (!hubPlayer) await wakePlayer(); to = hubPlayer; }
       if (!to) { const r = await api('/devices'), d = r.ok ? (await r.json()).devices.filter(d => d.id && !d.is_restricted) : []; to = (d.find(d => d.is_active) ?? d.find(d => d.type === 'Tablet') ?? d[0])?.id; }
       if (!to) return done('Nothing to play on yet. Open Spotify on this iPad once, then try again.');
-      const list = x.uri.includes(':playlist:'), start = list && x.n > 1 ? { offset: { position: Math.random() * Math.min(x.n, 500) | 0 } } : {};   // A playlist starts somewhere new each time, an album at the top.
-      const play = extra => web('/me/player/play?device_id=' + to, 'PUT', { context_uri: x.uri, ...extra });
-      let r = await play(start); if (r.status === 400 && list) r = await play({});
+      const play = async () => {
+        const go = extra => web('/me/player/play?device_id=' + to, 'PUT', { context_uri: x.uri, ...extra });
+        const r = await go(list && x.n > 1 ? { offset: { position: Math.random() * Math.min(x.n, 500) | 0 } } : {});   // A playlist starts somewhere new each time, an album at the top.
+        return r.status === 400 && list ? go({}) : r;
+      };
+      const began = async ms => { for (const end = Date.now() + ms; Date.now() < end;) { await nap(600); await poll(); if (now?.is_playing && (songId !== before || now.context?.uri === x.uri)) return true; } return false; };
+      let r = await play();
+      if (r.status === 404 && sdk) { await wakePlayer(true); if (hubPlayer) { to = hubPlayer; await nap(400); r = await play(); } }
       if (!r.ok) return done(r.status === 404 ? 'Spotify lost the player. Try again in a few seconds.' : r.status === 403 ? 'Spotify would not play that one.' : 'That did not work. Try again.');
       api('/shuffle?state=' + list, 'PUT').catch(() => {});
-      const before = songId;
-      for (let i = 0; i < 8; i++) { await new Promise(f => setTimeout(f, 700)); await poll(); if (now?.is_playing && (songId !== before || now.context?.uri === x.uri)) break; }
-      if (!now?.is_playing) return done('It is taking a while. If nothing starts, tap it again.');
-      const img = $('records').querySelector('.playing img') ?? el.querySelector('img'); if (img) img.style.viewTransitionName = 'cover';   // The sleeve becomes the big cover.
+      let on = await began(3000);
+      if (!on && to === hubPlayer) {   // Spotify said yes but nothing came out. Give it a push instead of asking for another tap.
+        const s = await sdk.getCurrentState().catch(() => null);
+        if (!s) { await web('/me/player', 'PUT', { device_ids: [to], play: false }); await nap(400); await play(); }
+        else if (s.paused) await sdk.resume();
+        on = await began(6000);
+      }
+      if (!on) return done('It is taking a while. If nothing starts, tap it again.');
+      const img = el.querySelector('img'); if (!img.hidden) img.style.viewTransitionName = 'cover';   // The sleeve becomes the big cover.
       spinning = ''; wallAt = 0; big = false; store.set('big', null); rest();
-      setTimeout(() => { wallKey = ''; drawWall(); }, 1500);
+      setTimeout(() => { img.style.viewTransitionName = ''; wallKey = ''; drawWall(); }, 1500);
     } catch { done('No connection to Spotify.'); }
   }
   async function openPicker(i) {
