@@ -23,8 +23,10 @@ On the Pi:
     curl -fL https://github.com/hisheeem/room-radio/archive/refs/heads/pi-hub.tar.gz | tar xz
     sudo bash room-radio-pi-hub/pi/install.sh
 
-It asks for the MQTT login once and prints a hub code. Run it again to update. Nothing secret is in this repo: the MQTT password, hub code and certificate key stay in `/etc/room-hub` on the Pi.
+It asks for the MQTT login and a GitHub token once, and prints a hub code. The token needs read-only Contents access to `room-feed` and nothing else. You can skip it; the to-do list still works without the morning's items. Run it again to update. Nothing secret is in this repo: the MQTT password, hub code and certificate key stay in `/etc/room-hub` on the Pi.
 
-Devices are listed in `pi/devices.json`. A plug's `id` is its Tasmota topic. `all_off` decides whether All off includes it.
+Devices are listed in `pi/devices.json`. A plug's `id` is its Tasmota topic. `all_off` decides whether All off includes it. `art` picks its drawing: `floor`, `table`, `strip`, `stick` or `candle`.
+
+The to-do list lives in `/var/lib/room-hub` on the Pi. Checking something off there does not change the Weekly To-Do app.
 
 The ESP32 panel can control the Govee light over MQTT too: publish `ON`, `OFF`, `TOGGLE` or `1` to `100` to `room/govee/set`. Its state comes back on `stat/govee/POWER`.

@@ -22,6 +22,19 @@ with os.fdopen(fd, 'w') as f:
     json.dump({'mqtt_user': os.environ['MU'], 'mqtt_password': os.environ['MP'], 'code': code}, f)
 PY
 fi
+if ! grep -q '"feed_token": "[^"]' /etc/room-hub/config.json; then
+  echo
+  echo "GitHub token for the morning recap and to-dos (read-only, room-feed only)."
+  read -rsp "Paste it, or press Enter to skip (nothing shows): " FT </dev/tty; echo
+  FT="$FT" python3 - <<'PY'
+import json, os
+p = '/etc/room-hub/config.json'
+c = json.load(open(p))
+c['feed_token'] = os.environ['FT'].strip()
+with open(p, 'w') as f:
+    json.dump(c, f)
+PY
+fi
 chown room-hub:room-hub /etc/room-hub/config.json
 
 # The certificate the iPad trusts. The name constraint means it can only ever vouch for this Pi, not for other sites.
@@ -54,11 +67,12 @@ sed "s/HOSTNAME/$HOST/g" pi/Caddyfile > /etc/caddy/Caddyfile
 systemctl daemon-reload
 systemctl enable -q room-hub caddy
 systemctl restart room-hub caddy
-sleep 3
+sleep 5
 echo
 systemctl is-active -q room-hub && echo "Lights API: running" || echo "Lights API: NOT running. See: journalctl -u room-hub -n 30"
 systemctl is-active -q caddy && echo "Web server: running" || echo "Web server: NOT running. See: journalctl -u caddy -n 30"
 journalctl -u room-hub --since "-15s" -o cat | grep MQTT | tail -1 || echo "MQTT: no answer yet. See: journalctl -u room-hub -n 30"
+journalctl -u room-hub --since "-15s" -o cat | grep "Morning feed" | tail -1 || echo "Morning feed: not connected"
 echo
 echo "Certificate for the iPad:  http://$HOST.local/ca.crt"
 echo "The hub:                   https://$HOST.local/"

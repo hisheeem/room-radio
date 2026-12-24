@@ -100,24 +100,49 @@ h1 { font-weight: 600; }
 #bars div { display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; } #bars i { display: block; border-radius: 99px; background: var(--dim); min-height: 6px; } #bars div:last-child i { background: var(--red); }
 #token { margin-bottom: 10px; }
 
-/* ---------- Lights and to-do: swipe sideways from the main page ---------- */
-.tab .in { position: absolute; inset: var(--t) var(--r) calc(var(--b) + 34px) var(--l); display: flex; flex-direction: column; gap: clamp(18px, 3vh, 30px); }
-.tab header { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 60px; }
-.tab h1 { font-size: clamp(38px, 5vw, 64px); line-height: 1; letter-spacing: -.045em; }
-#allOff { flex: none; height: 60px; padding: 0 30px; border-radius: 99px; background: var(--red); color: #1b0f0a; font-size: clamp(18px, 1.8vw, 23px); font-weight: 600; letter-spacing: -.015em; transition: scale .3s var(--ease); } #allOff:active { scale: .95; }
-#lamps { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: clamp(12px, 1.5vw, 20px); }
-.lamp { position: relative; overflow: hidden; border-radius: clamp(16px, 2vw, 26px); background: color-mix(in srgb, var(--ink) 13%, transparent); color: var(--ink); transition: background .35s ease, color .35s ease, scale .3s var(--ease); }
-.lamp.on { background: var(--ink); color: var(--tan); } .lamp:has(button:active) { scale: .975; }
-.lamp button { position: absolute; inset: 0; width: 100%; padding: clamp(16px, 2vw, 28px); display: flex; flex-direction: column; justify-content: space-between; text-align: left; font-size: clamp(20px, 2.3vw, 31px); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
-.lamp small { font-size: .66em; font-weight: 500; letter-spacing: -.01em; } .lamp.gone { opacity: .5; }
-.lamp input { position: absolute; right: clamp(16px, 2vw, 28px); bottom: clamp(10px, 1.6vw, 22px); width: 52%; height: 36px; margin: 0; accent-color: var(--red); touch-action: none; }
-#list { padding: 0; list-style: none; flex: 1; overflow: hidden; font-size: clamp(22px, 2.7vw, 36px); font-weight: 600; line-height: 1.2; letter-spacing: -.03em; } #list li { padding: .5em 0; border-top: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); }
-#asof { color: var(--soft); font-size: clamp(16px, 1.6vw, 21px); }
-#dots { position: fixed; z-index: 6; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 7px); translate: -50% 0; display: flex; gap: 8px; pointer-events: none; } #dots i { width: 6px; height: 6px; border-radius: 9px; background: var(--red); opacity: .35; } #dots i.here { opacity: 1; } .sleep #dots { display: none; }
-@media (orientation: portrait) { #lamps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tab h1 { font-size: 9vw; } }
+/* ---------- Pages side by side: the finger moves them, nothing fades ---------- */
+#home { position: fixed; inset: 0 0 auto; height: var(--full, 100%); }
+#dots { position: fixed; z-index: 6; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 7px); translate: -50% 0; display: flex; gap: 8px; pointer-events: none; } #dots i { width: 6px; height: 6px; border-radius: 9px; background: var(--red); } .sleep #dots { display: none; }
+
+/* ---------- Lights: everything in the room, stood on the same walnut line as the record page ---------- */
+#lights { --beam: color-mix(in srgb, #ffedc2 62%, var(--tan)); --lit: #fff6e0; --unlit: color-mix(in srgb, var(--ink) 34%, var(--tan)); }
+@media (prefers-color-scheme: dark) { #lights { --beam: #4a3a24; --lit: #ffe6b0; } }
+.shelf { position: absolute; inset: auto 0 0; height: var(--band); background: var(--walnut); }
+#lamps { position: absolute; inset: 0 var(--r) 0 var(--l); display: flex; }
+.lamp { position: relative; flex: 1; color: var(--cream); }
+.lamp button { position: absolute; inset: 0 0 calc(var(--b) + 84px); width: 100%; text-align: center; }
+.lamp svg { position: absolute; left: 0; width: 100%; top: calc(var(--t) + 6px); height: calc(var(--fullh) - var(--band) - var(--t) - 6px); overflow: visible; transition: scale .35s var(--ease); transform-origin: 50% 100%; }
+.lamp button:active svg { scale: .965; }
+.lamp .name { position: absolute; left: 0; right: 0; top: calc(var(--fullh) - var(--band) + 20px); padding: 0 6px; font-size: clamp(17px, 1.9vw, 25px); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
+.lamp small { display: block; margin-top: 3px; font-size: .74em; font-weight: 400; letter-spacing: -.005em; color: var(--brass); } .lamp.on small { color: var(--red); font-weight: 600; }
+.lamp .body { fill: var(--ink); } .lamp .line { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; } .lamp .wood { fill: var(--soft); } .lamp .pale { fill: var(--cream); } .lamp .accent { fill: var(--red); }
+.lamp .bulb { fill: var(--unlit); transition: fill .3s ease; } .lamp.on .bulb { fill: var(--glow, var(--lit)); }
+.lamp .beam { fill: var(--beam); opacity: 0; transform-box: fill-box; scale: .55 .75; transition: opacity .3s ease, scale .6s var(--ease); } .lamp .beam.down { transform-origin: 50% 0; } .lamp .beam.up { transform-origin: 50% 100%; } .lamp .beam.around { transform-origin: 50% 50%; }
+.lamp.on .beam { opacity: 1; scale: var(--reach, 1) 1; }
+.sweep .lamp * { transition-delay: calc(var(--i) * 70ms); }
+.lamp.gone svg { opacity: .32; } .lamp.gone .name { opacity: .6; }
+.lamp input { position: absolute; left: 10%; width: 80%; top: calc(var(--fullh) - var(--band) + 82px); height: 40px; margin: 0; touch-action: none; appearance: none; -webkit-appearance: none; background: none; }
+.lamp input::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: linear-gradient(var(--red) 0 0) 0 / var(--at, 100%) 100% no-repeat, var(--dim); } .lamp input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: var(--cream); }
+#lightsBar { position: absolute; left: var(--l); right: var(--r); bottom: calc(var(--b) + 4px); display: flex; justify-content: space-between; align-items: center; gap: 24px; color: var(--cream); pointer-events: none; }
+#lightsBar h1, #todo h1 { font-size: clamp(38px, 5.4vw, 70px); line-height: 1; letter-spacing: -.05em; }
+#allOff { pointer-events: auto; flex: none; height: 60px; padding: 0 30px; border-radius: 99px; background: var(--red); color: #1b0f0a; font-size: clamp(18px, 1.8vw, 23px); font-weight: 600; letter-spacing: -.015em; transition: scale .3s var(--ease), opacity .3s ease; } #allOff:active { scale: .95; } #allOff:disabled { opacity: .3; }
+
+/* ---------- To do ---------- */
+#todo .in { position: absolute; inset: var(--t) var(--r) calc(var(--b) + 24px) var(--l); display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr); gap: 0 5vw; }
+#asof { margin-top: 14px; color: var(--soft); font-size: clamp(17px, 1.75vw, 23px); line-height: 1.35; }
+#tasksPane { display: flex; flex-direction: column; min-height: 0; }
+#list { flex: 1; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; } #list::-webkit-scrollbar { display: none; }
+#list li, #add { border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); font-size: clamp(20px, 2.35vw, 31px); font-weight: 600; line-height: 1.2; letter-spacing: -.028em; }
+.task, #add { display: flex; align-items: center; gap: .7em; width: 100%; min-height: 72px; padding: 12px 0; text-align: left; }
+.task svg, #add svg { flex: none; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } #add svg { color: var(--red); }
+.task .tick { stroke: var(--tan); stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .3s var(--ease) .08s; } .task circle { transition: fill .2s ease, stroke .2s ease; }
+.task span { background: linear-gradient(currentColor 0 0) 0 56% / 0 2px no-repeat; transition: background-size .4s var(--ease), color .3s ease; }
+.done .task circle { fill: var(--red); stroke: var(--red); } .done .task .tick { stroke-dashoffset: 0; } .done .task span { background-size: 100% 2px; color: var(--soft); font-weight: 500; }
+#add input { flex: 1; height: 48px; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; border-radius: 0; touch-action: auto; user-select: text; -webkit-user-select: text; } #add input::placeholder { color: var(--soft); opacity: 1; font-weight: 500; }
+@media (orientation: portrait) { #todo .in { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 24px; } }
 
 /* ---------- Between the song and the clock: the dial itself grows and moves, and the rest makes way ---------- */
-.dial { view-transition-name: dial; } #cover { view-transition-name: cover; } #copy { view-transition-name: copy; } .low { view-transition-name: low; } .band { view-transition-name: band; } #date { view-transition-name: date; }
+.dial { view-transition-name: dial; } #cover { view-transition-name: cover; } #copy { view-transition-name: copy; } .low { view-transition-name: low; } #home .band { view-transition-name: band; } #date { view-transition-name: date; }
 ::view-transition-group(*) { animation-duration: 1s; animation-timing-function: cubic-bezier(.4, 0, .1, 1); }
 ::view-transition-group(dial) { z-index: 5; }
 ::view-transition-old(dial) { display: none; } ::view-transition-new(dial) { animation: none; }
@@ -142,6 +167,7 @@ h1 { font-weight: 600; }
 </style>
 </head>
 <body>
+<div id="home">
 <main id="player" class="page" hidden>
   <div class="band"></div>
   <div class="top"><div id="cover"><img class="art" alt=""></div><div id="copy"><p id="about"></p><p id="after"></p></div><div class="dial"></div></div>
@@ -161,8 +187,12 @@ h1 { font-weight: 600; }
   <div id="today"><div id="agenda"><h2>Today</h2><ul></ul></div><div id="tasks"><h2>To do</h2><ul></ul></div><div id="week"><h2>Habits</h2><div id="bars"></div></div></div>
 </section>
 
-<section id="lights" class="page tab" hidden><div class="in"><header><h1>Lights</h1><button id="allOff">All off</button></header><div id="lamps"></div></div></section>
-<section id="todo" class="page tab" hidden><div class="in"><header><h1>To do</h1><p id="asof"></p></header><ul id="list"></ul></div></section>
+</div>
+
+<section id="lights" class="page"><div class="shelf"></div><div id="lamps"></div><div id="lightsBar"><h1 id="howMany"></h1><button id="allOff">All off</button></div></section>
+<section id="todo" class="page"><div class="in"><header><h1>To do</h1><p id="asof"></p></header><div id="tasksPane">
+  <form id="add"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 7v20M7 17h20"/></svg><input id="newTask" maxlength="200" placeholder="Add something" aria-label="Add something" enterkeyhint="done" autocomplete="off"></form>
+  <ul id="list"></ul></div></div></section>
 <div id="dots" aria-hidden="true" hidden></div>
 
 <section id="setup" hidden><div>
@@ -188,14 +218,15 @@ h1 { font-weight: 600; }
   };
   let shown = '', shownAt = 0;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let tab = 'home';
+  let tab = 'home', changing = null;
+  const ground = () => document.documentElement.classList.toggle('clock', tab === 'home' ? shown === 'idle' : tab === 'todo');   // What shows in the sliver under the page.
   function show(name, ready = () => {}) {
-    if (name === 'setup') tab = 'home'; else if (tab !== 'home' && name !== tab) return ready();   // Spotify keeps going behind the other tabs.
+    if (name === 'setup' && tab !== 'home') { tab = 'home'; pos = 0; place(); }
     $('dots').hidden = name === 'setup';
     if (name === shown) return ready();
     shown = name; shownAt = Date.now();
-    const swap = () => { ['player', 'idle', 'recap', 'lights', 'todo', 'setup'].forEach(i => $(i).hidden = i !== name); document.documentElement.classList.toggle('clock', ['idle', 'lights', 'todo'].includes(name)); turnHands(); ready(); };
-    document.startViewTransition && !calm.matches && !document.hidden ? document.startViewTransition(swap) : swap();
+    const swap = () => { ['player', 'idle', 'recap', 'setup'].forEach(i => $(i).hidden = i !== name); ground(); turnHands(); ready(); };
+    if (document.startViewTransition && !calm.matches && !document.hidden && still()) { const c = changing = document.startViewTransition(swap); c.finished.finally(() => { if (changing === c) changing = null; }); } else swap();
   }
   let noteTimer;
   const note = text => { $('note').textContent = text; $('note').hidden = false; clearTimeout(noteTimer); noteTimer = setTimeout(() => $('note').hidden = true, 5000); };
@@ -280,17 +311,24 @@ h1 { font-weight: 600; }
   // ---- Morning recap: one small JSON file, rebuilt every night, in a private repository.
   // This page is public, so it holds none of that. Each device needs its own read-only token, kept on that device. ----
   const FEED = 'https://api.github.com/repos/hisheeem/room-feed/contents/today.json';
+  const HUB = !location.hostname.endsWith('github.io');
+  let tasks = null;   // The live to-do list, when the Pi serves this page.
   let feed = null, peek = 0, peekAt = 0;
   try { feed = JSON.parse(store.get('feed')); } catch {}
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const isFresh = () => feed?.v === 2 && feed.date === ymd(new Date());
   async function readFeed() {
-    if (!store.get('token') || document.hidden) return;
+    if (document.hidden) return;
+    if (HUB && store.get('hub')) try {   // The Pi reads it, so this iPad needs no GitHub token.
+      const r = await hub('feed');
+      if (r.ok) { feed = await r.json(); store.set('feed', JSON.stringify(feed)); if (shown === 'recap') drawRecap(); else if (shown === 'idle') rest(); return; }
+    } catch {}
+    if (!store.get('token')) return;
     try {
       const r = await fetch(FEED, { cache: 'no-store', headers: { Authorization: 'Bearer ' + store.get('token'), Accept: 'application/vnd.github.raw+json' } });
       if (r.status === 401) { store.set('token', null); return note('GitHub did not accept the recap token. Press and hold the clock to add a new one.'); }
       if (!r.ok) return feed || note(r.status === 404 ? 'The recap token can’t see room-feed. Make a new one with that repository picked.' : 'The recap didn’t load. Trying again soon.');
-      feed = await r.json(); store.set('feed', JSON.stringify(feed)); if (shown === 'todo') drawTodo(); else if (shown === 'recap') drawRecap(); else if (shown === 'idle') rest();
+      feed = await r.json(); store.set('feed', JSON.stringify(feed)); drawTodo(); if (shown === 'recap') drawRecap(); else if (shown === 'idle') rest();
     } catch {}   // Offline: keep the last good copy.
   }
   // 8 to 11 in the morning the recap is the resting page. Any other time a tap brings it up for a minute.
@@ -317,17 +355,17 @@ h1 { font-weight: 600; }
     if (!rows.length) rows.push(plain('Nothing on the calendar.'));
     if (fresh && tomorrow.length && rows.length < 4) rows.push(Object.assign(plain('Tomorrow'), { className: 'head' }), ...tomorrow.slice(0, 4 - rows.length).map(e => row(e, true)));
     $('agenda').querySelector('ul').replaceChildren(...rows);
-    const list = fresh ? todos.map(cap) : [];
+    const list = (tasks ? tasks.filter(t => !t.done).map(t => t.text) : fresh ? todos : []).map(cap);
     $('tasks').querySelector('ul').replaceChildren(...(list.length ? list.length > 5 ? [...list.slice(0, 4), `and ${list.length - 4} more`] : list : ['All clear.']).map(plain));
     $('bars').replaceChildren(...week.map(w => {
       const d = document.createElement('div'), bar = document.createElement('i'); bar.style.height = `${(w.habits_pct ?? 0) * .78}%`;
       d.append(bar, day(w.date).toLocaleDateString([], { weekday: 'narrow' })); return d;
     }));
   }
-  readFeed(); setInterval(readFeed, 10 * 60e3); setInterval(() => (shown === 'idle' || shown === 'recap') && rest(), 5000);
+  setTimeout(readFeed); setInterval(readFeed, 10 * 60e3); setInterval(() => (shown === 'idle' || shown === 'recap') && rest(), 5000);
 
   function flip() {
-    if (!feed) return store.get('token') ? (note('Getting the recap. Try again in a moment.'), readFeed()) : note('Press and hold the clock to connect the recap.');
+    if (!feed) return store.get('token') ? (note('Getting the recap. Try again in a moment.'), readFeed()) : note(HUB ? 'The Pi doesn’t have the recap yet. Run its installer again to add the token.' : 'Press and hold the clock to connect the recap.');
     peek = shown !== 'recap'; peekAt = Date.now(); rest();
   }
   let press, long = false;
@@ -458,7 +496,7 @@ h1 { font-weight: 600; }
     $('date').append(Object.assign(document.createElement('span'), { textContent: d.toLocaleDateString([], { month: 'long', day: 'numeric' }) }));
     if (weather) $('date').append(Object.assign(document.createElement('small'), { textContent: weather }));
     // Asleep, the clock also drifts a few pixels a minute, so that no line sits in one place all night.
-    const asleep = !$('idle').hidden && h >= 1 && h < 8 && Date.now() > awakeUntil && Date.now() - shownAt > 1800, n = d.getMinutes();
+    const asleep = tab === 'home' && !$('idle').hidden && h >= 1 && h < 8 && Date.now() > awakeUntil && Date.now() - shownAt > 1800, n = d.getMinutes();
     document.documentElement.classList.toggle('sleep', asleep);
     $('idle').style.translate = asleep ? `${(Math.sin(n / 60 * 6.283) * 12).toFixed(1)}px ${(Math.cos(n / 30 * 6.283) * 8).toFixed(1)}px` : '';
     const colour = getComputedStyle(document.documentElement).getPropertyValue('--tan').trim(), meta = document.querySelector('[name=theme-color]');
@@ -538,94 +576,188 @@ h1 { font-weight: 600; }
     command(playing ? '/pause' : '/play', 'PUT');
   };
 
-  // ---- Tabs. Lights only exist when the Pi serves this page: the public copy has no way to reach them. ----
-  const TABS = location.hostname.endsWith('github.io') ? ['home', 'todo'] : ['home', 'lights', 'todo'];
+  // ---- Pages side by side. `pos` is where we are between them: 0 is the main page, 1 the next one, 0.5 halfway.
+  // The finger sets it directly. Letting go hands its speed to a spring, which can be caught again mid-flight. ----
+  const TABS = HUB ? ['home', 'lights', 'todo'] : ['home', 'todo'];
+  if (!HUB) $('lights').hidden = $('add').hidden = true;
   TABS.forEach(() => $('dots').append(document.createElement('i')));
-  const dots = () => [...$('dots').children].forEach((d, i) => d.classList.toggle('here', TABS[i] === tab)); dots();
-  let backHome;
+  let pos = 0, speed = 0, flying = 0, grab = null, swiped = false, backHome;
+  const still = () => tab === 'home' && !flying && !grab?.moving;
+  function place() {
+    TABS.forEach((id, i) => {
+      const d = i - pos, el = $(id);
+      el.style.visibility = Math.abs(d) < 1 ? '' : 'hidden'; el.style.transform = d ? `translate3d(${(d * 100).toFixed(3)}%,0,0)` : '';
+      const near = Math.max(0, 1 - Math.abs(d)), dot = $('dots').children[i]; dot.style.width = 6 + 12 * near + 'px'; dot.style.opacity = .35 + .65 * near;
+    });
+  }
   const linger = () => { clearTimeout(backHome); if (tab !== 'home') backHome = setTimeout(() => go('home'), 3 * 60e3); };
   function go(to) {
-    if (to === tab || shown === 'setup') return;
-    tab = to; dots(); linger();
-    if (to === 'home') rest(); else show(to, to === 'todo' ? drawTodo : drawLights);
-    to === 'lights' ? followLights() : lightsCall?.abort();
+    if (shown === 'setup') return;
+    if (to !== tab) { tab = to; document.activeElement?.blur?.(); if (to === 'home') rest(); if (to === 'lights' && !store.get('hub') || to === 'todo' && HUB && !store.get('hub')) askCode(); }
+    linger(); cancelAnimationFrame(flying);
+    const end = TABS.indexOf(to); let last = performance.now();
+    const land = () => { flying = 0; pos = end; speed = 0; place(); ground(); tick(); };
+    if (calm.matches) return land();
+    const step = t => {
+      const dt = Math.min(.032, Math.max(0, (t - last) / 1000)); last = t;
+      speed += (-240 * (pos - end) - 31 * speed) * dt; pos += speed * dt;
+      if (Math.abs(pos - end) < .0006 && Math.abs(speed) < .02) return land();
+      place(); flying = requestAnimationFrame(step);
+    };
+    flying = requestAnimationFrame(step);
   }
   // Capture phase, so a swipe is known before the pages decide whether it was a tap.
-  let sx = 0, sy = 0, swiped = false, canSwipe = false;
-  addEventListener('pointerdown', e => { swiped = false; canSwipe = !e.target.closest('#scale, input, form, #setup'); sx = e.clientX; sy = e.clientY; linger(); }, true);
-  addEventListener('pointerup', e => {
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (!canSwipe || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    swiped = true; const to = TABS[TABS.indexOf(tab) + (dx < 0 ? 1 : -1)]; if (to) go(to);
+  addEventListener('pointerdown', e => {
+    if (grab) return; swiped = false; linger();
+    if (shown === 'setup' || e.target.closest('#scale, input, #ask')) return;
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, moving: false, trail: [] };
   }, true);
+  addEventListener('pointermove', e => {
+    if (e.pointerId !== grab?.id) return;
+    const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+    if (!grab.moving) {
+      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.abs(dx) < Math.abs(dy)) return void (grab = null);
+      grab.moving = swiped = true; clearTimeout(press); changing?.skipTransition(); cancelAnimationFrame(flying); flying = 0;
+      if (document.documentElement.classList.contains('sleep')) { awakeUntil = Date.now() + 20000; tick(); }
+      grab.x += Math.sign(dx) * 10; grab.from = pos; grab.start = TABS.indexOf(tab);
+    }
+    const end = TABS.length - 1; let p = grab.from - (e.clientX - grab.x) / innerWidth;
+    pos = p < 0 ? p * .3 : p > end ? end + (p - end) * .3 : p; place();   // Past the last page it only gives a little.
+    grab.trail.push([e.timeStamp, pos]); if (grab.trail.length > 6) grab.trail.shift();
+  }, true);
+  const release = e => {
+    if (e.pointerId !== grab?.id) return;
+    const g = grab; grab = null; if (!g.moving) return;
+    const [t0, p0] = g.trail[0] ?? [0, pos], ms = e.timeStamp - t0;
+    speed = ms > 0 && ms < 200 ? (pos - p0) / ms * 1000 : 0;
+    const moved = pos + speed * .18 - g.start, to = g.start + (Math.abs(moved) > .3 ? Math.sign(moved) : 0);   // A third of the way, or a flick.
+    go(TABS[Math.min(TABS.length - 1, Math.max(0, to))]);
+  };
+  addEventListener('pointerup', release, true); addEventListener('pointercancel', release, true);
+  addEventListener('scroll', () => scrollTo(0, 0));   // The keyboard likes to push the page up.
+  place();
 
-  function drawTodo() {
-    const todos = feed?.todos ?? [], li = x => Object.assign(document.createElement('li'), { textContent: x[0].toUpperCase() + x.slice(1) });
-    $('asof').textContent = feed?.date ? 'From ' + new Date(feed.date + 'T12:00').toLocaleDateString([], { weekday: 'long' }) + ' morning' : '';
-    const text = !feed ? ['Press and hold the clock to connect the recap first.'] : todos.length ? todos.filter(Boolean) : ['All clear.'];
-    $('list').replaceChildren(...text.map(li));
-    while ($('list').scrollHeight > $('list').clientHeight + 1 && $('list').children.length > 1) $('list').lastChild.remove();
-    const more = text.length - $('list').children.length; if (more) $('list').lastChild.textContent = `and ${more + 1} more`;
-  }
-
-  // ---- Lights: the hub on the Pi. It answers as soon as something changes, so this never has to poll hard. ----
-  let lights = [], lightsRev = '', lightsCall = null, sliding = false;
-  const hub = (path, options = {}) => fetch('/api/' + path, { ...options, headers: { Authorization: 'Bearer ' + (store.get('hub') ?? '') } });
-  async function followLights() {
-    lightsCall?.abort(); const call = lightsCall = new AbortController();
-    if (!store.get('hub')) return askCode();
-    lightsRev = '';
+  // ---- The hub on the Pi. It answers as soon as something changes, so this never has to ask often. ----
+  let lights = [], hubRev = '', hubCall = null, sliding = false, saving = 0;
+  function hub(path, options = {}) { return fetch('/api/' + path, { ...options, headers: { Authorization: 'Bearer ' + (store.get('hub') ?? '') } }); }
+  async function follow() {
+    hubCall?.abort(); const call = hubCall = new AbortController();
+    if (!HUB || !store.get('hub')) return;
+    hubRev = '';
     while (!call.signal.aborted && !document.hidden) {
       try {
-        const r = await hub('lights?since=' + lightsRev, { signal: call.signal });
+        const r = await hub('lights?since=' + hubRev, { signal: call.signal });
         if (r.status === 401) { store.set('hub', null); note('That hub code did not work.'); return askCode(); }
         if (!r.ok) throw 0;
         const s = await r.json(); if (call.signal.aborted) return;
-        lights = s.lights; lightsRev = s.rev; drawLights();
-      } catch { if (call.signal.aborted) return; lights = lights.map(l => ({ ...l, online: false })); drawLights(); lightsRev = ''; await new Promise(f => setTimeout(f, 3000)); }
+        lights = s.lights; hubRev = s.rev; drawLights(); if (!saving) { tasks = s.todos; drawTodo(); if (shown === 'recap') drawRecap(); }
+      } catch { if (call.signal.aborted) return; lights = lights.map(l => ({ ...l, online: false })); drawLights(); hubRev = ''; await new Promise(f => setTimeout(f, 3000)); }
     }
   }
+
+  // Flat drawings, all standing on y = 420. `beam` is the light itself, `bulb` the part that glows.
+  const ART = {
+    floor: `<path class="beam up" d="M68 84h64L186-6H14z"/><path class="beam down" d="M50 146h100l58 274H-8z"/><path class="body" d="M97 140h6v270h-6z"/>${[...Array(15)].map((_, i) => `<circle class="body" cx="100" cy="${166 + i * 16}" r="${i % 3 ? 6 : 8.5}"/>`).join('')}<rect class="body" x="62" y="408" width="76" height="12" rx="5"/><path class="bulb" d="M68 84h64l18 62H50z"/>`,
+    table: `<path class="beam up" d="M72 158h56l44-104H28z"/><path class="beam down" d="M50 214h100l34 88H16z"/><rect class="body" x="94" y="206" width="12" height="40"/><path class="pale" d="M100 236c26 0 36 18 36 36 0 14-8 24-18 30H82c-10-6-18-16-18-30 0-18 10-36 36-36z"/><path class="bulb" d="M72 158h56l22 56H50z"/><path class="wood" d="M20 302h160v72H20z"/><path class="body" d="M14 296h172v10H14zM30 374h10v46H30zM160 374h10v46h-10z"/><circle class="pale" cx="100" cy="340" r="6"/>`,
+    strip: `<rect class="beam around" x="-12" y="178" width="224" height="242" rx="30"/><rect class="bulb" x="2" y="256" width="196" height="7"/><path class="body" d="M0 262h200v12H0zM6 274h8v146H6zM186 274h8v146h-8zM6 384h188v8H6z"/><path class="wood" d="M14 338h172v46H14z"/><path class="body" d="M24 292h12v46H24zM39 284h9v54h-9zM74 296h14v42H74zM112 288h10v50h-10zM138 298h34v10h-34zM134 311h42v12h-42zM138 326h34v12h-34z"/><path class="accent" d="M51 290h16v48H51z"/><path class="pale" d="M91 286h18v52H91zM98 356h8v8h-8z"/><rect class="wood" x="108" y="216" width="68" height="40" rx="7"/><circle class="pale" cx="158" cy="236" r="10"/><path class="body" d="M118 227h22v4h-22zM118 234h22v4h-22zM118 241h22v4h-22z"/><path class="line" style="stroke-width:3" d="M118 216l-16-34"/>`,
+    stick: `<rect class="beam around" x="30" y="-8" width="140" height="428" rx="70"/><rect class="body" x="58" y="406" width="84" height="14" rx="6"/><rect class="body" x="96" y="380" width="8" height="30"/><rect class="bulb" x="91" y="34" width="18" height="352" rx="9"/>`,
+    candle: `<path class="beam down" d="M66 192h68l24 108H42z"/><path class="line" d="M156 298V166c0-26-14-36-32-36h-24v18"/><path class="body" d="M132 294h42v8h-42zM30 302h146v12H30zM44 314h10l-8 106H36zM152 314h10l8 106h-10zM45 366h116v7H45z"/><path class="bulb" d="M84 146h32l20 46H64z"/><rect class="pale" x="70" y="240" width="60" height="62" rx="9"/><rect class="accent" x="70" y="262" width="60" height="24"/>`,
+  };
+  let lampKey = '';
   function drawLights() {
     if (sliding) return;
-    if ($('lamps').children.length !== lights.length) $('lamps').replaceChildren(...lights.map(l => {
-      const el = Object.assign(document.createElement('div'), { className: 'lamp' }), b = document.createElement('button');
-      b.append(Object.assign(document.createElement('span'), { textContent: l.name }), document.createElement('small')); el.append(b);
-      b.onclick = () => { if (!swiped) flick(l.id); };
+    const key = JSON.stringify(lights.map(l => [l.id, l.name, l.art]));
+    if (key !== lampKey) { lampKey = key; $('lamps').replaceChildren(...lights.map((l, i) => {
+      const el = Object.assign(document.createElement('div'), { className: 'lamp' }), b = document.createElement('button'), name = Object.assign(document.createElement('span'), { className: 'name', textContent: l.name });
+      el.style.setProperty('--i', i); b.innerHTML = `<svg viewBox="0 0 200 420" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${ART[l.art] ?? ART.table}</svg>`;
+      name.append(document.createElement('small')); b.append(name); el.append(b); b.onclick = () => { if (!swiped) flick(l.id); };
       if (l.type === 'govee') {
         const s = Object.assign(document.createElement('input'), { type: 'range', min: 1, max: 100, ariaLabel: l.name + ' brightness' }); el.append(s);
-        s.oninput = () => sliding = true;
+        s.oninput = () => { sliding = true; reach(el, +s.value); };
         s.onchange = () => { sliding = false; const now = lights.find(x => x.id === l.id); now.brightness = +s.value; now.on = true; drawLights(); send('lights/' + l.id, { brightness: +s.value }); };
       }
       return el;
-    }));
+    })); }
     lights.forEach((l, i) => {
       const el = $('lamps').children[i], slider = el.querySelector('input');
       el.classList.toggle('on', !!l.on && l.online); el.classList.toggle('gone', !l.online);
       el.querySelector('small').textContent = l.online ? l.on ? 'On' : 'Off' : 'Not responding';
       el.querySelector('button').ariaPressed = String(!!l.on);
-      if (slider) { slider.hidden = !l.online; slider.value = l.brightness ?? 100; }
+      if (l.color) { const c = `rgb(${l.color.map(Number).join(' ')})`; el.style.setProperty('--glow', `color-mix(in srgb, ${c} 70%, #fff)`); el.style.setProperty('--beam', `color-mix(in srgb, ${c} 42%, var(--tan))`); }
+      else for (const k of ['--glow', '--beam']) el.style.removeProperty(k);
+      if (slider) { slider.hidden = !l.online; slider.value = l.brightness ?? 100; reach(el, +slider.value); }
     });
+    const n = lights.filter(l => l.on && l.online).length;
+    $('howMany').textContent = !lights.length ? 'Lights' : n ? `${n} light${n > 1 ? 's' : ''} on` : 'Everything’s off'; $('allOff').disabled = !n;
   }
+  function reach(el, v) { el.style.setProperty('--reach', (.35 + v * .0065).toFixed(3)); el.style.setProperty('--at', v + '%'); }
   function flick(id) {
     const l = lights.find(x => x.id === id);
     if (!l.online) return note(l.name + ' isn’t responding. Check that it’s plugged in.');
     l.on = !l.on; drawLights(); send('lights/' + id, { on: l.on });   // Answer the tap at once; the plug confirms a moment later.
   }
+  $('allOff').onclick = () => {
+    if (swiped) return;
+    $('lamps').classList.add('sweep'); setTimeout(() => $('lamps').classList.remove('sweep'), 1100);   // They go out one after another.
+    lights.forEach(l => { if (l.all_off) l.on = false; }); drawLights(); send('off');
+  };
+
+  // ---- To do ----
+  const cap = x => x ? x[0].toUpperCase() + x.slice(1) : '';
+  function drawTodo() {
+    const live = tasks ?? (feed?.todos ?? []).map(text => ({ text })), open = live.filter(t => !t.done).length;
+    $('asof').textContent = !live.length && !tasks && !feed ? (HUB ? 'Connecting to the Pi.' : 'Press and hold the clock to connect the recap.') : open ? `${open} thing${open > 1 ? 's' : ''} left` : live.length ? 'All done. Nice.' : 'All clear.';
+    const old = new Map([...$('list').children].map(li => [li.dataset.id, li]));
+    const rows = live.map(t => {
+      const id = t.id ?? t.text; let li = old.get(id);
+      if (!li) {
+        li = document.createElement('li'); li.dataset.id = id; const b = Object.assign(document.createElement('button'), { className: 'task', disabled: !tasks });
+        b.innerHTML = '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14"/><path class="tick" d="M11 17.500l4.300 4.300L23.500 13"/></svg>'; b.append(Object.assign(document.createElement('span'), { textContent: cap(t.text) }));
+        b.onclick = () => { if (!swiped) check(id); }; li.append(b);
+      }
+      li.classList.toggle('done', !!t.done); li.firstChild.ariaPressed = String(!!t.done); return li;
+    });
+    // Rows glide to their new places instead of jumping.
+    const was = new Map([...old].map(([id, li]) => [id, li.offsetTop]));
+    if (rows.length !== old.size || rows.some((li, i) => li !== $('list').children[i])) {
+      $('list').replaceChildren(...rows);
+      if (tab === 'todo' && !calm.matches) rows.forEach(li => { const a = was.get(li.dataset.id), d = a == null ? -20 : a - li.offsetTop; if (d) li.animate([{ transform: `translateY(${d}px)`, opacity: a == null ? 0 : 1 }, { transform: 'none', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.32,.72,0,1)' }); });
+    }
+  }
+  async function save(path, body) {
+    saving++;
+    try { const r = await hub(path, { method: 'POST', body: JSON.stringify(body) }); if (!r.ok) throw 0; }
+    catch { note('That did not reach the hub. Try again.'); }
+    if (!--saving) follow();   // Then show what the Pi has.
+  }
+  function check(id) {
+    const t = tasks.find(x => x.id === id); if (!t) return;
+    t.done = !t.done; drawTodo(); saving++; setTimeout(() => { saving--; save('todos/' + id, { done: t.done }); }, 600);   // Let the tick land before the row moves.
+  }
+  $('newTask').oninput = linger;
+  $('add').onsubmit = e => {
+    e.preventDefault(); const text = $('newTask').value.trim(); if (!text) return $('newTask').blur();
+    if (!tasks) return note('The Pi isn’t connected yet.');
+    $('newTask').value = ''; $('list').scrollTop = 0; save('todos', { text });
+  };
+
   let recheck;
   async function send(path, body = {}) {
     try { const r = await hub(path, { method: 'POST', body: JSON.stringify(body) }); if (!r.ok) throw 0; }
     catch { note('That did not reach the hub. Try again.'); }
-    clearTimeout(recheck); recheck = setTimeout(() => tab === 'lights' && followLights(), 2500);   // Then show what is really true.
+    clearTimeout(recheck); recheck = setTimeout(follow, 2500);   // Then show what is really true.
   }
-  $('allOff').onclick = () => { if (!swiped) send('off'); };
   function askCode() {
     if ($('ask')) return;
     const f = Object.assign(document.createElement('form'), { id: 'ask' });
     f.style.cssText = 'position:fixed;z-index:20;left:50%;top:32%;translate:-50% -50%;width:min(420px,88vw);padding:24px;border-radius:22px;background:var(--cream);color:var(--walnut);touch-action:auto';
-    f.innerHTML = '<strong>Connect the lights</strong><p style="margin:4px 0 14px">Type the hub code the Pi printed. You only do this once.</p><input id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Hub code" style="width:100%;height:48px;margin-bottom:10px;padding:0 14px;border:0;border-radius:12px;font:inherit;background:#0001;color:inherit"><button style="width:100%;height:48px;border-radius:12px;background:var(--walnut);color:var(--cream);font-weight:600">Connect</button>';
-    f.onsubmit = e => { e.preventDefault(); const v = $('code').value.trim().toLowerCase(); f.remove(); if (v) { store.set('hub', v); followLights(); } };
+    f.innerHTML = '<strong>Connect to the hub</strong><p style="margin:4px 0 14px">Type the hub code the Pi printed. You only do this once.</p><input id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Hub code" style="width:100%;height:48px;margin-bottom:10px;padding:0 14px;border:0;border-radius:12px;font:inherit;background:#0001;color:inherit"><button style="width:100%;height:48px;border-radius:12px;background:var(--walnut);color:var(--cream);font-weight:600">Connect</button>';
+    f.onsubmit = e => { e.preventDefault(); const v = $('code').value.trim().toLowerCase(); f.remove(); if (v) { store.set('hub', v); follow().catch(() => {}); readFeed(); } };
     document.body.append(f); f.addEventListener('focusout', () => setTimeout(() => f.contains(document.activeElement) || f.remove(), 200)); $('code').focus();
   }
+
+  drawLights(); drawTodo(); follow();
 
   // ---- Keep the screen on ----
   let lock;
@@ -633,13 +765,14 @@ h1 { font-weight: 600; }
     if (document.hidden || (lock && !lock.released)) return;
     try { lock = await navigator.wakeLock?.request('screen'); } catch {}
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepOn(); if (tab === 'lights') followLights(); if (store.get('refresh')) poll(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepOn(); follow(); if (store.get('refresh')) poll(); } });
 
   // ---- Fill the screen, status bar and all, when the page comes up slightly short ----
   function fillScreen() {
     const flat = innerWidth > innerHeight, long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height), full = flat ? short : long;
     const gap = full - innerHeight, whole = innerWidth === (flat ? long : short);
-    document.documentElement.style.setProperty('--full', navigator.standalone && whole && gap > 0 && gap < 60 ? full + 'px' : '100%');
+    const isShort = navigator.standalone && whole && gap > 0 && gap < 60;
+    document.documentElement.style.setProperty('--full', isShort ? full + 'px' : '100%'); document.documentElement.style.setProperty('--fullh', isShort ? full + 'px' : '100vh');
   }
   addEventListener('resize', fillScreen); fillScreen();
 

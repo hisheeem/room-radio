@@ -5,6 +5,8 @@ Wants=network-online.target
 
 [Service]
 User=room-hub
+StateDirectory=room-hub
+StateDirectoryMode=0700
 ExecStart=/usr/bin/python3 /opt/room-hub/hub.py
 Restart=always
 RestartSec=3

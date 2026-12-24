@@ -1,7 +1,7 @@
 [
-  { "id": "lamp1",   "name": "Lamp 1",        "type": "plug",  "all_off": true },
-  { "id": "lamp2",   "name": "Lamp 2",        "type": "plug",  "all_off": true },
-  { "id": "strip",   "name": "LED strip",     "type": "plug",  "all_off": true },
-  { "id": "govee",   "name": "Govee light",   "type": "govee", "all_off": true, "sku": "H6076" },
-  { "id": "candle",  "name": "Candle warmer", "type": "plug",  "all_off": true }
+  { "id": "lamp1",   "name": "Lamp 1",        "type": "plug",  "all_off": true, "art": "floor" },
+  { "id": "lamp2",   "name": "Lamp 2",        "type": "plug",  "all_off": true, "art": "table" },
+  { "id": "strip",   "name": "LED strip",     "type": "plug",  "all_off": true, "art": "strip" },
+  { "id": "govee",   "name": "Govee light",   "type": "govee", "all_off": true, "art": "stick", "sku": "H6076" },
+  { "id": "candle",  "name": "Candle warmer", "type": "plug",  "all_off": true, "art": "candle" }
 ]

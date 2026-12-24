@@ -4,9 +4,10 @@
 Plugs   -> MQTT, using Tasmota's own topics (cmnd/<id>/POWER, stat/<id>/POWER, tele/<id>/LWT)
 Govee   -> its LAN API over UDP, also bridged to MQTT so the ESP32 panel only has to speak MQTT:
            publish ON, OFF, TOGGLE or 1-100 to room/govee/set, state comes back on stat/govee/POWER
+To-dos  -> a list kept on this Pi: the morning feed's to-dos, plus whatever is added on the iPad
 Browser -> HTTP on localhost only. Caddy sits in front and adds HTTPS.
 """
-import hmac, json, os, socket, struct, threading, time
+import hmac, json, os, secrets, socket, struct, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -33,7 +34,103 @@ def update(dev, **new):
 
 
 def snapshot():
-    return {'rev': rev, 'lights': [{'id': d['id'], 'name': d['name'], 'type': d['type'], **state[d['id']]} for d in DEVICES]}
+    return {'rev': rev, 'lights': [{'id': d['id'], 'name': d['name'], 'type': d['type'], 'art': d.get('art'),
+                                    'all_off': bool(d.get('all_off')), **state[d['id']]} for d in DEVICES], 'todos': visible_todos()}
+
+
+# ---- To-dos ----
+STATE = os.environ.get('HUB_STATE', '/var/lib/room-hub')
+FEED = os.environ.get('HUB_FEED', 'https://api.github.com/repos/hisheeem/room-feed/contents/today.json')
+todos, feed = [], None          # a to-do: id, text, done (when, or None), feed (True if the morning feed sent it)
+
+
+def load(name, default):
+    try:
+        with open(os.path.join(STATE, name)) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def keep(name, value):
+    path = os.path.join(STATE, name)
+    with open(path + '.new', 'w') as f:
+        json.dump(value, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(path + '.new', path)     # never half a file, even if the power goes
+
+
+def visible_todos():
+    now = time.time()
+    shown = [t for t in todos if not t['done'] or now - t['done'] < 12 * 3600]
+    return [{'id': t['id'], 'text': t['text'], 'done': bool(t['done'])} for t in sorted(shown, key=lambda t: bool(t['done']))]
+
+
+def todos_changed():
+    """Call with `changed` held."""
+    global rev
+    keep('todos.json', todos)
+    rev += 1
+    changed.notify_all()
+
+
+def same(a, b):
+    return a.strip().lower() == b.strip().lower()
+
+
+def add_todo(text):
+    with changed:
+        if not any(same(t['text'], text) and not t['done'] for t in todos):
+            todos.insert(0, {'id': secrets.token_hex(6), 'text': text, 'done': None, 'feed': False})
+            todos_changed()
+
+
+def check_todo(tid, done):
+    with changed:
+        for t in todos:
+            if t['id'] == tid:
+                t['done'] = time.time() if done else None
+                todos_changed()
+                return True
+    return False
+
+
+def merge_feed(texts):
+    """The feed is rebuilt from the Weekly To-Do app. Something ticked off here stays ticked while the app still lists it, for a week."""
+    global todos
+    now = time.time()
+    with changed:
+        old = json.dumps(todos)
+        new = [t for t in todos if (any(same(t['text'], x) for x in texts) and (not t['done'] or now - t['done'] < 7 * 86400) if t['feed']
+                                    else not t['done'] or now - t['done'] < 86400)]
+        for x in texts:
+            if not any(same(t['text'], x) for t in new):
+                new.append({'id': secrets.token_hex(6), 'text': x, 'done': None, 'feed': True})
+        todos = new
+        if json.dumps(todos) != old:
+            todos_changed()
+
+
+def feed_watch():
+    global feed
+    connected = False
+    while True:
+        try:
+            req = urllib.request.Request(FEED, headers={'Authorization': 'Bearer ' + CONFIG['feed_token'], 'Accept': 'application/vnd.github.raw+json', 'User-Agent': 'room-hub'})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                fresh = json.load(r)
+            if not connected:
+                connected = True
+                print('Morning feed connected', flush=True)
+            feed = fresh
+            keep('feed.json', feed)
+            merge_feed([x.strip() for x in feed.get('todos') or [] if isinstance(x, str) and x.strip()])
+        except urllib.error.HTTPError as e:
+            print('Morning feed refused:', e.code, '(check the token)' if e.code in (401, 403, 404) else '', flush=True)
+        except (OSError, ValueError, AttributeError) as e:
+            print('Morning feed failed:', e, flush=True)
+        time.sleep(600)
 
 
 # ---- MQTT ----
@@ -124,7 +221,10 @@ def govee_listen():
                 on = bool(data['onOff'])
                 if on != state[GOVEE['id']]['on']:
                     broker.publish(f"stat/{GOVEE['id']}/POWER", 'ON' if on else 'OFF', retain=True)
-                update(GOVEE['id'], on=on, online=True, brightness=int(data['brightness']))
+                c = data.get('color') or {}
+                rgb = [int(c.get(k, 0)) for k in 'rgb']
+                # A colour temperature means plain white light, which the page draws in its own warm tone.
+                update(GOVEE['id'], on=on, online=True, brightness=int(data['brightness']), color=rgb if any(rgb) and not data.get('colorTemInKelvin') else None)
         except (ValueError, KeyError, TypeError):
             pass
         except OSError as e:
@@ -158,8 +258,11 @@ class Api(BaseHTTPRequestHandler):
         self.send_response(code)
         for k, v in (('Content-Type', 'application/json'), ('Content-Length', len(raw)), ('Cache-Control', 'no-store')):
             self.send_header(k, str(v))
-        self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.end_headers()
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True    # The iPad stopped waiting. It asks again by itself.
 
     def allowed(self):
         given = self.headers.get('Authorization', '').encode()
@@ -171,10 +274,12 @@ class Api(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlparse(self.path)
-        if url.path != '/api/lights':
+        if url.path not in ('/api/lights', '/api/feed'):
             return self.reply(404, {'error': 'not found'})
         if not self.allowed():
             return
+        if url.path == '/api/feed':
+            return self.reply(200, feed) if feed else self.reply(404, {'error': 'no feed yet'})
         since = parse_qs(url.query).get('since', [''])[0]
         with changed:
             changed.wait_for(lambda: str(rev) != since, timeout=25)
@@ -184,7 +289,7 @@ class Api(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             size = int(self.headers.get('Content-Length') or 0)
-            body = json.loads(self.rfile.read(size) or b'{}') if 0 <= size <= 1000 else None
+            body = json.loads(self.rfile.read(size) or b'{}') if 0 <= size <= 4000 else None
         except ValueError:
             body = None
         if not self.allowed():
@@ -194,6 +299,19 @@ class Api(BaseHTTPRequestHandler):
                 if d.get('all_off'):
                     switch(d['id'], False)
             return self.reply(202, {'ok': True})
+        if self.path.startswith('/api/todos'):
+            if not isinstance(body, dict):
+                return self.reply(400, {'error': 'bad request'})
+            if self.path == '/api/todos':
+                text = body.get('text')
+                if not isinstance(text, str) or not text.strip() or len(text) > 200:
+                    return self.reply(400, {'error': 'bad request'})
+                add_todo(' '.join(text.split()))
+            elif not isinstance(body.get('done'), bool):
+                return self.reply(400, {'error': 'bad request'})
+            elif not check_todo(self.path.removeprefix('/api/todos/'), body['done']):
+                return self.reply(404, {'error': 'not found'})
+            return self.reply(200, {'ok': True})
         dev = self.path.removeprefix('/api/lights/')
         if dev not in state:
             return self.reply(404, {'error': 'not found'})
@@ -215,6 +333,9 @@ class Api(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
+    todos, feed = load('todos.json', []), load('feed.json', None)
+    if CONFIG.get('feed_token'):
+        threading.Thread(target=feed_watch, daemon=True).start()
     broker.connect_async(CONFIG.get('mqtt_host', '127.0.0.1'), 1883, 30)
     broker.loop_start()
     if GOVEE:
