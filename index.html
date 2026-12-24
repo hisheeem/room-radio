@@ -100,6 +100,22 @@ h1 { font-weight: 600; }
 #bars div { display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; } #bars i { display: block; border-radius: 99px; background: var(--dim); min-height: 6px; } #bars div:last-child i { background: var(--red); }
 #token { margin-bottom: 10px; }
 
+/* ---------- Lights and to-do: swipe sideways from the main page ---------- */
+.tab .in { position: absolute; inset: var(--t) var(--r) calc(var(--b) + 34px) var(--l); display: flex; flex-direction: column; gap: clamp(18px, 3vh, 30px); }
+.tab header { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 60px; }
+.tab h1 { font-size: clamp(38px, 5vw, 64px); line-height: 1; letter-spacing: -.045em; }
+#allOff { flex: none; height: 60px; padding: 0 30px; border-radius: 99px; background: var(--red); color: #1b0f0a; font-size: clamp(18px, 1.8vw, 23px); font-weight: 600; letter-spacing: -.015em; transition: scale .3s var(--ease); } #allOff:active { scale: .95; }
+#lamps { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: clamp(12px, 1.5vw, 20px); }
+.lamp { position: relative; overflow: hidden; border-radius: clamp(16px, 2vw, 26px); background: color-mix(in srgb, var(--ink) 13%, transparent); color: var(--ink); transition: background .35s ease, color .35s ease, scale .3s var(--ease); }
+.lamp.on { background: var(--ink); color: var(--tan); } .lamp:has(button:active) { scale: .975; }
+.lamp button { position: absolute; inset: 0; width: 100%; padding: clamp(16px, 2vw, 28px); display: flex; flex-direction: column; justify-content: space-between; text-align: left; font-size: clamp(20px, 2.3vw, 31px); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+.lamp small { font-size: .66em; font-weight: 500; letter-spacing: -.01em; } .lamp.gone { opacity: .5; }
+.lamp input { position: absolute; right: clamp(16px, 2vw, 28px); bottom: clamp(10px, 1.6vw, 22px); width: 52%; height: 36px; margin: 0; accent-color: var(--red); touch-action: none; }
+#list { padding: 0; list-style: none; flex: 1; overflow: hidden; font-size: clamp(22px, 2.7vw, 36px); font-weight: 600; line-height: 1.2; letter-spacing: -.03em; } #list li { padding: .5em 0; border-top: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+#asof { color: var(--soft); font-size: clamp(16px, 1.6vw, 21px); }
+#dots { position: fixed; z-index: 6; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 7px); translate: -50% 0; display: flex; gap: 8px; pointer-events: none; } #dots i { width: 6px; height: 6px; border-radius: 9px; background: var(--red); opacity: .35; } #dots i.here { opacity: 1; } .sleep #dots { display: none; }
+@media (orientation: portrait) { #lamps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tab h1 { font-size: 9vw; } }
+
 /* ---------- Between the song and the clock: the dial itself grows and moves, and the rest makes way ---------- */
 .dial { view-transition-name: dial; } #cover { view-transition-name: cover; } #copy { view-transition-name: copy; } .low { view-transition-name: low; } .band { view-transition-name: band; } #date { view-transition-name: date; }
 ::view-transition-group(*) { animation-duration: 1s; animation-timing-function: cubic-bezier(.4, 0, .1, 1); }
@@ -145,6 +161,10 @@ h1 { font-weight: 600; }
   <div id="today"><div id="agenda"><h2>Today</h2><ul></ul></div><div id="tasks"><h2>To do</h2><ul></ul></div><div id="week"><h2>Habits</h2><div id="bars"></div></div></div>
 </section>
 
+<section id="lights" class="page tab" hidden><div class="in"><header><h1>Lights</h1><button id="allOff">All off</button></header><div id="lamps"></div></div></section>
+<section id="todo" class="page tab" hidden><div class="in"><header><h1>To do</h1><p id="asof"></p></header><ul id="list"></ul></div></section>
+<div id="dots" aria-hidden="true" hidden></div>
+
 <section id="setup" hidden><div>
   <img src="icon.png" alt="">
   <h1>Connect Spotify</h1><p class="lead">You only do this once.</p>
@@ -168,10 +188,13 @@ h1 { font-weight: 600; }
   };
   let shown = '', shownAt = 0;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let tab = 'home';
   function show(name, ready = () => {}) {
+    if (name === 'setup') tab = 'home'; else if (tab !== 'home' && name !== tab) return ready();   // Spotify keeps going behind the other tabs.
+    $('dots').hidden = name === 'setup';
     if (name === shown) return ready();
     shown = name; shownAt = Date.now();
-    const swap = () => { ['player', 'idle', 'recap', 'setup'].forEach(i => $(i).hidden = i !== name); document.documentElement.classList.toggle('clock', name === 'idle'); turnHands(); ready(); };
+    const swap = () => { ['player', 'idle', 'recap', 'lights', 'todo', 'setup'].forEach(i => $(i).hidden = i !== name); document.documentElement.classList.toggle('clock', ['idle', 'lights', 'todo'].includes(name)); turnHands(); ready(); };
     document.startViewTransition && !calm.matches && !document.hidden ? document.startViewTransition(swap) : swap();
   }
   let noteTimer;
@@ -267,7 +290,7 @@ h1 { font-weight: 600; }
       const r = await fetch(FEED, { cache: 'no-store', headers: { Authorization: 'Bearer ' + store.get('token'), Accept: 'application/vnd.github.raw+json' } });
       if (r.status === 401) { store.set('token', null); return note('GitHub did not accept the recap token. Press and hold the clock to add a new one.'); }
       if (!r.ok) return feed || note(r.status === 404 ? 'The recap token can’t see room-feed. Make a new one with that repository picked.' : 'The recap didn’t load. Trying again soon.');
-      feed = await r.json(); store.set('feed', JSON.stringify(feed)); if (shown === 'recap') drawRecap(); else if (shown === 'idle') rest();
+      feed = await r.json(); store.set('feed', JSON.stringify(feed)); if (shown === 'todo') drawTodo(); else if (shown === 'recap') drawRecap(); else if (shown === 'idle') rest();
     } catch {}   // Offline: keep the last good copy.
   }
   // 8 to 11 in the morning the recap is the resting page. Any other time a tap brings it up for a minute.
@@ -314,7 +337,7 @@ h1 { font-weight: 600; }
     for (const e of ['pointerup', 'pointercancel', 'pointerleave']) $(id).addEventListener(e, () => clearTimeout(press));
     $(id).addEventListener('click', e => {
       if (id === 'player' && !e.target.closest('.dial')) return;
-      if (long) return;
+      if (long || swiped) return;
       if (document.documentElement.classList.contains('sleep')) { awakeUntil = Date.now() + 20000; return tick(); }
       flip();
     });
@@ -493,6 +516,7 @@ h1 { font-weight: 600; }
   $('player').addEventListener('pointermove', drag);
   $('player').addEventListener('pointerup', () => {
     if (!from) return;
+    if (swiped) return void (from = held = null);
     const { bar, button } = from; from = null;
     if (bar) {
       if (now && held != null) { const ms = Math.round(held * now.item.duration_ms); now.progress_ms = ms; seenAt = Date.now(); held = null; command('/seek?position_ms=' + ms, 'PUT'); }
@@ -514,13 +538,102 @@ h1 { font-weight: 600; }
     command(playing ? '/pause' : '/play', 'PUT');
   };
 
+  // ---- Tabs. Lights only exist when the Pi serves this page: the public copy has no way to reach them. ----
+  const TABS = location.hostname.endsWith('github.io') ? ['home', 'todo'] : ['home', 'lights', 'todo'];
+  TABS.forEach(() => $('dots').append(document.createElement('i')));
+  const dots = () => [...$('dots').children].forEach((d, i) => d.classList.toggle('here', TABS[i] === tab)); dots();
+  let backHome;
+  const linger = () => { clearTimeout(backHome); if (tab !== 'home') backHome = setTimeout(() => go('home'), 3 * 60e3); };
+  function go(to) {
+    if (to === tab || shown === 'setup') return;
+    tab = to; dots(); linger();
+    if (to === 'home') rest(); else show(to, to === 'todo' ? drawTodo : drawLights);
+    to === 'lights' ? followLights() : lightsCall?.abort();
+  }
+  // Capture phase, so a swipe is known before the pages decide whether it was a tap.
+  let sx = 0, sy = 0, swiped = false, canSwipe = false;
+  addEventListener('pointerdown', e => { swiped = false; canSwipe = !e.target.closest('#scale, input, form, #setup'); sx = e.clientX; sy = e.clientY; linger(); }, true);
+  addEventListener('pointerup', e => {
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!canSwipe || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swiped = true; const to = TABS[TABS.indexOf(tab) + (dx < 0 ? 1 : -1)]; if (to) go(to);
+  }, true);
+
+  function drawTodo() {
+    const todos = feed?.todos ?? [], li = x => Object.assign(document.createElement('li'), { textContent: x[0].toUpperCase() + x.slice(1) });
+    $('asof').textContent = feed?.date ? 'From ' + new Date(feed.date + 'T12:00').toLocaleDateString([], { weekday: 'long' }) + ' morning' : '';
+    const text = !feed ? ['Press and hold the clock to connect the recap first.'] : todos.length ? todos.filter(Boolean) : ['All clear.'];
+    $('list').replaceChildren(...text.map(li));
+    while ($('list').scrollHeight > $('list').clientHeight + 1 && $('list').children.length > 1) $('list').lastChild.remove();
+    const more = text.length - $('list').children.length; if (more) $('list').lastChild.textContent = `and ${more + 1} more`;
+  }
+
+  // ---- Lights: the hub on the Pi. It answers as soon as something changes, so this never has to poll hard. ----
+  let lights = [], lightsRev = '', lightsCall = null, sliding = false;
+  const hub = (path, options = {}) => fetch('/api/' + path, { ...options, headers: { Authorization: 'Bearer ' + (store.get('hub') ?? '') } });
+  async function followLights() {
+    lightsCall?.abort(); const call = lightsCall = new AbortController();
+    if (!store.get('hub')) return askCode();
+    lightsRev = '';
+    while (!call.signal.aborted && !document.hidden) {
+      try {
+        const r = await hub('lights?since=' + lightsRev, { signal: call.signal });
+        if (r.status === 401) { store.set('hub', null); note('That hub code did not work.'); return askCode(); }
+        if (!r.ok) throw 0;
+        const s = await r.json(); if (call.signal.aborted) return;
+        lights = s.lights; lightsRev = s.rev; drawLights();
+      } catch { if (call.signal.aborted) return; lights = lights.map(l => ({ ...l, online: false })); drawLights(); lightsRev = ''; await new Promise(f => setTimeout(f, 3000)); }
+    }
+  }
+  function drawLights() {
+    if (sliding) return;
+    if ($('lamps').children.length !== lights.length) $('lamps').replaceChildren(...lights.map(l => {
+      const el = Object.assign(document.createElement('div'), { className: 'lamp' }), b = document.createElement('button');
+      b.append(Object.assign(document.createElement('span'), { textContent: l.name }), document.createElement('small')); el.append(b);
+      b.onclick = () => { if (!swiped) flick(l.id); };
+      if (l.type === 'govee') {
+        const s = Object.assign(document.createElement('input'), { type: 'range', min: 1, max: 100, ariaLabel: l.name + ' brightness' }); el.append(s);
+        s.oninput = () => sliding = true;
+        s.onchange = () => { sliding = false; const now = lights.find(x => x.id === l.id); now.brightness = +s.value; now.on = true; drawLights(); send('lights/' + l.id, { brightness: +s.value }); };
+      }
+      return el;
+    }));
+    lights.forEach((l, i) => {
+      const el = $('lamps').children[i], slider = el.querySelector('input');
+      el.classList.toggle('on', !!l.on && l.online); el.classList.toggle('gone', !l.online);
+      el.querySelector('small').textContent = l.online ? l.on ? 'On' : 'Off' : 'Not responding';
+      el.querySelector('button').ariaPressed = String(!!l.on);
+      if (slider) { slider.hidden = !l.online; slider.value = l.brightness ?? 100; }
+    });
+  }
+  function flick(id) {
+    const l = lights.find(x => x.id === id);
+    if (!l.online) return note(l.name + ' isn’t responding. Check that it’s plugged in.');
+    l.on = !l.on; drawLights(); send('lights/' + id, { on: l.on });   // Answer the tap at once; the plug confirms a moment later.
+  }
+  let recheck;
+  async function send(path, body = {}) {
+    try { const r = await hub(path, { method: 'POST', body: JSON.stringify(body) }); if (!r.ok) throw 0; }
+    catch { note('That did not reach the hub. Try again.'); }
+    clearTimeout(recheck); recheck = setTimeout(() => tab === 'lights' && followLights(), 2500);   // Then show what is really true.
+  }
+  $('allOff').onclick = () => { if (!swiped) send('off'); };
+  function askCode() {
+    if ($('ask')) return;
+    const f = Object.assign(document.createElement('form'), { id: 'ask' });
+    f.style.cssText = 'position:fixed;z-index:20;left:50%;top:32%;translate:-50% -50%;width:min(420px,88vw);padding:24px;border-radius:22px;background:var(--cream);color:var(--walnut);touch-action:auto';
+    f.innerHTML = '<strong>Connect the lights</strong><p style="margin:4px 0 14px">Type the hub code the Pi printed. You only do this once.</p><input id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Hub code" style="width:100%;height:48px;margin-bottom:10px;padding:0 14px;border:0;border-radius:12px;font:inherit;background:#0001;color:inherit"><button style="width:100%;height:48px;border-radius:12px;background:var(--walnut);color:var(--cream);font-weight:600">Connect</button>';
+    f.onsubmit = e => { e.preventDefault(); const v = $('code').value.trim().toLowerCase(); f.remove(); if (v) { store.set('hub', v); followLights(); } };
+    document.body.append(f); f.addEventListener('focusout', () => setTimeout(() => f.contains(document.activeElement) || f.remove(), 200)); $('code').focus();
+  }
+
   // ---- Keep the screen on ----
   let lock;
   async function keepOn() {
     if (document.hidden || (lock && !lock.released)) return;
     try { lock = await navigator.wakeLock?.request('screen'); } catch {}
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepOn(); if (store.get('refresh')) poll(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepOn(); if (tab === 'lights') followLights(); if (store.get('refresh')) poll(); } });
 
   // ---- Fill the screen, status bar and all, when the page comes up slightly short ----
   function fillScreen() {

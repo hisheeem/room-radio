@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Puts the room hub on the Pi. Safe to run again: it updates the files and keeps your settings.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "Run it with sudo: sudo bash pi/install.sh"; exit 1; }
+cd "$(dirname "$(readlink -f "$0")")/.."
+HOST=$(hostname -s)
+
+echo "Installing packages..."
+apt-get update -qq
+apt-get install -y -qq caddy python3-paho-mqtt openssl >/dev/null
+id room-hub >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin room-hub
+install -d -m 755 /etc/room-hub /opt/room-hub /opt/room-hub/www /opt/room-hub/public
+
+if [ ! -f /etc/room-hub/config.json ]; then
+  read -rp "MQTT username [hisheem]: " MU </dev/tty
+  read -rsp "MQTT password (nothing shows as you type): " MP </dev/tty; echo
+  MU="${MU:-hisheem}" MP="$MP" python3 - <<'PY'
+import json, os, secrets
+code = '-'.join(''.join(secrets.choice('abcdefghjkmnpqrstuvwxyz23456789') for _ in range(4)) for _ in range(3))
+fd = os.open('/etc/room-hub/config.json', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, 'w') as f:
+    json.dump({'mqtt_user': os.environ['MU'], 'mqtt_password': os.environ['MP'], 'code': code}, f)
+PY
+fi
+chown room-hub:room-hub /etc/room-hub/config.json
+
+# The certificate the iPad trusts. The name constraint means it can only ever vouch for this Pi, not for other sites.
+if [ ! -f /etc/room-hub/ca.key ]; then
+  (umask 077; openssl ecparam -name prime256v1 -genkey -noout -out /etc/room-hub/ca.key)
+  openssl req -x509 -new -key /etc/room-hub/ca.key -sha256 -days 3650 -out /etc/room-hub/ca.crt -config <(cat <<CNF
+[req]
+distinguished_name = dn
+x509_extensions = ext
+prompt = no
+[dn]
+CN = Room hub ($HOST)
+[ext]
+basicConstraints = critical, CA:TRUE
+keyUsage = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+nameConstraints = critical, permitted;DNS:$HOST.local
+CNF
+)
+fi
+chown root:caddy /etc/room-hub/ca.key; chmod 640 /etc/room-hub/ca.key; chmod 644 /etc/room-hub/ca.crt
+
+install -m 644 index.html icon.png inter.woff2 inter-LICENSE.txt /opt/room-hub/www/
+install -m 644 /etc/room-hub/ca.crt /opt/room-hub/public/ca.crt
+install -m 644 pi/hub.py pi/devices.json /opt/room-hub/
+install -m 644 pi/room-hub.service /etc/systemd/system/
+if [ -f /etc/caddy/Caddyfile ] && ! grep -q '^# room-hub' /etc/caddy/Caddyfile; then cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.before-room-hub; fi
+sed "s/HOSTNAME/$HOST/g" pi/Caddyfile > /etc/caddy/Caddyfile
+
+systemctl daemon-reload
+systemctl enable -q room-hub caddy
+systemctl restart room-hub caddy
+sleep 3
+echo
+systemctl is-active -q room-hub && echo "Lights API: running" || echo "Lights API: NOT running. See: journalctl -u room-hub -n 30"
+systemctl is-active -q caddy && echo "Web server: running" || echo "Web server: NOT running. See: journalctl -u caddy -n 30"
+journalctl -u room-hub --since "-15s" -o cat | grep MQTT | tail -1 || echo "MQTT: no answer yet. See: journalctl -u room-hub -n 30"
+echo
+echo "Certificate for the iPad:  http://$HOST.local/ca.crt"
+echo "The hub:                   https://$HOST.local/"
+echo "Hub code:                  $(python3 -c "import json; print(json.load(open('/etc/room-hub/config.json'))['code'])")"

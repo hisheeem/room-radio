@@ -1,0 +1,36 @@
+# room-hub: written by pi/install.sh
+{
+	skip_install_trust
+	pki {
+		ca local {
+			name "Room hub"
+			root {
+				cert /etc/room-hub/ca.crt
+				key /etc/room-hub/ca.key
+			}
+		}
+	}
+}
+
+http://HOSTNAME.local {
+	handle /ca.crt {
+		root * /opt/room-hub/public
+		header Content-Type application/x-x509-ca-cert
+		file_server
+	}
+	handle {
+		redir https://HOSTNAME.local{uri}
+	}
+}
+
+https://HOSTNAME.local {
+	tls internal
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8790
+	}
+	handle {
+		root * /opt/room-hub/www
+		header Cache-Control no-cache
+		file_server
+	}
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=Room hub lights API
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+User=room-hub
+ExecStart=/usr/bin/python3 /opt/room-hub/hub.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
