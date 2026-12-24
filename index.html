@@ -522,7 +522,7 @@ h1 { font-weight: 600; }
 
   function drawCopy() {
     if (!now) return;
-    const { album } = now.item, year = album?.release_date?.slice(0, 4);
+    const { album } = now.item, year = (album?.release_date ?? albums[album?.uri?.split(':')[2]])?.slice(0, 4);
     const line = album ? clean(album.name) + (year ? ', ' + year : '') : '';
     $('about').replaceChildren(strong(names(now.item)), line);
     upNext ? $('after').replaceChildren('Next', strong(clean(upNext.name)), names(upNext)) : $('after').replaceChildren();
@@ -574,8 +574,15 @@ h1 { font-weight: 600; }
     drawBar(); tick();
   }
   const rise = (el, delay = 0) => calm.matches || el.animate([{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }], { duration: 750, delay, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
+  const albums = {};
   async function lookAhead(uri) {
     try {
+      if (now.next !== undefined) {   // Playing on this iPad: it knows the next song, but not the album's year.
+        upNext = now.next; const id = now.item.album?.uri?.split(':')[2]; if (!id) return;
+        if (!albums[id]) { const r = await web('/albums/' + id); if (r.ok) albums[id] = (await r.json()).release_date; }
+        if (songId === uri && !document.body.classList.contains('changing')) drawCopy();
+        return;
+      }
       const r = await api('/queue'); if (!r.ok) return;
       const q = (await r.json()).queue?.[0];
       if (q && songId === uri) { upNext = q; if (!document.body.classList.contains('changing')) { drawCopy(); rise($('after')); } }
@@ -635,16 +642,32 @@ h1 { font-weight: 600; }
   // ---- Following Spotify ----
   let timer, quietSince = 0;
   const later = ms => { clearTimeout(timer); timer = setTimeout(poll, ms); };
+  // What this iPad is playing itself. Spotify's servers can say "nothing" while music is coming out, so this is asked first.
+  const mine = () => sdk && now?.device?.id === hubPlayer;
+  async function ownState() {
+    if (!sdk || !hubPlayer) return null;
+    const s = await Promise.race([sdk.getCurrentState().catch(() => null), new Promise(f => setTimeout(f, 1500))]), t = s?.track_window?.current_track;
+    if (!t) return null;
+    const images = (t.album?.images ?? []).map(i => ({ url: i.url, width: i.width || { SMALL: 64, UNKNOWN: 300, LARGE: 640 }[i.size] || 300 }));
+    return { is_playing: !s.paused, progress_ms: s.position, device: { id: hubPlayer }, context: { uri: s.context?.uri }, next: s.track_window.next_tracks?.[0] ?? null,
+      item: { uri: t.uri, name: t.name, duration_ms: s.duration || t.duration_ms, artists: t.artists, album: { ...t.album, images } } };
+  }
   async function poll() {
     if (document.hidden) return;
-    let wait = 4000;
+    let wait = 4000, own = null;
+    try {
+      own = await ownState();
+      if (own?.is_playing) { quietSince = 0; draw(own); return later(Math.max(800, Math.min(wait, own.item.duration_ms - own.progress_ms + 600))); }
+    } catch {}
     try {
       const r = await api('?additional_types=track,episode');
-      if (r.status === 429) wait = (+r.headers.get('Retry-After') || 30) * 1000;
+      const s = r.status === 200 ? await r.json() : null;
+      if (own && !(s?.is_playing && s.device?.id !== hubPlayer)) {   // Paused here, and nothing is on anywhere else.
+        quietSince ||= Date.now(); draw(Date.now() - quietSince > 10 * 60000 ? null : own); wait = 8000;
+      } else if (r.status === 429) wait = (+r.headers.get('Retry-After') || 30) * 1000;
       else if (r.status === 403) { wait = 60000; note('Spotify refused. Check that your account is allowed in the app settings.'); }
       else if (r.status === 204) draw(null);
       else if (r.ok) {
-        const s = await r.json();
         quietSince = s.is_playing ? 0 : quietSince || Date.now();
         draw(quietSince && Date.now() - quietSince > 10 * 60000 ? null : s);   // Paused for 10 minutes: show the clock.
         if (s.is_playing && s.item) wait = Math.max(800, Math.min(wait, s.item.duration_ms - s.progress_ms + 600));
@@ -657,6 +680,10 @@ h1 { font-weight: 600; }
     later(wait);
   }
   async function command(path, method) {
+    if (mine()) {   // Ask the player on this iPad directly.
+      try { const to = /^\/seek\?position_ms=(\d+)/.exec(path)?.[1]; await (to ? sdk.seek(+to) : path === '/next' ? sdk.nextTrack() : path === '/previous' ? sdk.previousTrack() : path === '/pause' ? sdk.pause() : sdk.resume()); } catch { note('That did not work. Try again.'); }
+      return later(450);
+    }
     try {
       const r = await api(path, method);
       if (r.status === 404) note('Nothing is lined up. Pick a record first.');
@@ -841,7 +868,7 @@ h1 { font-weight: 600; }
       const was = following, r = await putOn(next, was.dev);
       if (r.ok) {
         if (following === was) setFollowing({ uri: next.uri, dev: was.dev, slot });
-        api('/shuffle?state=' + next.uri.includes(':playlist:'), 'PUT').catch(() => {}); later(700);
+        api(`/shuffle?state=${next.uri.includes(':playlist:')}&device_id=${was.dev}`, 'PUT').catch(() => {}); later(700);
       }
     } catch {}
     crossing = false;
@@ -865,7 +892,7 @@ h1 { font-weight: 600; }
       let r = await play();
       if (r.status === 404 && sdk) { await wakePlayer(true); if (hubPlayer) { to = hubPlayer; await nap(400); r = await play(); } }
       if (!r.ok) return done(r.status === 404 ? 'Spotify lost the player. Try again in a few seconds.' : r.status === 403 ? 'Spotify would not play that one.' : 'That did not work. Try again.');
-      api('/shuffle?state=' + list, 'PUT').catch(() => {});
+      api(`/shuffle?state=${list}&device_id=${to}`, 'PUT').catch(() => {});
       let on = await began(3000);
       if (!on && to === hubPlayer) {   // Spotify said yes but nothing came out. Give it a push instead of asking for another tap.
         const s = await sdk.getCurrentState().catch(() => null);
