@@ -898,13 +898,16 @@ h1 { font-weight: 600; }
     if (!HUB || !store.get('hub')) return;
     hubRev = '';
     while (!call.signal.aborted && !document.hidden) {
+      // When the Pi restarts, a waiting request can hang forever. Give up on it after a while, and quickly during an update.
+      const one = new AbortController(), stop = () => one.abort(), limit = setTimeout(stop, updateAt ? 8000 : 35000); call.signal.addEventListener('abort', stop, { once: true });
       try {
-        const r = await hub('lights?since=' + hubRev, { signal: call.signal });
+        const r = await hub('lights?since=' + hubRev, { signal: one.signal });
         if (r.status === 401) { store.set('hub', null); note('That hub code did not work.'); return askCode(); }
         if (!r.ok) throw 0;
         const s = await r.json(); if (call.signal.aborted) return;
         lights = s.lights; hubRev = s.rev; scenes = s.scenes ?? []; sleepEnd = s.sleep_left ? Date.now() + s.sleep_left * 1000 : 0; synced = s.synced; drawScenes(); drawUpdate(s.update); if (s.version) { running ||= s.version; newer = s.version !== running; } drawLights(); if (!saving) { tasks = s.todos; drawTodo(); if (shown === 'recap') drawRecap(); }
       } catch { if (call.signal.aborted) return; if (!updateAt || Date.now() - updateAt > 180e3) { lights = lights.map(l => ({ ...l, online: false })); drawLights(); } hubRev = ''; await new Promise(f => setTimeout(f, 3000)); }
+      finally { clearTimeout(limit); call.signal.removeEventListener('abort', stop); }
     }
   }
 
