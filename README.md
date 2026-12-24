@@ -16,17 +16,21 @@ Apple devices use their own system font. Others use Inter, under the SIL Open Fo
 
 ## Room hub (runs on the Raspberry Pi)
 
-The Pi can serve this same page at `https://panelpi.local/`, with a Lights tab. Swipe sideways: main page, lights, to-do. The GitHub Pages copy has no Lights tab, because a public page can't reach devices at home.
+The Pi can serve this same page at `https://panelpi.local/`, with a Lights tab. Swipe sideways: main page, lights, to-do, timer. The GitHub Pages copy has no Lights tab, because a public page can't reach devices at home.
 
 On the Pi:
 
     curl -fL https://github.com/hisheeem/room-radio/archive/refs/heads/pi-hub.tar.gz | tar xz
     sudo bash room-radio-pi-hub/pi/install.sh
 
-It asks for the MQTT login and a GitHub token once, and prints a hub code. The token needs read-only Contents access to `room-feed` and nothing else. You can skip it; the to-do list still works without the morning's items. Run it again to update. Nothing secret is in this repo: the MQTT password, hub code and certificate key stay in `/etc/room-hub` on the Pi.
+It asks for the MQTT login and a GitHub token once, and prints a hub code. The token needs Contents: Read and write on `room-feed` and nothing else. You can skip it; the to-do list still works without the morning's items. Run it again to update. Nothing secret is in this repo: the MQTT password, hub code and certificate key stay in `/etc/room-hub` on the Pi.
 
 Devices are listed in `pi/devices.json`. A plug's `id` is its Tasmota topic. `all_off` decides whether All off includes it. `art` picks its drawing: `floor`, `table`, `strip`, `stick` or `candle`.
 
-The to-do list lives in `/var/lib/room-hub` on the Pi. Checking something off there does not change the Weekly To-Do app.
+The to-do list lives in `/var/lib/room-hub` on the Pi. Changes go to `hub.json` in the private `room-feed` repo, and a scheduled Claude task copies them to and from the Weekly To-Do app with `sync.py`.
+
+Scenes are in `pi/scenes.json`: `true`, `false`, or a brightness from 1 to 100 for the Govee. `off_in` turns everything off after that many minutes.
+
+`manual` marks a device with its own power button, like the candle warmer. The plug can cut its power but can't press its button, so the page checks the plug's power meter to see if it's really on.
 
 The ESP32 panel can control the Govee light over MQTT too: publish `ON`, `OFF`, `TOGGLE` or `1` to `100` to `room/govee/set`. Its state comes back on `stat/govee/POWER`.

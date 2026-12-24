@@ -78,14 +78,25 @@ h1 { font-weight: 600; }
 
 /* ---------- Clock ---------- */
 #idle .dial { position: absolute; height: auto; width: min(82vh, 56vw); left: calc(var(--l) + 1vw); top: 50%; transform: translateY(-48.500%); }
-#date { position: absolute; left: calc(var(--l) + min(82vh, 56vw) + 5vw); right: var(--r); top: 50%; transform: translateY(-46%); font-size: min(3.9vw, 5.8vh); font-weight: 600; line-height: 1.14; letter-spacing: -.035em; white-space: pre-line; } #date span { color: var(--soft); } #date small { display: block; margin-top: .7em; font-size: .6em; font-weight: 500; letter-spacing: -.02em; }
+#side { position: absolute; left: calc(var(--l) + min(82vh, 56vw) + 5vw); right: var(--r); top: 50%; transform: translateY(-48.5%); }
+#date { font-size: min(3.9vw, 5.8vh); font-weight: 600; line-height: 1.14; letter-spacing: -.035em; white-space: pre-line; } #date span { color: var(--soft); } #date small { display: block; margin-top: .7em; font-size: .6em; font-weight: 500; letter-spacing: -.02em; }
 #idle { transition: translate 3s ease; }
 
 @media (orientation: portrait) {
   #recap { --band: 46vh; } #recap .top { grid-template: auto minmax(0, 1fr) / 1fr; row-gap: 3vh; } #recap .dial { grid-area: 1 / 1; width: 34vw; height: auto; } #yesterday { grid-area: 2 / 1; } #moment { font-size: 6vw; } #today { grid-template-columns: 1fr 1fr; row-gap: 2vh; font-size: 2.8vw; } #agenda { grid-column: 1 / -1; }
   .page { --band: 31vh; } .top { grid-template: auto minmax(0, 1fr) / 1.45fr 1fr; row-gap: 3vh; } #cover, .top .dial { width: 100%; height: auto; align-self: center; } #copy { grid-row: 2; grid-column: 1 / -1; font-size: 3.1vw; } #title { font-size: calc(12vw * var(--fit, 1)); }
-  #idle .dial { width: 84vw; left: 8vw; top: 9vh; transform: none; } #date { left: 8vw; top: auto; bottom: 9vh; transform: none; font-size: 8vw; }
+  #idle .dial { width: 84vw; left: 8vw; top: 9vh; transform: none; } #side { left: 8vw; right: 8vw; top: auto; bottom: 6vh; transform: none; display: flex; align-items: center; gap: 6vw; } #sky { flex: 0 0 46%; margin: 0; } #date { font-size: 5.4vw; }
 }
+
+/* The window beside the clock: the real sky over Charlotte, drawn flat. */
+#sky { display: block; width: 100%; margin-bottom: 4.6vh; overflow: visible; --glass: #a9c3bd; --far: #7f8f6a; --near: #4f5d3f; --cloud: #f5e8cf; --sun: #fff1c9; }
+#sky.grey { --glass: #a7aca1; --far: #7d8468; --near: #525b43; --cloud: #dcd5c2; } #sky.dusk { --glass: #e39a5f; --far: #96603c; --near: #553522; --cloud: #f6cf9f; --sun: #f0593a; } #sky.dark { --glass: #2a3038; --far: #20251f; --near: #161a14; --cloud: #4a4e52; --sun: #f5e8cf; }
+#sky * { transition: fill 2s ease; } #sky .frame { fill: none; stroke: var(--walnut); stroke-width: 11; } #sky .bar { stroke: var(--walnut); stroke-width: 6; } #sky .sill { fill: var(--walnut); }
+#sky .drift { animation: drift 46s ease-in-out infinite alternate; } #sky .drift.b { animation-duration: 63s; animation-direction: alternate-reverse; } @keyframes drift { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+#sky .rain line { stroke: #e9f0ea; stroke-width: 2.6; stroke-linecap: round; opacity: .8; } #sky .rain, #sky .snow { animation: fall .8s linear infinite; } #sky .snow { animation-duration: 6s; } #sky .snow circle { fill: #fff; } @keyframes fall { to { transform: translate(var(--lean, -18px), 80px); } }
+#sky .bolt { fill: #ffe08a; animation: bolt 7s steps(1) infinite; } @keyframes bolt { 0%, 91%, 94% { opacity: 0; } 92%, 95%, 97% { opacity: 1; } 98% { opacity: 0; } }
+@media (prefers-color-scheme: dark) { #sky { filter: brightness(.72); } #sky .frame, #sky .bar { stroke: var(--dim); } #sky .sill { fill: var(--dim); } } .sleep #sky { visibility: hidden; } .sleep #sky * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #sky * { animation: none !important; } }
 
 /* ---------- Morning recap: yesterday above, today below ---------- */
 #recap .top { grid-template-columns: minmax(0, 1fr) auto; column-gap: 5vw; }
@@ -110,7 +121,7 @@ h1 { font-weight: 600; }
 .shelf { position: absolute; inset: auto 0 0; height: var(--band); background: var(--walnut); }
 #lamps { position: absolute; inset: 0 var(--r) 0 var(--l); display: flex; }
 .lamp { position: relative; flex: 1; color: var(--cream); }
-.lamp button { position: absolute; inset: 0 0 calc(var(--b) + 84px); width: 100%; text-align: center; }
+.lamp button { position: absolute; inset: 0 0 auto; height: calc(var(--fullh) - var(--band) + 72px); width: 100%; text-align: center; }
 .lamp svg { position: absolute; left: 0; width: 100%; top: calc(var(--t) + 6px); height: calc(var(--fullh) - var(--band) - var(--t) - 6px); overflow: visible; transition: scale .35s var(--ease); transform-origin: 50% 100%; }
 .lamp button:active svg { scale: .965; }
 .lamp .name { position: absolute; left: 0; right: 0; top: calc(var(--fullh) - var(--band) + 20px); padding: 0 6px; font-size: clamp(17px, 1.9vw, 25px); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
@@ -121,15 +132,21 @@ h1 { font-weight: 600; }
 .lamp.on .beam { opacity: 1; scale: var(--reach, 1) 1; }
 .sweep .lamp * { transition-delay: calc(var(--i) * 70ms); }
 .lamp.gone svg { opacity: .32; } .lamp.gone .name { opacity: .6; }
-.lamp input { position: absolute; left: 10%; width: 80%; top: calc(var(--fullh) - var(--band) + 82px); height: 40px; margin: 0; touch-action: none; appearance: none; -webkit-appearance: none; background: none; }
+.lamp input { position: absolute; left: 10%; width: 80%; top: calc(var(--fullh) - var(--band) + 72px); height: 40px; margin: 0; touch-action: none; appearance: none; -webkit-appearance: none; background: none; }
 .lamp input::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: linear-gradient(var(--red) 0 0) 0 / var(--at, 100%) 100% no-repeat, var(--dim); } .lamp input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: var(--cream); }
 #lightsBar { position: absolute; left: var(--l); right: var(--r); bottom: calc(var(--b) + 4px); display: flex; justify-content: space-between; align-items: center; gap: 24px; color: var(--cream); pointer-events: none; }
 #lightsBar h1, #todo h1 { font-size: clamp(38px, 5.4vw, 70px); line-height: 1; letter-spacing: -.05em; }
+#scenes { position: absolute; left: var(--l); right: var(--r); bottom: calc(var(--b) + 4px + clamp(48px, 6.6vw, 86px)); display: flex; align-items: center; gap: 10px; color: var(--cream); font-size: clamp(15px, 1.5vw, 19px); font-weight: 500; letter-spacing: -.01em; }
+#scenes button { flex: none; display: flex; align-items: center; gap: 9px; height: 48px; padding: 0 17px 0 13px; border-radius: 99px; background: color-mix(in srgb, var(--cream) 13%, transparent); transition: scale .3s var(--ease), background .25s ease; } #scenes button:active { scale: .94; background: color-mix(in srgb, var(--cream) 28%, transparent); }
+#scenes svg { width: 23px; height: 23px; fill: var(--brass); } #scenes .gap { flex: 1; } #sleepText { color: var(--brass); } #scenes .short { padding: 0 15px; font-variant-numeric: tabular-nums; }
 #allOff { pointer-events: auto; flex: none; height: 60px; padding: 0 30px; border-radius: 99px; background: var(--red); color: #1b0f0a; font-size: clamp(18px, 1.8vw, 23px); font-weight: 600; letter-spacing: -.015em; transition: scale .3s var(--ease), opacity .3s ease; } #allOff:active { scale: .95; } #allOff:disabled { opacity: .3; }
 
 /* ---------- To do ---------- */
 #todo .in { position: absolute; inset: var(--t) var(--r) calc(var(--b) + 24px) var(--l); display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr); gap: 0 5vw; }
 #asof { margin-top: 14px; color: var(--soft); font-size: clamp(17px, 1.75vw, 23px); line-height: 1.35; }
+#todo header { position: relative; } #plant { position: absolute; left: -8px; bottom: calc(var(--b) * -.2); width: min(100%, 46vh); height: 58%; overflow: visible; }
+#plant .pot { fill: var(--red); } #plant .rim { fill: color-mix(in srgb, var(--red) 82%, var(--ink)); } #plant .dark { fill: var(--ink); } #plant .stem { fill: none; stroke: #55643f; stroke-width: 6; stroke-dasharray: 1; stroke-dashoffset: .42; transition: stroke-dashoffset .9s var(--ease); } #plant .leaf { fill: #66784a; } #plant .leaf.b { fill: #51603a; }
+#plant .grow { scale: 0; transform-box: fill-box; transition: scale .9s cubic-bezier(.34, 1.5, .5, 1); } #plant .grow.out { scale: 1; } #plant .petal { fill: var(--cream); } #plant .eye { fill: var(--red); }
 #tasksPane { display: flex; flex-direction: column; min-height: 0; }
 #list { flex: 1; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; } #list::-webkit-scrollbar { display: none; }
 #list li, #add { border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); font-size: clamp(20px, 2.35vw, 31px); font-weight: 600; line-height: 1.2; letter-spacing: -.028em; }
@@ -139,7 +156,18 @@ h1 { font-weight: 600; }
 .task span { background: linear-gradient(currentColor 0 0) 0 56% / 0 2px no-repeat; transition: background-size .4s var(--ease), color .3s ease; }
 .done .task circle { fill: var(--red); stroke: var(--red); } .done .task .tick { stroke-dashoffset: 0; } .done .task span { background-size: 100% 2px; color: var(--soft); font-weight: 500; }
 #add input { flex: 1; height: 48px; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; border-radius: 0; touch-action: auto; user-select: text; -webkit-user-select: text; } #add input::placeholder { color: var(--soft); opacity: 1; font-weight: 500; }
-@media (orientation: portrait) { #todo .in { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 24px; } }
+@media (orientation: portrait) { #todo .in { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 24px; } #plant { left: auto; right: 0; top: -12px; bottom: auto; width: 24vw; height: 130px; } }
+
+/* ---------- Timer ---------- */
+#face { position: absolute; width: min(82vh, 56vw); aspect-ratio: 1; left: calc(var(--l) + 1vw); top: 50%; transform: translateY(-48.5%); touch-action: none; cursor: grab; }
+#face svg { display: block; width: 100%; height: 100%; } #face text { fill: var(--cream); font-size: 38px; font-weight: 500; text-anchor: middle; letter-spacing: -.02em; } #face line { stroke-linecap: round; } #wedge { fill: var(--red); }
+#timerSide { position: absolute; left: calc(var(--l) + min(82vh, 56vw) + 5vw); right: var(--r); top: 50%; transform: translateY(-48.5%); }
+#left { font-size: min(9.4vw, 15vh); font-weight: 600; line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; margin-left: -.04em; } #until { min-height: 1.4em; margin: .5em 0 1.5em; color: var(--soft); font-size: min(2vw, 3vh); letter-spacing: -.02em; }
+#presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; } #timer button { height: 60px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 14%, transparent); font-size: clamp(18px, 1.8vw, 23px); font-weight: 600; letter-spacing: -.02em; transition: scale .3s var(--ease); } #timer button:active { scale: .95; }
+#timerMain { display: flex; gap: 10px; } #go { flex: 1; background: var(--ink) !important; color: var(--tan); } #reset { padding: 0 24px; } #go:disabled { opacity: .3; }
+#timer.ring { animation: ring .9s steps(1) infinite; } #timer.ring #face { animation: shake .45s ease-in-out infinite alternate; } @keyframes ring { 50% { background: var(--red); } } @keyframes shake { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
+#chip { position: fixed; z-index: 6; right: max(18px, calc(env(safe-area-inset-right) + 14px)); bottom: calc(env(safe-area-inset-bottom) + 8px); padding: 5px 13px; border-radius: 99px; background: var(--red); color: #1b0f0a; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; } .sleep #chip { display: none; }
+@media (orientation: portrait) { #face { width: 80vw; left: 10vw; top: 7vh; transform: none; } #timerSide { left: 10vw; right: 10vw; top: auto; bottom: 7vh; transform: none; } #left { font-size: 19vw; } #until { font-size: 3vw; } }
 
 /* ---------- Between the song and the clock: the dial itself grows and moves, and the rest makes way ---------- */
 .dial { view-transition-name: dial; } #cover { view-transition-name: cover; } #copy { view-transition-name: copy; } .low { view-transition-name: low; } #home .band { view-transition-name: band; } #date { view-transition-name: date; }
@@ -179,7 +207,7 @@ h1 { font-weight: 600; }
   </div>
 </main>
 
-<section id="idle" class="page" hidden><div class="dial"></div><p id="date"></p></section>
+<section id="idle" class="page" hidden><div class="dial"></div><div id="side"><svg id="sky" viewBox="0 0 360 236" aria-hidden="true"></svg><p id="date"></p></div></section>
 
 <section id="recap" class="page" hidden>
   <div class="band"></div>
@@ -189,10 +217,12 @@ h1 { font-weight: 600; }
 
 </div>
 
-<section id="lights" class="page"><div class="shelf"></div><div id="lamps"></div><div id="lightsBar"><h1 id="howMany"></h1><button id="allOff">All off</button></div></section>
-<section id="todo" class="page"><div class="in"><header><h1>To do</h1><p id="asof"></p></header><div id="tasksPane">
+<section id="lights" class="page"><div class="shelf"></div><div id="lamps"></div><div id="scenes"></div><div id="lightsBar"><h1 id="howMany"></h1><button id="allOff">All off</button></div></section>
+<section id="todo" class="page"><div class="in"><header><h1>To do</h1><p id="asof"></p><svg id="plant" viewBox="0 0 300 330" preserveAspectRatio="xMinYMax meet" aria-hidden="true"></svg></header><div id="tasksPane">
   <form id="add"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 7v20M7 17h20"/></svg><input id="newTask" maxlength="200" placeholder="Add something" aria-label="Add something" enterkeyhint="done" autocomplete="off"></form>
   <ul id="list"></ul></div></div></section>
+<section id="timer" class="page"><div id="face"></div><div id="timerSide"><p id="left" role="timer"></p><p id="until"></p><div id="presets"></div><div id="timerMain"><button id="go">Start</button><button id="reset">Reset</button></div></div></section>
+<button id="chip" aria-label="Open the timer" hidden></button>
 <div id="dots" aria-hidden="true" hidden></div>
 
 <section id="setup" hidden><div>
@@ -219,7 +249,7 @@ h1 { font-weight: 600; }
   let shown = '', shownAt = 0;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let tab = 'home', changing = null;
-  const ground = () => document.documentElement.classList.toggle('clock', tab === 'home' ? shown === 'idle' : tab === 'todo');   // What shows in the sliver under the page.
+  const ground = () => document.documentElement.classList.toggle('clock', tab === 'home' ? shown === 'idle' : tab === 'todo' || tab === 'timer');   // What shows in the sliver under the page.
   function show(name, ready = () => {}) {
     if (name === 'setup' && tab !== 'home') { tab = 'home'; pos = 0; place(); }
     $('dots').hidden = name === 'setup';
@@ -294,18 +324,44 @@ h1 { font-weight: 600; }
     document.querySelectorAll('.dial').forEach(el => { if (el.offsetParent) for (const [k, deg] of [['h', hr * 30], ['m', min * 6], ['s', sec * 6]]) el.querySelector('.' + k).setAttribute('transform', `rotate(${deg.toFixed(2)} 250 250)`); });
   }
   // ---- Weather for Charlotte, from Open-Meteo. No key, and nothing about the listener is sent. ----
-  let weather = '', awakeUntil = 0;
+  let weather = [], awakeUntil = 0;
   const SKY = { 0: 'clear', 1: 'mostly clear', 2: 'partly cloudy', 3: 'cloudy', 45: 'foggy', 48: 'foggy', 51: 'drizzling', 53: 'drizzling', 55: 'drizzling', 56: 'freezing drizzle', 57: 'freezing drizzle',
     61: 'light rain', 63: 'raining', 65: 'pouring', 66: 'freezing rain', 67: 'freezing rain', 71: 'light snow', 73: 'snowing', 75: 'heavy snow', 77: 'snowing', 80: 'showers', 81: 'showers', 82: 'pouring', 85: 'snow showers', 86: 'snow showers', 95: 'thunderstorms', 96: 'thunderstorms', 99: 'thunderstorms' };
-  let weatherAt = 0;
+  let weatherAt = 0, sky = null;
   async function lookOutside() {
     try {
-      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.23&longitude=-80.84&current=temperature_2m,weather_code&temperature_unit=fahrenheit');
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.23&longitude=-80.84&current=temperature_2m,weather_code&hourly=precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&temperature_unit=fahrenheit&timezone=America%2FNew_York&timeformat=unixtime&forecast_days=2');
       if (!r.ok) throw 0;
-      const { temperature_2m: t, weather_code: c } = (await r.json()).current;
-      weather = `${Math.round(t)}°${SKY[c] ? ', ' + SKY[c] : ''}`; weatherAt = Date.now();
-    } catch { if (Date.now() - weatherAt > 2 * 3600e3) weather = ''; }   // Old weather is worse than none.
+      const { current: c, hourly: h, daily: d } = await r.json(), wet = i => h.weather_code[i] >= 51 && h.precipitation_probability[i] >= 40, dayEnd = d.sunrise[1];
+      const hour = i => new Date(h.time[i] * 1000).toLocaleTimeString([], { hour: 'numeric' }), here = h.time.findLastIndex(t => t <= c.time), kind = i => h.weather_code[i] >= 95 ? 'Storms' : [71, 73, 75, 77, 85, 86].includes(h.weather_code[i]) ? 'Snow' : 'Rain';
+      const now = c.weather_code >= 51, next = h.time.findIndex((t, i) => i > here && t < dayEnd && (now ? !wet(i) : wet(i)));
+      const late = new Date().getHours() >= 18, k = late ? 1 : 0;   // In the evening, tomorrow is the useful one.
+      weather = [`${Math.round(c.temperature_2m)}°${SKY[c.weather_code] ? ', ' + SKY[c.weather_code] : ''}`,
+        next > 0 ? now ? `Stops around ${hour(next)}` : `${kind(next)} around ${hour(next)}` : '', `${late ? 'Tomorrow' : 'Today'} ${Math.round(d.temperature_2m_max[k])}° / ${Math.round(d.temperature_2m_min[k])}°`].filter(Boolean);
+      weatherAt = Date.now(); sky = { code: c.weather_code, up: d.sunrise[0] * 1000, down: d.sunset[0] * 1000 };
+    } catch { if (Date.now() - weatherAt > 2 * 3600e3) { weather = []; sky = null; } }   // Old weather is worse than none.
+    drawSky();
   }
+  function drawSky() {
+    const t = Date.now(), d = new Date(), up = sky?.up ?? d.setHours(7, 15, 0, 0), down = sky?.down ?? d.setHours(18, 30, 0, 0), code = sky?.code ?? 0;
+    const near = Math.min(Math.abs(t - up), Math.abs(t - down)) < 35 * 60e3, night = !near && (t < up || t > down), clouds = code <= 1 ? code : code === 2 ? 2 : 4, grey = clouds === 4;
+    $('sky').setAttribute('class', night ? 'dark' : grey ? 'grey' : near ? 'dusk' : 'day');
+    const part = Math.min(1, Math.max(0, (t - up) / (down - up))), x = 40 + part * 280, y = 166 - Math.sin(part * Math.PI) * 112;
+    const puff = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="var(--cloud)"><rect x="-46" y="-6" width="92" height="24" rx="12"/><circle cx="-14" cy="-6" r="19"/><circle cx="14" cy="-3" r="14"/></g>`;
+    const rain = code >= 51 && ![71, 73, 75, 77, 85, 86].includes(code), snow = [71, 73, 75, 77, 85, 86].includes(code), hard = [63, 65, 81, 82, 95, 96, 99].includes(code);
+    const drops = [...Array(hard ? 34 : 18)].map((_, i) => [(i * 83) % 400 - 10, (i * 47) % 320 - 90]);
+    const stars = [[60, 44], [104, 82], [140, 36], [196, 66], [246, 34], [318, 104], [82, 122], [228, 112]];
+    $('sky').innerHTML = `<defs><clipPath id="pane"><rect x="10" y="10" width="340" height="200" rx="5"/></clipPath></defs><g clip-path="url(#pane)"><rect width="360" height="236" fill="var(--glass)"/>
+      ${night ? grey ? '' : stars.map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="${i % 3 ? 1.7 : 2.6}" fill="var(--sun)"/>`).join('') + '<circle cx="284" cy="66" r="25" fill="var(--sun)"/><circle cx="295" cy="59" r="22" fill="var(--glass)"/>' : grey ? '' : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="27" fill="var(--sun)"/>`}
+      ${clouds ? `<g class="drift">${puff(108, 74, 1)}${clouds > 2 ? puff(262, 58, 1.25) : ''}</g>` : ''}${clouds > 1 ? `<g class="drift b">${puff(228, 104, .8)}${clouds > 2 ? puff(52, 46, 1.05) + puff(176, 48, 1.1) : ''}</g>` : ''}
+      ${code >= 95 ? '<path class="bolt" d="M214 84l-26 42h18l-10 36 34-48h-19l13-30z"/>' : ''}
+      <path fill="var(--far)" d="M0 176c50-34 92-30 138-10s96 6 222-22v92H0z"/><path fill="var(--near)" d="M0 198c70-20 120-6 180 2s120-14 180-8v44H0z"/>${[[36, 1], [58, .72], [300, 1.15], [326, .8]].map(([a, k]) => `<path fill="var(--near)" d="M${a} ${200 - 52 * k}l${13 * k} ${54 * k}h${-26 * k}z"/>`).join('')}
+      ${code === 45 || code === 48 ? '<g fill="var(--cloud)" opacity=".75"><rect class="drift" x="-30" y="118" width="260" height="15" rx="8"/><rect class="drift b" x="120" y="146" width="280" height="15" rx="8"/><rect class="drift" x="-10" y="174" width="300" height="15" rx="8"/></g>' : ''}
+      ${rain ? `<g class="rain">${drops.map(([a, b]) => `<line x1="${a}" y1="${b}" x2="${a - 4}" y2="${b + 17}"/>`).join('')}${drops.map(([a, b]) => `<line x1="${a + 18}" y1="${b - 80}" x2="${a + 14}" y2="${b - 63}"/>`).join('')}</g>` : ''}
+      ${snow ? `<g class="snow" style="--lean:12px">${drops.map(([a, b], i) => `<circle cx="${a}" cy="${b}" r="${2 + i % 3}"/><circle cx="${a - 12}" cy="${b - 80}" r="${2 + i % 3}"/>`).join('')}</g>` : ''}</g>
+      <path class="bar" d="M180 10v200M10 104h340"/><rect class="frame" x="10" y="10" width="340" height="200" rx="7"/><rect class="sill" x="-8" y="212" width="376" height="16" rx="5"/>`;
+  }
+  drawSky(); setInterval(drawSky, 5 * 60e3);
   lookOutside(); setInterval(lookOutside, 15 * 60e3);
 
   // ---- Morning recap: one small JSON file, rebuilt every night, in a private repository.
@@ -494,7 +550,7 @@ h1 { font-weight: 600; }
 
     $('date').textContent = d.toLocaleDateString([], { weekday: 'long' }) + '\n';
     $('date').append(Object.assign(document.createElement('span'), { textContent: d.toLocaleDateString([], { month: 'long', day: 'numeric' }) }));
-    if (weather) $('date').append(Object.assign(document.createElement('small'), { textContent: weather }));
+    if (weather.length) $('date').append(Object.assign(document.createElement('small'), { textContent: weather.join('\n') }));
     // Asleep, the clock also drifts a few pixels a minute, so that no line sits in one place all night.
     const asleep = tab === 'home' && !$('idle').hidden && h >= 1 && h < 8 && Date.now() > awakeUntil && Date.now() - shownAt > 1800, n = d.getMinutes();
     document.documentElement.classList.toggle('sleep', asleep);
@@ -578,7 +634,7 @@ h1 { font-weight: 600; }
 
   // ---- Pages side by side. `pos` is where we are between them: 0 is the main page, 1 the next one, 0.5 halfway.
   // The finger sets it directly. Letting go hands its speed to a spring, which can be caught again mid-flight. ----
-  const TABS = HUB ? ['home', 'lights', 'todo'] : ['home', 'todo'];
+  const TABS = HUB ? ['home', 'lights', 'todo', 'timer'] : ['home', 'todo', 'timer'];
   if (!HUB) $('lights').hidden = $('add').hidden = true;
   TABS.forEach(() => $('dots').append(document.createElement('i')));
   let pos = 0, speed = 0, flying = 0, grab = null, swiped = false, backHome;
@@ -590,7 +646,7 @@ h1 { font-weight: 600; }
       const near = Math.max(0, 1 - Math.abs(d)), dot = $('dots').children[i]; dot.style.width = 6 + 12 * near + 'px'; dot.style.opacity = .35 + .65 * near;
     });
   }
-  const linger = () => { clearTimeout(backHome); if (tab !== 'home') backHome = setTimeout(() => go('home'), 3 * 60e3); };
+  const linger = () => { clearTimeout(backHome); if (tab !== 'home' && !(tab === 'timer' && T.end)) backHome = setTimeout(() => go('home'), 3 * 60e3); };
   function go(to) {
     if (shown === 'setup') return;
     if (to !== tab) { tab = to; document.activeElement?.blur?.(); if (to === 'home') rest(); if (to === 'lights' && !store.get('hub') || to === 'todo' && HUB && !store.get('hub')) askCode(); }
@@ -609,7 +665,7 @@ h1 { font-weight: 600; }
   // Capture phase, so a swipe is known before the pages decide whether it was a tap.
   addEventListener('pointerdown', e => {
     if (grab) return; swiped = false; linger();
-    if (shown === 'setup' || e.target.closest('#scale, input, #ask')) return;
+    if (shown === 'setup' || e.target.closest('#scale, #face, input, #ask')) return;
     grab = { id: e.pointerId, x: e.clientX, y: e.clientY, moving: false, trail: [] };
   }, true);
   addEventListener('pointermove', e => {
@@ -639,7 +695,7 @@ h1 { font-weight: 600; }
   place();
 
   // ---- The hub on the Pi. It answers as soon as something changes, so this never has to ask often. ----
-  let lights = [], hubRev = '', hubCall = null, sliding = false, saving = 0;
+  let synced = null, lights = [], hubRev = '', hubCall = null, sliding = false, saving = 0;
   function hub(path, options = {}) { return fetch('/api/' + path, { ...options, headers: { Authorization: 'Bearer ' + (store.get('hub') ?? '') } }); }
   async function follow() {
     hubCall?.abort(); const call = hubCall = new AbortController();
@@ -651,7 +707,7 @@ h1 { font-weight: 600; }
         if (r.status === 401) { store.set('hub', null); note('That hub code did not work.'); return askCode(); }
         if (!r.ok) throw 0;
         const s = await r.json(); if (call.signal.aborted) return;
-        lights = s.lights; hubRev = s.rev; drawLights(); if (!saving) { tasks = s.todos; drawTodo(); if (shown === 'recap') drawRecap(); }
+        lights = s.lights; hubRev = s.rev; scenes = s.scenes ?? []; sleepEnd = s.sleep_left ? Date.now() + s.sleep_left * 1000 : 0; synced = s.synced; drawScenes(); drawLights(); if (!saving) { tasks = s.todos; drawTodo(); if (shown === 'recap') drawRecap(); }
       } catch { if (call.signal.aborted) return; lights = lights.map(l => ({ ...l, online: false })); drawLights(); hubRev = ''; await new Promise(f => setTimeout(f, 3000)); }
     }
   }
@@ -665,6 +721,32 @@ h1 { font-weight: 600; }
     candle: `<path class="beam down" d="M66 192h68l24 108H42z"/><path class="line" d="M156 298V166c0-26-14-36-32-36h-24v18"/><path class="body" d="M132 294h42v8h-42zM30 302h146v12H30zM44 314h10l-8 106H36zM152 314h10l8 106h-10zM45 366h116v7H45z"/><path class="bulb" d="M84 146h32l20 46H64z"/><rect class="pale" x="70" y="240" width="60" height="62" rx="9"/><rect class="accent" x="70" y="262" width="60" height="24"/>`,
   };
   let lampKey = '';
+  const GLYPH = {
+    bright: '<path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM3.500 4.900l1.400-1.400 2.900 2.900-1.400 1.400zM16.200 17.600l1.400-1.400 2.900 2.900-1.400 1.400zM19.100 3.500l1.400 1.400-2.900 2.900-1.400-1.400zM6.400 16.200l1.400 1.400-2.900 2.900-1.400-1.400z"/>',
+    movie: '<path d="M2 9h20v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM2 7.500L21 2l1 3.500L5.500 8H2z"/>',
+    wind: '<path d="M8 3h8l4 9H4zM11 12h2v7h4v2H7v-2h4z"/>',
+    night: '<path d="M10 2a8.500 8.500 0 0 0 11.500 11.500A10 10 0 1 1 10 2z"/>',
+  };
+  let scenes = [], sleepEnd = 0, sceneKey = '';
+  function drawScenes() {
+    const left = Math.ceil((sleepEnd - Date.now()) / 60e3), key = JSON.stringify(scenes) + (sleepEnd ? left : 'none');
+    if (key === sceneKey) return; sceneKey = key;
+    const button = (html, act, cls = '') => { const b = Object.assign(document.createElement('button'), { innerHTML: html, className: cls }); b.onclick = () => { if (!swiped) act(); }; return b; };
+    const text = t => Object.assign(document.createElement('span'), { id: 'sleepText', textContent: t });
+    $('scenes').replaceChildren(...scenes.map(x => { const b = button(`<svg viewBox="0 0 24 24" aria-hidden="true">${GLYPH[x.id] ?? GLYPH.bright}</svg>`, () => setScene(x)); b.append(x.name); return b; }),
+      Object.assign(document.createElement('i'), { className: 'gap' }),
+      ...!scenes.length ? [] : sleepEnd && left > 0 ? [text(`Lights off in ${left} min`), button('Cancel', () => sleep(0), 'short')] : [text('Off in'), ...[15, 30, 60].map(m => { const b = button(m + ' min', () => sleep(m), 'short'); b.ariaLabel = `Lights off in ${m} minutes`; return b; })]);
+  }
+  function sweep() { $('lamps').classList.add('sweep'); setTimeout(() => $('lamps').classList.remove('sweep'), 1100); }
+  function sleep(m) { sleepEnd = m ? Date.now() + m * 60e3 : 0; drawScenes(); send('sleep', { minutes: m }); }
+  function setScene(x) {
+    sweep(); sleepEnd = x.off_in ? Date.now() + x.off_in * 60e3 : 0; drawScenes();
+    for (const l of lights) { const w = x.set[l.id]; if (w == null || !l.online || l.manual && w) continue; l.on = !!w; if (typeof w === 'number') l.brightness = w; }
+    drawLights(); send('scenes/' + x.id);
+    if (x.off_in) note(`Goodnight. The rest goes off in ${x.off_in} minutes.`);
+  }
+  setInterval(drawScenes, 5000);
+  const glowing = l => l.on && l.online && !(l.manual && l.working === false);   // The warmer can have power and still be off.
   function drawLights() {
     if (sliding) return;
     const key = JSON.stringify(lights.map(l => [l.id, l.name, l.art]));
@@ -681,33 +763,42 @@ h1 { font-weight: 600; }
     })); }
     lights.forEach((l, i) => {
       const el = $('lamps').children[i], slider = el.querySelector('input');
-      el.classList.toggle('on', !!l.on && l.online); el.classList.toggle('gone', !l.online);
-      el.querySelector('small').textContent = l.online ? l.on ? 'On' : 'Off' : 'Not responding';
+      el.classList.toggle('on', glowing(l)); el.classList.toggle('gone', !l.online);
+      el.querySelector('small').textContent = !l.online ? 'Not responding' : !l.on ? 'Off' : glowing(l) ? 'On' : 'Press its button';
       el.querySelector('button').ariaPressed = String(!!l.on);
       if (l.color) { const c = `rgb(${l.color.map(Number).join(' ')})`; el.style.setProperty('--glow', `color-mix(in srgb, ${c} 70%, #fff)`); el.style.setProperty('--beam', `color-mix(in srgb, ${c} 42%, var(--tan))`); }
       else for (const k of ['--glow', '--beam']) el.style.removeProperty(k);
       if (slider) { slider.hidden = !l.online; slider.value = l.brightness ?? 100; reach(el, +slider.value); }
     });
-    const n = lights.filter(l => l.on && l.online).length;
-    $('howMany').textContent = !lights.length ? 'Lights' : n ? `${n} light${n > 1 ? 's' : ''} on` : 'Everything’s off'; $('allOff').disabled = !n;
+    const n = lights.filter(glowing).length;
+    $('howMany').textContent = !lights.length ? 'Lights' : n ? `${n} light${n > 1 ? 's' : ''} on` : 'Everything’s off'; $('allOff').disabled = !lights.some(l => l.on && l.online);
   }
   function reach(el, v) { el.style.setProperty('--reach', (.35 + v * .0065).toFixed(3)); el.style.setProperty('--at', v + '%'); }
   function flick(id) {
     const l = lights.find(x => x.id === id);
     if (!l.online) return note(l.name + ' isn’t responding. Check that it’s plugged in.');
-    l.on = !l.on; drawLights(); send('lights/' + id, { on: l.on });   // Answer the tap at once; the plug confirms a moment later.
+    l.on = !l.on; if (l.manual) { l.working = l.on ? false : null; if (l.on) note('It has power. Now press the button on the ' + l.name.toLowerCase() + '.'); }
+    drawLights(); send('lights/' + id, { on: l.on });   // Answer the tap at once; the plug confirms a moment later.
   }
   $('allOff').onclick = () => {
     if (swiped) return;
-    $('lamps').classList.add('sweep'); setTimeout(() => $('lamps').classList.remove('sweep'), 1100);   // They go out one after another.
+    sweep(); sleepEnd = 0; drawScenes();   // They go out one after another.
     lights.forEach(l => { if (l.all_off) l.on = false; }); drawLights(); send('off');
   };
 
   // ---- To do ----
+  {
+    const leaf = (x, y, turn, k, i) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})"><path class="leaf grow${i % 2 ? ' b' : ''}" style="transform-origin:0 50%" d="M0 0C14-26 52-30 78-8 54 18 18 18 0 0z"/></g>`;
+    const spots = [[150, 214, -32, 1], [150, 206, 212, .95], [152, 176, -14, 1.02], [149, 168, 196, 1.05], [151, 140, -40, .98], [149, 132, 222, .92], [151, 108, -20, .9], [149, 100, 204, .86], [150, 78, -52, .8], [149, 74, 236, .76]];
+    $('plant').innerHTML = `<path class="stem" pathLength="1" d="M150 250c-3-60 3-110 0-184"/>${spots.map((a, i) => leaf(...a, i)).join('')}<g class="flower grow" style="transform-origin:50% 60%">${[0, 60, 120, 180, 240, 300].map(a => `<ellipse class="petal" cx="150" cy="30" rx="12" ry="21" transform="rotate(${a} 150 50)"/>`).join('')}<circle class="eye" cx="150" cy="50" r="12"/></g><path class="pot" d="M98 250h104l-13 80h-78z"/><rect class="rim" x="90" y="234" width="120" height="24" rx="6"/>`;
+  }
   const cap = x => x ? x[0].toUpperCase() + x.slice(1) : '';
   function drawTodo() {
     const live = tasks ?? (feed?.todos ?? []).map(text => ({ text })), open = live.filter(t => !t.done).length;
     $('asof').textContent = !live.length && !tasks && !feed ? (HUB ? 'Connecting to the Pi.' : 'Press and hold the clock to connect the recap.') : open ? `${open} thing${open > 1 ? 's' : ''} left` : live.length ? 'All done. Nice.' : 'All clear.';
+    if (tasks && synced && Date.now() - new Date(synced) < 26 * 3600e3) $('asof').append(Object.assign(document.createElement('span'), { style: 'display:block;opacity:.8', textContent: 'Synced ' + new Date(synced).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) }));
+    const done = live.length - open;   // The plant grows a leaf for each thing checked off, and flowers when nothing is left.
+    $('plant').querySelectorAll('.leaf').forEach((el, i) => el.classList.toggle('out', i < 3 + done)); $('plant').querySelector('.stem').style.strokeDashoffset = done && !open ? 0 : Math.max(.06, .42 - done * .055); $('plant').querySelector('.flower').classList.toggle('out', done > 0 && !open);
     const old = new Map([...$('list').children].map(li => [li.dataset.id, li]));
     const rows = live.map(t => {
       const id = t.id ?? t.text; let li = old.get(id);
@@ -756,6 +847,70 @@ h1 { font-weight: 600; }
     f.onsubmit = e => { e.preventDefault(); const v = $('code').value.trim().toLowerCase(); f.remove(); if (v) { store.set('hub', v); follow().catch(() => {}); readFeed(); } };
     document.body.append(f); f.addEventListener('focusout', () => setTimeout(() => f.contains(document.activeElement) || f.remove(), 200)); $('code').focus();
   }
+
+  // ---- Timer: turn the red part to set it. The end time is kept, so a reload does not lose it. ----
+  const T = { set: 25 * 60, left: 25 * 60, end: 0, ringing: false };
+  try { Object.assign(T, JSON.parse(store.get('timer'))); T.ringing = false; } catch {}
+  {
+    const at = (deg, rad) => [250 + rad * Math.sin(deg * Math.PI / 180), 250 - rad * Math.cos(deg * Math.PI / 180)].map(v => v.toFixed(2));
+    let marks = '';
+    for (let i = 0; i < 60; i++) { const [a, b] = at(i * 6, i % 5 ? 228 : 221), [x, y] = at(i * 6, 235); marks += `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="var(${i % 5 ? '--dim' : '--cream'})" stroke-width="${i % 5 ? 2.5 : 4}"/>`; }
+    for (let i = 0; i < 12; i++) { const [x, y] = at(i * 30, 194); marks += `<text x="${x}" y="${(+y + 13).toFixed(2)}">${i ? i * 5 : 60}</text>`; }
+    $('face').innerHTML = `<svg viewBox="0 0 500 500" role="slider" aria-label="Minutes" aria-valuemin="1" aria-valuemax="60"><circle cx="250" cy="250" r="249" fill="var(--walnut)"/>${marks}<path id="wedge"/><g id="knob"><line x1="250" y1="250" x2="250" y2="104" stroke="var(--cream)" stroke-width="7"/><circle cx="250" cy="104" r="15" fill="var(--cream)"/></g><circle cx="250" cy="250" r="26" fill="var(--cream)"/><circle cx="250" cy="250" r="7" fill="var(--walnut)"/></svg>`;
+    $('presets').append(...[5, 25, 45, 60].map(m => { const b = Object.assign(document.createElement('button'), { textContent: m }); b.ariaLabel = m + ' minutes'; b.onclick = () => { if (!swiped) turnTo(m * 60); }; return b; }));
+  }
+  const keepTimer = () => store.set('timer', JSON.stringify({ set: T.set, left: T.left, end: T.end }));
+  let shownWedge = 0, wedgeRun = 0;
+  function wedge(sec) {
+    shownWedge = sec; const a = Math.min(359.99, sec / 10), rad = a * Math.PI / 180, x = 250 + 146 * Math.sin(rad), y = 250 - 146 * Math.cos(rad);
+    $('wedge').setAttribute('d', a < .05 ? '' : `M250 250V104A146 146 0 ${a > 180 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`); $('knob').setAttribute('transform', `rotate(${a.toFixed(2)} 250 250)`);
+  }
+  function drawTimer() {
+    const left = T.end ? Math.max(0, (T.end - Date.now()) / 1000) : T.left, n = Math.ceil(left - .02), text = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+    if (T.end && left <= 0) return ring();
+    if (!wedgeRun) wedge(left);
+    if ($('left').textContent !== text) { $('left').textContent = text; $('chip').textContent = text; }
+    $('chip').hidden = !T.end || tab === 'timer' || shown === 'setup'; $('go').textContent = T.ringing ? 'Stop' : T.end ? 'Pause' : T.left < T.set && T.left > 0 ? 'Resume' : 'Start'; $('go').disabled = !T.ringing && !T.end && left < 1;
+    $('until').textContent = T.ringing ? 'Time’s up.' : T.end ? 'Done at ' + new Date(T.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Turn the dial or pick a time.';
+  }
+  function turnTo(sec) {   // The red part swings to the new time instead of jumping.
+    quiet(); T.set = T.left = sec; if (T.end) T.end = Date.now() + sec * 1000; keepTimer(); cancelAnimationFrame(wedgeRun); wedgeRun = 0;
+    const from = shownWedge, t0 = performance.now(), ease = x => 1 - (1 - x) ** 4;
+    if (!calm.matches) { const go = t => { const x = Math.min(1, Math.max(0, (t - t0) / 650)); wedge(from + (sec - from) * ease(x)); wedgeRun = x < 1 ? requestAnimationFrame(go) : 0; }; wedgeRun = requestAnimationFrame(go); }
+    drawTimer(); linger();
+  }
+  let audio, chimes, turning = null;
+  function chime() {
+    if (!audio) return;
+    [0, .22, .44].forEach((d, i) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d; o.type = 'triangle'; o.frequency.value = [659, 784, 1047][i]; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + 1.1); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1.2); });
+  }
+  function ring() {
+    const late = Date.now() - T.end; T.end = 0; T.left = 0; keepTimer();
+    if (late > 10 * 60e3) { T.left = T.set; return drawTimer(); }   // It ran out long ago, with the page closed.
+    T.ringing = true; $('timer').classList.add('ring'); awakeUntil = Date.now() + 60e3; go('timer'); drawTimer(); tick();
+    chime(); let n = 0; chimes = setInterval(() => ++n > 20 ? quiet() : chime(), 2000);
+  }
+  function quiet() { if (!T.ringing) return; T.ringing = false; clearInterval(chimes); $('timer').classList.remove('ring'); T.left = T.set; drawTimer(); linger(); }
+  $('go').onclick = () => {
+    if (swiped) return; if (T.ringing) return quiet();
+    try { audio ??= new (window.AudioContext ?? window.webkitAudioContext)(); audio.resume(); } catch {}   // Sound is only allowed after a tap.
+    if (T.end) { T.left = Math.max(0, (T.end - Date.now()) / 1000); T.end = 0; } else T.end = Date.now() + T.left * 1000;
+    keepTimer(); drawTimer(); linger();
+  };
+  $('reset').onclick = () => { if (swiped) return; quiet(); T.end = 0; turnTo(T.set); };
+  $('chip').onclick = () => { if (!swiped) go('timer'); };
+  const angle = e => { const b = $('face').getBoundingClientRect(); return (Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY) * 180 / Math.PI + 360) % 360; };
+  $('face').addEventListener('pointerdown', e => {
+    quiet(); $('face').setPointerCapture(e.pointerId); cancelAnimationFrame(wedgeRun); wedgeRun = 0; const now = Math.max(0, T.end ? (T.end - Date.now()) / 1000 : T.left); T.end = 0;
+    turning = { last: angle(e), at: now / 10 };
+  });
+  $('face').addEventListener('pointermove', e => {
+    if (!turning) return;
+    const a = angle(e), d = (a - turning.last + 540) % 360 - 180; turning.last = a; turning.at = Math.min(360, Math.max(6, turning.at + d));   // Follows the turn, so it can't jump across the top.
+    T.set = T.left = Math.round(turning.at / 6) * 60; drawTimer(); wedge(turning.at * 10);
+  });
+  for (const e of ['pointerup', 'pointercancel']) $('face').addEventListener(e, () => { if (!turning) return; turning = null; turnTo(Math.max(60, Math.round(T.left / 60) * 60)); });
+  drawTimer(); setInterval(drawTimer, 250);
 
   drawLights(); drawTodo(); follow();
 

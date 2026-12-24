@@ -4,10 +4,11 @@
 Plugs   -> MQTT, using Tasmota's own topics (cmnd/<id>/POWER, stat/<id>/POWER, tele/<id>/LWT)
 Govee   -> its LAN API over UDP, also bridged to MQTT so the ESP32 panel only has to speak MQTT:
            publish ON, OFF, TOGGLE or 1-100 to room/govee/set, state comes back on stat/govee/POWER
-To-dos  -> a list kept on this Pi: the morning feed's to-dos, plus whatever is added on the iPad
+To-dos  -> a list kept on this Pi. Changes go to hub.json in the private room-feed repo, and a scheduled task
+           copies them to and from the Weekly To-Do app (see sync.py there)
 Browser -> HTTP on localhost only. Caddy sits in front and adds HTTPS.
 """
-import hmac, json, os, secrets, socket, struct, threading, time, urllib.error, urllib.request
+import base64, hmac, json, os, secrets, socket, struct, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -16,6 +17,8 @@ import paho.mqtt.client as mqtt
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = json.load(open(os.environ.get('HUB_CONFIG', '/etc/room-hub/config.json')))
 DEVICES = json.load(open(os.environ.get('HUB_DEVICES', os.path.join(HERE, 'devices.json'))))
+SCENES = json.load(open(os.environ.get('HUB_SCENES', os.path.join(HERE, 'scenes.json'))))
+MANUAL = {d['id'] for d in DEVICES if d.get('manual')}     # has its own power button: the plug can cut it, but not start it
 PLUGS = {d['id'] for d in DEVICES if d['type'] == 'plug'}
 GOVEE = next((d for d in DEVICES if d['type'] == 'govee'), None)
 
@@ -35,13 +38,13 @@ def update(dev, **new):
 
 def snapshot():
     return {'rev': rev, 'lights': [{'id': d['id'], 'name': d['name'], 'type': d['type'], 'art': d.get('art'),
-                                    'all_off': bool(d.get('all_off')), **state[d['id']]} for d in DEVICES], 'todos': visible_todos()}
+                                    'all_off': bool(d.get('all_off')), 'manual': d['id'] in MANUAL, **state[d['id']]} for d in DEVICES], 'todos': visible_todos(), 'synced': synced, 'scenes': SCENES,
+            'sleep_left': max(0, round(sleep_until - time.time())) if sleep_until else 0}
 
 
-# ---- To-dos ----
+# ---- Files ----
 STATE = os.environ.get('HUB_STATE', '/var/lib/room-hub')
-FEED = os.environ.get('HUB_FEED', 'https://api.github.com/repos/hisheeem/room-feed/contents/today.json')
-todos, feed = [], None          # a to-do: id, text, done (when, or None), feed (True if the morning feed sent it)
+REPO = os.environ.get('HUB_REPO', 'https://api.github.com/repos/hisheeem/room-feed/contents/')
 
 
 def load(name, default):
@@ -61,76 +64,180 @@ def keep(name, value):
     os.replace(path + '.new', path)     # never half a file, even if the power goes
 
 
-def visible_todos():
-    now = time.time()
-    shown = [t for t in todos if not t['done'] or now - t['done'] < 12 * 3600]
-    return [{'id': t['id'], 'text': t['text'], 'done': bool(t['done'])} for t in sorted(shown, key=lambda t: bool(t['done']))]
-
-
-def todos_changed():
-    """Call with `changed` held."""
+def bump():
+    """Tell every waiting page. Call with `changed` held."""
     global rev
-    keep('todos.json', todos)
     rev += 1
     changed.notify_all()
 
 
-def same(a, b):
-    return a.strip().lower() == b.strip().lower()
+# ---- To-dos ----
+# id, text, done (when, in ms, or None), at (when it last changed here, in ms; 0 if it came from the app).
+# A change newer than `ack` has not reached the app yet, so it wins over whatever the app says.
+todos, ack, synced, feed = [], 0, None, None
+unsent = threading.Event()
+
+
+def ms():
+    return int(time.time() * 1000)
+
+
+def visible_todos():
+    shown = [t for t in todos if not t['done'] or ms() - t['done'] < 12 * 3600e3]
+    return [{'id': t['id'], 'text': t['text'], 'done': bool(t['done'])} for t in sorted(shown, key=lambda t: bool(t['done']))]
+
+
+def keep_todos():
+    keep('todos.json', {'items': todos, 'ack': ack, 'synced': synced})
+    bump()
+
+
+def load_todos():
+    global todos, ack, synced
+    saved = load('todos.json', {})
+    if isinstance(saved, list):     # the first version of this file
+        saved = {'items': [{'id': 'hub-' + t['id'], 'text': t['text'], 'done': t['done'] and int(t['done'] * 1000), 'at': ms()} for t in saved if not t['feed']]}
+    todos, ack, synced = saved.get('items', []), saved.get('ack', 0), saved.get('synced')
+    if any(t['at'] > ack for t in todos):
+        unsent.set()
 
 
 def add_todo(text):
     with changed:
-        if not any(same(t['text'], text) and not t['done'] for t in todos):
-            todos.insert(0, {'id': secrets.token_hex(6), 'text': text, 'done': None, 'feed': False})
-            todos_changed()
+        if not any(t['text'].lower() == text.lower() and not t['done'] for t in todos):
+            todos.insert(0, {'id': 'hub-' + secrets.token_hex(6), 'text': text, 'done': None, 'at': ms()})
+            keep_todos()
+            unsent.set()
 
 
 def check_todo(tid, done):
     with changed:
         for t in todos:
             if t['id'] == tid:
-                t['done'] = time.time() if done else None
-                todos_changed()
+                if bool(t['done']) != done:
+                    t['done'] = ms() if done else None
+                    t['at'] = ms()
+                    keep_todos()
+                    unsent.set()
                 return True
     return False
 
 
-def merge_feed(texts):
-    """The feed is rebuilt from the Weekly To-Do app. Something ticked off here stays ticked while the app still lists it, for a week."""
-    global todos
-    now = time.time()
+def merge(app):
+    global todos, ack, synced
     with changed:
-        old = json.dumps(todos)
-        new = [t for t in todos if (any(same(t['text'], x) for x in texts) and (not t['done'] or now - t['done'] < 7 * 86400) if t['feed']
-                                    else not t['done'] or now - t['done'] < 86400)]
-        for x in texts:
-            if not any(same(t['text'], x) for t in new):
-                new.append({'id': secrets.token_hex(6), 'text': x, 'done': None, 'feed': True})
-        todos = new
-        if json.dumps(todos) != old:
-            todos_changed()
+        before = json.dumps([todos, ack, synced])
+        ack, synced = max(ack, app['ack']), app.get('synced')
+        mine = {t['id']: t for t in todos}
+        listed = {x['id'] for x in app['items']}
+        extra = [t for t in todos if t['id'] not in listed and (t['at'] > ack or t['done'] and ms() - t['done'] < 12 * 3600e3)]
+        todos = extra + [mine[x['id']] if x['id'] in mine and mine[x['id']]['at'] > ack else {'id': x['id'], 'text': x['text'], 'done': None, 'at': 0} for x in app['items']]
+        if json.dumps([todos, ack, synced]) != before:
+            keep_todos()
+
+
+# ---- The private room-feed repo on GitHub ----
+def github(name, put=None, raw=True):
+    req = urllib.request.Request(REPO + name, method='PUT' if put else 'GET', data=json.dumps(put).encode() if put else None, headers={
+        'Authorization': 'Bearer ' + CONFIG['feed_token'], 'User-Agent': 'room-hub', 'Accept': 'application/vnd.github.raw+json' if raw else 'application/vnd.github+json'})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.load(r)
+
+
+def attempt(what, job):
+    try:
+        return job() or True
+    except urllib.error.HTTPError as e:
+        print(what, 'refused:', e.code, '(check the token)' if e.code in (401, 403, 404) else '', flush=True)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        print(what, 'failed:', repr(e), flush=True)
+
+
+def read_feed():
+    global feed
+    feed = github('today.json')
+    keep('feed.json', feed)
 
 
 def feed_watch():
-    global feed
-    connected = False
+    said = False
     while True:
-        try:
-            req = urllib.request.Request(FEED, headers={'Authorization': 'Bearer ' + CONFIG['feed_token'], 'Accept': 'application/vnd.github.raw+json', 'User-Agent': 'room-hub'})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                fresh = json.load(r)
-            if not connected:
-                connected = True
-                print('Morning feed connected', flush=True)
-            feed = fresh
-            keep('feed.json', feed)
-            merge_feed([x.strip() for x in feed.get('todos') or [] if isinstance(x, str) and x.strip()])
-        except urllib.error.HTTPError as e:
-            print('Morning feed refused:', e.code, '(check the token)' if e.code in (401, 403, 404) else '', flush=True)
-        except (OSError, ValueError, AttributeError) as e:
-            print('Morning feed failed:', e, flush=True)
-        time.sleep(600)
+        ok = attempt('Morning feed', read_feed)
+        attempt('To-do list', lambda: merge(github('todos.json')))
+        if ok and not said:
+            said = True
+            print('Morning feed connected', flush=True)
+        time.sleep(300)
+
+
+def send_todos():
+    with changed:
+        out = [t for t in todos if t['at'] > ack]
+        body = {'v': 1, 'seq': max([t['at'] for t in out], default=ack), 'items': out}
+    put = {'message': 'To-dos from the hub', 'content': base64.b64encode(json.dumps(body, ensure_ascii=False, indent=1).encode()).decode()}
+    try:
+        put['sha'] = github('hub.json', raw=False)['sha']
+    except urllib.error.HTTPError as e:
+        if e.code != 404:       # 404: the file isn't there yet
+            raise
+    github('hub.json', put)
+
+
+def send_watch():
+    while True:
+        unsent.wait()
+        time.sleep(float(os.environ.get('HUB_SEND_WAIT', 45)))      # several taps in a row make one commit
+        unsent.clear()
+        if not attempt('To-do sync', send_todos):
+            time.sleep(120)
+            unsent.set()
+
+
+# ---- Scenes and the sleep timer ----
+sleep_until = 0
+
+
+def set_sleep(minutes):
+    global sleep_until
+    with changed:
+        sleep_until = time.time() + minutes * 60 if minutes else 0
+        keep('sleep.json', sleep_until)
+        bump()
+
+
+def all_off():
+    for d in DEVICES:
+        if d.get('all_off'):
+            switch(d['id'], False)
+
+
+def run_scene(scene):
+    for dev, want in scene['set'].items():
+        if dev not in state or not state[dev]['online'] or dev in MANUAL and want:
+            continue
+        if type(want) is int and dev not in PLUGS:
+            govee_brightness(want)
+        else:
+            switch(dev, bool(want))
+    set_sleep(scene.get('off_in', 0))
+
+
+def sleep_watch():
+    while True:
+        time.sleep(1)
+        if sleep_until and time.time() >= sleep_until:
+            print('Sleep timer: lights off', flush=True)
+            all_off()
+            set_sleep(0)
+
+
+def power_watch():
+    """Ask a plug how much its device is really using. A warmer waiting for its own button uses almost nothing."""
+    while True:
+        for p in MANUAL & PLUGS:
+            if state[p]['online'] and state[p]['on']:
+                broker.publish(f'cmnd/{p}/Status', '10')
+        time.sleep(4)
 
 
 # ---- MQTT ----
@@ -139,7 +246,7 @@ def on_connect(client, _userdata, _flags, rc, *_):
         print('MQTT login failed:', rc, flush=True)
         return
     print('MQTT connected', flush=True)
-    client.subscribe([('stat/+/POWER', 0), ('tele/+/LWT', 0), ('room/govee/set', 0)])
+    client.subscribe([('stat/+/POWER', 0), ('stat/+/STATUS10', 0), ('tele/+/LWT', 0), ('room/govee/set', 0)])
     for p in PLUGS:
         client.publish(f'cmnd/{p}/POWER', '')     # an empty command asks a plug for its state
 
@@ -156,9 +263,14 @@ def on_message(client, _userdata, msg):
     kind, dev, leaf = msg.topic.split('/')
     if dev not in PLUGS:
         return
-    if leaf == 'POWER' and text in ('ON', 'OFF'):
+    if leaf == 'STATUS10':
+        try:
+            update(dev, working=float(json.loads(text)['StatusSNS']['ENERGY']['Power']) > 4)
+        except (ValueError, KeyError, TypeError):
+            pass        # this plug has no power meter
+    elif leaf == 'POWER' and text in ('ON', 'OFF'):
         # A retained message is only the last known state. LWT says whether the plug is really there.
-        update(dev, on=text == 'ON', **({} if msg.retain else {'online': True}))
+        update(dev, on=text == 'ON', **({'working': None} if dev in MANUAL and state[dev]['on'] is not (text == 'ON') else {}), **({} if msg.retain else {'online': True}))
     elif leaf == 'LWT':
         update(dev, online=text == 'Online')
         if text == 'Online':
@@ -295,9 +407,20 @@ class Api(BaseHTTPRequestHandler):
         if not self.allowed():
             return
         if self.path == '/api/off':
-            for d in DEVICES:
-                if d.get('all_off'):
-                    switch(d['id'], False)
+            all_off()
+            set_sleep(0)
+            return self.reply(202, {'ok': True})
+        if self.path == '/api/sleep':
+            minutes = body.get('minutes') if isinstance(body, dict) else None
+            if type(minutes) is not int or not 0 <= minutes <= 240:
+                return self.reply(400, {'error': 'bad request'})
+            set_sleep(minutes)
+            return self.reply(200, {'ok': True})
+        if self.path.startswith('/api/scenes/'):
+            scene = next((x for x in SCENES if x['id'] == self.path.removeprefix('/api/scenes/')), None)
+            if not scene:
+                return self.reply(404, {'error': 'not found'})
+            run_scene(scene)
             return self.reply(202, {'ok': True})
         if self.path.startswith('/api/todos'):
             if not isinstance(body, dict):
@@ -333,9 +456,15 @@ class Api(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    todos, feed = load('todos.json', []), load('feed.json', None)
+    load_todos()
+    feed, sleep_until = load('feed.json', None), load('sleep.json', 0)
+    if sleep_until and time.time() - sleep_until > 1800:
+        sleep_until = 0      # the Pi was off when it ran out: don't surprise anyone hours later
+    for job in (sleep_watch, power_watch):
+        threading.Thread(target=job, daemon=True).start()
     if CONFIG.get('feed_token'):
-        threading.Thread(target=feed_watch, daemon=True).start()
+        for job in (feed_watch, send_watch):
+            threading.Thread(target=job, daemon=True).start()
     broker.connect_async(CONFIG.get('mqtt_host', '127.0.0.1'), 1883, 30)
     broker.loop_start()
     if GOVEE:

@@ -24,7 +24,7 @@ PY
 fi
 if ! grep -q '"feed_token": "[^"]' /etc/room-hub/config.json; then
   echo
-  echo "GitHub token for the morning recap and to-dos (read-only, room-feed only)."
+  echo "GitHub token for the morning recap and to-dos (room-feed only, Contents: Read and write)."
   read -rsp "Paste it, or press Enter to skip (nothing shows): " FT </dev/tty; echo
   FT="$FT" python3 - <<'PY'
 import json, os
@@ -59,7 +59,7 @@ chown root:caddy /etc/room-hub/ca.key; chmod 640 /etc/room-hub/ca.key; chmod 644
 
 install -m 644 index.html icon.png inter.woff2 inter-LICENSE.txt /opt/room-hub/www/
 install -m 644 /etc/room-hub/ca.crt /opt/room-hub/public/ca.crt
-install -m 644 pi/hub.py pi/devices.json /opt/room-hub/
+install -m 644 pi/hub.py pi/devices.json pi/scenes.json /opt/room-hub/
 install -m 644 pi/room-hub.service /etc/systemd/system/
 if [ -f /etc/caddy/Caddyfile ] && ! grep -q '^# room-hub' /etc/caddy/Caddyfile; then cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.before-room-hub; fi
 sed "s/HOSTNAME/$HOST/g" pi/Caddyfile > /etc/caddy/Caddyfile

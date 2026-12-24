@@ -1,0 +1,6 @@
+[
+  { "id": "bright", "name": "Bright",    "set": { "lamp1": true,  "lamp2": true,  "strip": true,  "govee": 100 } },
+  { "id": "movie",  "name": "Movie",     "set": { "lamp1": false, "lamp2": false, "strip": true,  "govee": 15 } },
+  { "id": "wind",   "name": "Wind down", "set": { "lamp1": false, "lamp2": true,  "strip": true,  "govee": 30 } },
+  { "id": "night",  "name": "Goodnight", "set": { "lamp1": false, "lamp2": true,  "strip": false, "govee": false, "candle": false }, "off_in": 10 }
+]
