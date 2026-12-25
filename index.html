@@ -523,7 +523,9 @@ h1 { font-weight: 600; }
     $('view').className = 'page ' + a.mood; $('vCard').hidden = true;
     const paint = getComputedStyle($('view')), dimmed = matchMedia('(prefers-color-scheme: dark)').matches, edge = (name, from) => document.documentElement.style.setProperty(name, paint.getPropertyValue(from).trim().replace(/[0-9a-f]{2}/gi, c => Math.round(parseInt(c, 16) * (dimmed ? .74 : 1)).toString(16).padStart(2, '0')));
     edge('--vtop', '--glass'); edge('--vfloor', '--near');
-    const box = `viewBox="0 ${top} 1180 ${high}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"`, rnd = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }, layer = (id, art, k = '') => `<svg id="${id}" class="${k}" ${box}>${art}</svg>`;
+    const box = `viewBox="0 ${top} 1180 ${high}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"`, rnd = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }, whole = 1180 * innerHeight / w >= 660,
+      // Each layer is only as big as what is on it. Full-size ones add up to a lot of memory, and iPadOS throws out pages that use too much.
+      layer = (id, art, at) => at && whole ? `<svg id="${id}" style="left:${at[0] / 11.8}%;top:${(at[1] - top) / high * 100}%;width:${at[2] / 11.8}%;height:${at[3] / high * 100}%" viewBox="${at.join(' ')}" preserveAspectRatio="none" aria-hidden="true">${art}</svg>` : `<svg id="${id}" ${box}>${art}</svg>`;
     // The sun crosses from left to right between sunrise and sunset. The moon goes where it really is, kept clear of the words and the clock.
     const x = a.dark ? Math.min(860, 740 + m.west * 240) : 110 + a.part * 960, y = a.dark ? 470 - Math.sin(Math.max(0, m.alt)) * 390 : 600 - Math.sin(a.part * Math.PI) * 450, shines = !a.grey && (!a.dark || m.up);
     const star = (i, r) => `<circle cx="${(rnd(i) * 1180).toFixed()}" cy="${(top + rnd(i + 300) * (440 - top)).toFixed()}" r="${r}"/>`, many = Math.round(70 * (440 - top) / 440);
@@ -542,28 +544,32 @@ h1 { font-weight: 600; }
       <path fill="${steel}" d="M0 671l7-19q2-5 8-5h138q6 0 8 5l7 19q0 7-5 7H5q-5 0-5-7z"/><path fill="${black}" d="M17 651h134v13H17z"/><path fill="${glass}" d="${[20, 45, 71, 87, 112, 137].map((l, i) => `M${l} 653h${i === 2 || i === 3 ? 10 : 11}v9h-${i === 2 || i === 3 ? 10 : 11}z`).join('')}"/>
       ${[33, 58.500, 99.500, 125].map(l => `<path fill="${black}" d="M${l} 651h10v26h-10z"/><path fill="${glass}" d="M${l + 1.200} 653h3.200v20h-3.200zM${l + 5.600} 653h3.200v20h-3.200z"/>`).join('')}<path fill="${shade}" d="M55 647h2v31h-2zM111 647h2v31h-2z"/>
       ${nose}<g transform="translate(168 0) scale(-1 1)">${nose}</g><path fill="${black}" d="M22 678h22v3H22zM73 678h22v3H73zM124 678h22v3h-22zM10 677.500h148v1.500H10z"/>
-      ${last ? '<circle cx="4" cy="670" r="1.700" fill="var(--red)"/>' : `<path fill="${black}" d="M-6 673h8v3h-8z"/>`}${first ? `<circle cx="164" cy="670" r="1.900" fill="#fff3cf"/>${a.dark ? '<path fill="#fff3cf" opacity=".13" d="M166 669l120-13v26l-120-10z"/>' : ''}` : ''}</g>`;
+      ${last ? '<circle cx="4" cy="670" r="1.700" fill="var(--red)"/>' : `<path fill="${black}" d="M-6 673h8v3h-8z"/>`}${first ? `<circle cx="164" cy="670" r="1.900" fill="#fff3cf"/>${a.dark ? '<path fill="#fff3cf" opacity=".13" d="M165 669q80-13 116-5 14 5 0 9-50 8-116-1z"/>' : ''}` : ''}</g>`;
     const poles = [...Array(5)].map((_, i) => 116 + i * 276);
     $('scene').innerHTML = layer('vSky', `<rect y="${top}" width="1180" height="${high}" fill="var(--glass)"/>${shines ? [[430, 'h1'], [290, 'h2'], [165, 'h3']].map(([q, c]) => `<circle cx="${x.toFixed()}" cy="${y.toFixed()}" r="${a.dark ? q * .62 : q}" fill="var(--${c})"/>`).join('') : ''}${a.dark && !a.grey ? `<g fill="var(--sun)" opacity=".8">${[...Array(many)].map((_, i) => star(i, i % 4 ? 1.3 : 2)).join('')}</g>` : ''}${shines ? a.dark ? moonArt(x.toFixed(), y.toFixed(), 46, m) : `<circle cx="${x.toFixed()}" cy="${y.toFixed()}" r="56" fill="var(--sun)"/>` : ''}`)
-      + (a.dark && !a.grey ? layer('vTwinkle', `<g fill="var(--sun)">${[...Array(12)].map((_, i) => star(i + 100, 2.8)).join('')}</g>`) : '')
-      + (a.clouds < 4 ? layer('vPlane', `<g transform="translate(10 300)"><path fill="var(--b1)" d="M0 0l9-3h17l7-9h4l-3 9h9q6 0 6 3t-6 3H16l-8 8H4l3-8z"/>${a.dark ? '<circle cx="24" cy="4" r="2.600" fill="var(--red)"/>' : ''}</g>`) : '')
-      + (a.clouds ? layer('vCloudA', puff(560, 250, 1.7) + (a.clouds > 2 ? puff(980, 210, 2.4) + puff(150, 330, 2) + puff(420, 150, 2) : '')) : '') + (a.clouds > 1 ? layer('vCloudB', puff(860, 330, 1.35) + (a.clouds > 2 ? puff(720, 170, 2.3) + puff(300, 230, 1.9) + puff(1120, 380, 1.7) : '')) : '')
-      + (a.code >= 95 ? layer('vBolt', '<path transform="translate(520 250) scale(2.2)" d="M14 0l-26 46H6l-11 40 36-54H12l13-32z"/>') : '')
+      + (a.dark && !a.grey ? layer('vTwinkle', `<g fill="var(--sun)">${[...Array(12)].map((_, i) => star(i + 100, 2.8)).join('')}</g>`, [0, top, 1180, 450 - top]) : '')
+      + (a.clouds < 4 ? layer('vPlane', `<g transform="translate(10 300)"><path fill="var(--b1)" d="M0 0l9-3h17l7-9h4l-3 9h9q6 0 6 3t-6 3H16l-8 8H4l3-8z"/>${a.dark ? '<circle cx="24" cy="4" r="2.600" fill="var(--red)"/>' : ''}</g>`, [0, 280, 70, 50]) : '')
+      + (a.clouds ? layer('vCloudA', puff(560, 250, 1.7) + (a.clouds > 2 ? puff(980, 210, 2.4) + puff(150, 330, 2) + puff(420, 150, 2) : ''), [-80, 55, 1340, 325]) : '') + (a.clouds > 1 ? layer('vCloudB', puff(860, 330, 1.35) + (a.clouds > 2 ? puff(720, 170, 2.3) + puff(300, 230, 1.9) + puff(1120, 380, 1.7) : ''), [-80, 55, 1340, 365]) : '')
+      + (a.code >= 95 ? layer('vBolt', '<path transform="translate(520 250) scale(2.2)" d="M14 0l-26 46H6l-11 40 36-54H12l13-32z"/>', [500, 240, 110, 220]) : '')
       + (a.rain || a.snow ? '<canvas id="vFar"></canvas>' : '')
-      + layer('vCity', `<g transform="translate(0 91) scale(1 .87)"><path fill="var(--city)" d="${back}"/>${TOWERS.map(tower).join('')}</g><path fill="var(--mid)" d="${shops}"/><path fill="var(--b3)" opacity=".45" d="${shopLit}"/><path fill="var(--lamp)" d="${shopLit}"/>${[45, 48].includes(a.code) ? '<g fill="var(--cloud)" opacity=".8"><rect x="-40" y="380" width="620" height="44" rx="22"/><rect x="420" y="470" width="820" height="50" rx="25"/><rect x="-60" y="560" width="900" height="46" rx="23"/></g>' : ''}<g fill="var(--far)">${trees(676, 25, 34, -10, 1)}<rect y="684" width="1180" height="150"/></g>`)
-      + layer('vWire', `<path fill="none" stroke="${a.dark ? '#05090f' : 'var(--b2)'}" stroke-width="1.300" d="M0 627h1180${poles.map((q, i) => `M${q} 616Q${q + 138} 632 ${q + 276} 616`).join('')}M0 621q58 5 116-5"/><path fill="none" stroke="${a.dark ? '#05090f' : 'var(--b2)'}" stroke-width="3" d="${poles.map(q => `M${q} 684v-74M${q} 616h15v11`).join('')}"/>`)
-      + layer('vTrain', `<g transform="translate(0 -170.500) scale(1.250)">${lrv(0, false, true)}${lrv(174, true, false)}</g>`)
+      + layer('vCity', `<g transform="translate(0 91) scale(1 .87)"><path fill="var(--city)" d="${back}"/>${TOWERS.map(tower).join('')}</g><path fill="var(--mid)" d="${shops}"/><path fill="var(--b3)" opacity=".45" d="${shopLit}"/><path fill="var(--lamp)" d="${shopLit}"/>${[45, 48].includes(a.code) ? '<g fill="var(--cloud)" opacity=".8"><rect x="-40" y="380" width="620" height="44" rx="22"/><rect x="420" y="470" width="820" height="50" rx="25"/><rect x="-60" y="560" width="900" height="46" rx="23"/></g>' : ''}<g fill="var(--far)">${trees(676, 25, 34, -10, 1)}<rect y="684" width="1180" height="150"/></g>`, [0, 255, 1180, 565])
+      + layer('vWire', `<path fill="none" stroke="${a.dark ? '#05090f' : 'var(--b2)'}" stroke-width="1.300" d="M0 627h1180${poles.map((q, i) => `M${q} 616Q${q + 138} 632 ${q + 276} 616`).join('')}M0 621q58 5 116-5"/><path fill="none" stroke="${a.dark ? '#05090f' : 'var(--b2)'}" stroke-width="3" d="${poles.map(q => `M${q} 684v-74M${q} 616h15v11`).join('')}"/>`, [0, 600, 1180, 90])
+      + layer('vTrain', `<g transform="translate(0 -170.500) scale(1.250)">${lrv(0, false, true)}${lrv(174, true, false)}</g>`, [-10, 610, 600, 84])
       + (a.rain || a.snow ? '<canvas id="vNear"></canvas>' : '')
-      + layer('vTrees', `<path fill="var(--b2)" d="M0 680h1180v7H0z${[...Array(9)].map((_, i) => `M${40 + i * 138} 687h13v60h-13z`).join('')}"/><g fill="var(--near)">${trees(728, 32, 40, -20, 7)}<rect y="734" width="1180" height="100"/></g>`);
+      + layer('vTrees', `<path fill="var(--b2)" d="M0 680h1180v7H0z${[...Array(9)].map((_, i) => `M${40 + i * 138} 687h13v60h-13z`).join('')}"/><g fill="var(--near)">${trees(728, 32, 40, -20, 7)}<rect y="734" width="1180" height="100"/></g>`, [0, 672, 1180, 148]);
     fall(a);
   }
+  document.addEventListener('visibilitychange', () => {   // Asleep: hand the rain's memory back.
+    if (document.hidden) { falling++; fell = 0; for (const id of ['vFar', 'vNear']) if ($(id)) $(id).width = $(id).height = 0; }
+    else if (shown === 'view') drawView();
+  });
   // Rain and snow, one drop at a time. Each has its own distance, speed and length, and comes back somewhere new, so nothing repeats.
   let falling = 0;
   function fall(a) {
     const mine = ++falling, far = $('vFar'), close = $('vNear'); if (!far) return;
     const w = far.clientWidth, h = far.clientHeight; if (!w || !h) return void (fell = 0);   // Not on screen yet: the next draw starts it.
-    const k = w / 1180, dpr = Math.min(devicePixelRatio || 1, 2), deck = h - 140 * k, many = Math.round((a.snow ? a.hard || a.code === 75 ? 320 : 190 : a.hard ? 420 : a.code >= 61 ? 290 : 190) * h / (820 * k));
-    const pens = [far, close].map(c => { c.width = w * dpr; c.height = h * dpr; const p = c.getContext('2d'); p.scale(dpr, dpr); p.lineCap = 'round'; return p; });
+    const k = w / 1180, deck = h - 140 * k, many = Math.round((a.snow ? a.hard || a.code === 75 ? 320 : 190 : a.hard ? 420 : a.code >= 61 ? 290 : 190) * h / (820 * k));
+    const pens = [far, close].map((c, i) => { const dpr = Math.min(devicePixelRatio || 1, i ? 1.5 : 1); c.width = w * dpr; c.height = h * dpr; const p = c.getContext('2d'); p.scale(dpr, dpr); p.lineCap = 'round'; return p; });
     const born = (d, y) => { d.z = Math.random() ** 1.4; d.x = Math.random() * (w + 160 * k); d.y = y; d.v = (a.snow ? 34 + d.z * 62 : 620 + d.z * 560) * k * (.85 + Math.random() * .3); d.len = (9 + d.z * 19) * k * (.7 + Math.random() * .6); d.size = (a.snow ? 1.1 + d.z * 2.6 : .8 + d.z * 1.3) * k; d.sway = Math.random() * 6.3; return d; };
     const drops = [...Array(many)].map(() => born({}, Math.random() * h)), splashes = []; let last = 0, blow = 0;
     // Drops are drawn in four groups by distance: one stroke a group is far cheaper than one a drop.
@@ -1148,7 +1154,15 @@ h1 { font-weight: 600; }
     $('update').textContent = busy ? 'Updating' : state === 'failed' ? 'Update didn’t work. Try again' : 'Update ready';
   }
   $('update').onclick = async () => { if (swiped) return; drawUpdate('running'); try { if (!(await hub('update', { method: 'POST', body: '{}' })).ok) throw 0; } catch { drawUpdate('ready'); note('That did not reach the hub. Try again.'); } };
-  setInterval(() => { if (newer && !(now?.is_playing && now.device?.id === hubPlayer) && !T.end && !T.ringing && !saving && !document.activeElement?.matches('input') && !moving) location.reload(); }, 1000);
+  setInterval(() => { if (newer && !(now?.is_playing && now.device?.id === hubPlayer) && !T.end && !T.ringing && !saving && !document.activeElement?.matches('input') && !moving) reload(); }, 1000);
+  let reloading = false;
+  async function reload() {   // Only once the new page can really be fetched: a reload that fails leaves a white screen.
+    if (reloading || document.hidden) return; reloading = true;
+    try { const r = await fetch('./', { cache: 'reload', signal: AbortSignal.timeout(5000) }); if (r.ok && (await r.text()).includes('</html>')) return location.reload(); } catch {}
+    setTimeout(() => reloading = false, 4000);
+  }
+  if (location.pathname === '/') navigator.serviceWorker?.register('sw.js').catch(() => {});   // The copy that opens when the Wi-Fi is not back yet.
+  navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'newer') newer = true; });
   async function follow() {
     hubCall?.abort(); const call = hubCall = new AbortController();
     if (!HUB || !store.get('hub')) return;

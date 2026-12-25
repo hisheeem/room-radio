@@ -59,7 +59,7 @@ CNF
 fi
 chown root:caddy /etc/room-hub/ca.key; chmod 640 /etc/room-hub/ca.key; chmod 644 /etc/room-hub/ca.crt
 
-install -m 644 index.html icon.png inter.woff2 inter-LICENSE.txt /opt/room-hub/www/
+install -m 644 index.html sw.js icon.png inter.woff2 inter-LICENSE.txt /opt/room-hub/www/
 install -m 644 /etc/room-hub/ca.crt /opt/room-hub/public/ca.crt
 install -m 644 pi/hub.py pi/devices.json pi/scenes.json pi/update.sh /opt/room-hub/
 install -m 644 pi/room-hub.service pi/room-hub-update.service pi/room-hub-update.path /etc/systemd/system/
