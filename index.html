@@ -89,11 +89,12 @@ h1 { font-weight: 600; }
 }
 
 /* The window beside the clock: the real sky over Charlotte, drawn flat. */
-#sky { display: block; flex: 0 1 auto; min-height: 0; width: 100%; overflow: visible; --glass: #8db3b1; --h1: #a5c2b7; --h2: #c4d2bb; --h3: #e4e0bd; --sun: #fff4d2; --cloud: #f7eeda; --under: #dcd9c0; --city: #7d9a95; --city2: #66857f; --lamp: transparent; --crown: var(--city2); --edge: transparent; --far: #64794f; --near: #465a3b; }
-#sky.dawn { --glass: #8f8b9c; --h1: #b59799; --h2: #dba78e; --h3: #f3c896; --sun: #fff0cf; --cloud: #f2d3bb; --under: #cfa39a; --city: #7a6f7e; --city2: #655b6c; --lamp: #ffe2a0; --crown: #f7e4c4; --edge: #ffe2a0; --far: #5d6250; --near: #43493c; }
-#sky.dusk { --glass: #b85f45; --h1: #d17a4b; --h2: #e79a5b; --h3: #f6c27f; --sun: #fff0cf; --cloud: #f3bd8b; --under: #cf8259; --city: #8a4838; --city2: #703a30; --lamp: #ffd98c; --crown: #ffe7b5; --edge: #ffd98c; --far: #5a4a35; --near: #43372a; }
-#sky.dark { --glass: #1d2938; --h1: #243243; --h2: #2d3d4f; --h3: #3a4b5c; --sun: #f7eacb; --cloud: #46566a; --under: #35445a; --city: #26344a; --city2: #0f1722; --lamp: #ffd27a; --crown: #f4f1e4; --edge: #6fc3d0; --far: #26392f; --near: #1b2b24; }
-#sky.grey { --glass: #a3aba3; --cloud: #d9d6c8; --under: #bcbdb1; --city: #87918c; --city2: #737e7a; --far: #63704f; --near: #4a563d; } #sky.dark.grey { --glass: #28313c; --cloud: #414c5a; --under: #343e4b; --city: #222d3a; --city2: #0f1620; --far: #26392f; --near: #1b2b24; }
+#sky { display: block; flex: 0 1 auto; min-height: 0; width: 100%; overflow: visible; view-transition-name: window; } #sky:active { scale: .985; }
+.air { --glass: #8db3b1; --h1: #a5c2b7; --h2: #c4d2bb; --h3: #e4e0bd; --sun: #fff4d2; --cloud: #f7eeda; --under: #dcd9c0; --city: #7d9a95; --city2: #66857f; --lamp: transparent; --crown: var(--city2); --edge: transparent; --far: #64794f; --near: #465a3b; }
+.air.dawn { --glass: #8f8b9c; --h1: #b59799; --h2: #dba78e; --h3: #f3c896; --sun: #fff0cf; --cloud: #f2d3bb; --under: #cfa39a; --city: #7a6f7e; --city2: #655b6c; --lamp: #ffe2a0; --crown: #f7e4c4; --edge: #ffe2a0; --far: #5d6250; --near: #43493c; }
+.air.dusk { --glass: #b85f45; --h1: #d17a4b; --h2: #e79a5b; --h3: #f6c27f; --sun: #fff0cf; --cloud: #f3bd8b; --under: #cf8259; --city: #8a4838; --city2: #703a30; --lamp: #ffd98c; --crown: #ffe7b5; --edge: #ffd98c; --far: #5a4a35; --near: #43372a; }
+.air.dark { --glass: #1d2938; --h1: #243243; --h2: #2d3d4f; --h3: #3a4b5c; --sun: #f7eacb; --cloud: #46566a; --under: #35445a; --city: #26344a; --city2: #0f1722; --lamp: #ffd27a; --crown: #f4f1e4; --edge: #6fc3d0; --far: #26392f; --near: #1b2b24; }
+.air.grey { --glass: #a3aba3; --cloud: #d9d6c8; --under: #bcbdb1; --city: #87918c; --city2: #737e7a; --far: #63704f; --near: #4a563d; } .air.dark.grey { --glass: #28313c; --cloud: #414c5a; --under: #343e4b; --city: #222d3a; --city2: #0f1620; --far: #26392f; --near: #1b2b24; }
 #sky .frame { fill: none; stroke: var(--walnut); stroke-width: 15; } #sky .reveal { fill: none; stroke: var(--brass); stroke-width: 3; } #sky .bar { fill: none; stroke: var(--walnut); stroke-width: 6; } #sky .sill { fill: var(--walnut); } #sky .lip { fill: var(--brass); }
 #sky .drift { animation: drift 60s ease-in-out infinite alternate; } #sky .drift.b { animation-duration: 85s; animation-direction: alternate-reverse; } @keyframes drift { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
 #sky .crown { fill: none; stroke: var(--crown); stroke-width: 1.9; stroke-linecap: round; } #sky .edge { fill: none; stroke: var(--edge); stroke-width: 2; } #sky .seam { fill: none; stroke: var(--city); stroke-width: 1.8; opacity: .75; }
@@ -106,6 +107,23 @@ h1 { font-weight: 600; }
 #playing { position: relative; flex: none; display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 18px; background: var(--walnut); color: var(--cream); overflow: hidden; cursor: pointer; transition: scale .3s var(--ease); } #playing:active { scale: .98; } .sleep #playing { visibility: hidden; }
 #barArt { flex: none; width: 62px; height: 62px; object-fit: cover; border-radius: 10px; background: var(--dim); } #barText { flex: 1; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.25; letter-spacing: -.02em; } #barText p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #barSong { font-weight: 600; } #barBy { color: var(--brass); }
 #barPlay { flex: none; width: 52px; height: 52px; display: grid; place-items: center; } #barPlay svg { width: 27px; height: 27px; fill: currentColor; } #barAt { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--red); transform-origin: 0 50%; scale: 0 1; }
+
+/* ---------- The view: the same window, opened up. Each part is its own layer, so moving a cloud never redraws the city. ---------- */
+#view { overflow: hidden; background: var(--near, #1b2b24); } #scene { position: absolute; inset: 0; overflow: hidden; background: var(--glass); view-transition-name: window; --b1: var(--city2); --b2: color-mix(in srgb, var(--city2) 82%, #000); --b3: color-mix(in srgb, var(--city2) 80%, var(--h3)); --mid: color-mix(in srgb, var(--city) 55%, var(--city2)); }
+#scene svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } #scene .tower { pointer-events: auto; } #scene .tower.on { --b1: color-mix(in srgb, var(--city2) 72%, var(--sun)); --b2: color-mix(in srgb, var(--city2) 84%, var(--sun)); }
+#scene .line { fill: none; stroke: var(--b3); stroke-width: 1.4; } #scene .rods { fill: none; stroke: var(--crown); stroke-width: 2.6; stroke-linecap: round; } #scene .glow { fill: none; stroke: var(--edge); stroke-width: 3; }
+#vCloudA { animation: cloud 150s ease-in-out infinite alternate; } #vCloudB { animation: cloud 210s ease-in-out infinite alternate-reverse; } @keyframes cloud { from { transform: translateX(-5vw); } to { transform: translateX(5vw); } }
+#vTwinkle { animation: twinkle 6s ease-in-out infinite; } #vTrain { animation: train 75s linear infinite; } @keyframes train { 0% { transform: translateX(-42vw); } 22%, 100% { transform: translateX(104vw); } }
+#vPlane { animation: plane 140s linear infinite; } @keyframes plane { 0%, 45% { transform: translate(104vw, 0); } 90%, 100% { transform: translate(-8vw, -9vw); } } #vPlane circle { animation: bolt 2.4s steps(1) infinite; }
+#vWet.rain { animation: wet .75s linear infinite; } #vWet.snow { animation: wet 9s linear infinite; } @keyframes wet { to { transform: translate(-3vw, 16.949vw); } } #vWet line { stroke: #e9f0ea; stroke-width: 2.4; stroke-linecap: round; opacity: .6; } #vWet circle { fill: #fff; }
+#vBolt { fill: #ffe08a; animation: bolt 9s steps(1) infinite; } .moving #scene * { animation-play-state: paused !important; }
+#vText { position: absolute; left: var(--l); top: calc(var(--m) * .9); color: #2f1810; font-size: clamp(18px, 2.05vw, 28px); font-weight: 500; line-height: 1.34; letter-spacing: -.022em; pointer-events: none; display: grid; grid-template-columns: auto auto; column-gap: 2vw; align-items: center; justify-content: start; } #vDay, #vSong { grid-column: 1 / -1; } #view.dark #vText { color: #f5e8cf; }
+#vTemp { font-size: min(11.5vw, 17vh); font-weight: 600; line-height: .92; letter-spacing: -.065em; margin: .06em 0 .1em -.05em; } #vText strong { display: block; font-weight: 600; } #vSong { margin-top: .35em; max-width: 34vw; pointer-events: auto; text-align: left; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#vHours { position: absolute; left: var(--l); right: var(--r); bottom: calc(env(safe-area-inset-bottom) + 50px); display: flex; justify-content: space-between; color: #f5e8cf; pointer-events: none; font-size: clamp(15px, 1.55vw, 21px); line-height: 1.25; letter-spacing: -.015em; font-variant-numeric: tabular-nums; } #vHours b { display: block; font-size: 1.32em; font-weight: 600; letter-spacing: -.03em; } #vHours i { font-style: normal; color: #9fd0d6; } #vHours span { opacity: .82; }
+#view .dial { position: absolute; right: var(--r); top: calc(var(--m) * .7); height: 15vh; }
+#vCard { position: absolute; z-index: 2; translate: -50% -100%; width: max-content; max-width: 300px; padding: 11px 16px 12px; border-radius: 14px; background: #2f1810; color: #f5e8cf; font-size: 17px; line-height: 1.32; letter-spacing: -.012em; pointer-events: none; } #vCard strong { display: block; font-size: 1.12em; font-weight: 600; letter-spacing: -.025em; } #vCard span { color: #c39a70; }
+@media (prefers-color-scheme: dark) { #scene { filter: brightness(.74); } } @media (prefers-reduced-motion: reduce) { #scene * { animation: none !important; } #vTrain, #vPlane { display: none; } }
+@media (orientation: portrait) { #vText { font-size: 3vw; column-gap: 3.5vw; } #vTemp { font-size: 19vw; } #vSong { max-width: 60vw; } #view .dial { height: auto; width: 21vw; } #vHours { font-size: 2.3vw; bottom: 32px; } }
 
 /* ---------- Record wall: six of his, and today's pick at the end of the bottom ledge ---------- */
 #wall { --s: min(calc((100vw - var(--l) - var(--r)) * .197), 29.5vh); --g: calc(var(--s) * .165); --led: 54px; --top: calc((var(--fullh) - var(--s) * 2 - var(--led) * 2 - 4.5vh) / 2); --two: calc(var(--top) + var(--s) + var(--led) + 4.5vh); --big: calc(var(--s) * 1.34); --px: calc(var(--l) + var(--s) * 3 + var(--g) * 3 + 3.4vw); }
@@ -199,7 +217,7 @@ h1 { font-weight: 600; }
 @media (orientation: portrait) { #face { width: 80vw; left: 10vw; top: 7vh; transform: none; } #timerSide { left: 10vw; right: 10vw; top: auto; bottom: 7vh; transform: none; } #left { font-size: 19vw; } #until { font-size: 3vw; } }
 
 /* ---------- Between the song and the clock: the dial itself grows and moves, and the rest makes way ---------- */
-.dial { view-transition-name: dial; } #cover, #barArt { view-transition-name: cover; } #copy { view-transition-name: copy; } .low { view-transition-name: low; } #home .band { view-transition-name: band; } #date { view-transition-name: date; }
+.dial { view-transition-name: dial; } #cover, #barArt { view-transition-name: cover; } #copy { view-transition-name: copy; } .low { view-transition-name: low; } #home .band { view-transition-name: band; } #date, #vText { view-transition-name: date; }
 ::view-transition-group(*) { animation-duration: 1s; animation-timing-function: cubic-bezier(.4, 0, .1, 1); }
 ::view-transition-group(dial) { z-index: 5; }
 ::view-transition-old(dial) { display: none; } ::view-transition-new(dial) { animation: none; }
@@ -207,6 +225,7 @@ h1 { font-weight: 600; }
 ::view-transition-old(copy) { animation: leave .25s ease both; } ::view-transition-new(copy) { animation: arrive .6s var(--ease) .55s both; --from: 0 12px; }
 ::view-transition-old(band) { animation: slide .85s cubic-bezier(.4, 0, .1, 1) both; } ::view-transition-new(band) { animation: slide .85s cubic-bezier(.4, 0, .1, 1) reverse both; }
 ::view-transition-old(low) { animation: leave .5s ease both; --to: 0 60px; } ::view-transition-new(low) { animation: arrive .8s var(--ease) .4s both; --from: 0 40px; }
+::view-transition-old(window) { display: none; } ::view-transition-new(window) { animation: none; height: 100%; object-fit: cover; }
 ::view-transition-old(date) { animation: leave .25s ease both; } ::view-transition-new(date) { animation: arrive .8s var(--ease) .5s both; --from: 24px 0; }
 ::view-transition-old(yesterday), ::view-transition-old(today) { animation: leave .35s ease both; } ::view-transition-new(yesterday) { animation: arrive .8s var(--ease) .4s both; --from: -24px 0; } ::view-transition-new(today) { animation: arrive .8s var(--ease) .5s both; --from: 0 40px; }
 @keyframes leave { to { opacity: 0; translate: var(--to, 0 0); } } @keyframes arrive { from { opacity: 0; translate: var(--from, 0 0); } } @keyframes slide { to { translate: 0 100%; } }
@@ -238,8 +257,13 @@ h1 { font-weight: 600; }
   </div>
 </main>
 
-<section id="idle" class="page" hidden><div class="dial"></div><div id="side"><svg id="sky" viewBox="0 0 360 344" preserveAspectRatio="xMinYMid meet" aria-hidden="true"></svg><p id="date"></p><div id="playing" hidden><img id="barArt" alt=""><div id="barText"><p id="barSong"></p><p id="barBy"></p></div><button id="barPlay" aria-label="Play or pause"><svg viewBox="0 0 28 28"><path id="barIcon"/></svg></button><i id="barAt"></i></div></div></section>
+<section id="idle" class="page" hidden><div class="dial"></div><div id="side"><svg id="sky" class="air" viewBox="0 0 360 344" preserveAspectRatio="xMinYMid meet" aria-hidden="true"></svg><p id="date"></p><div id="playing" hidden><img id="barArt" alt=""><div id="barText"><p id="barSong"></p><p id="barBy"></p></div><button id="barPlay" aria-label="Play or pause"><svg viewBox="0 0 28 28"><path id="barIcon"/></svg></button><i id="barAt"></i></div></div></section>
 
+<section id="view" class="page" hidden>
+  <div id="scene" class="air"></div><div id="vCard" hidden></div>
+  <div id="vText"><strong id="vDay"></strong><p id="vTemp"></p><div><strong id="vNow"></strong><p id="vMore"></p></div><button id="vSong" hidden></button></div>
+  <div id="vHours"></div><div class="dial"></div>
+</section>
 <section id="wall" class="page" hidden>
   <div class="ledge one"></div><div class="ledge two"></div><div id="records"></div>
   <div id="pick"><p id="pickHead"></p><p id="pickWhy"></p></div><div class="dial"></div>
@@ -294,7 +318,7 @@ h1 { font-weight: 600; }
     $('dots').hidden = name === 'setup';
     if (name === shown) return ready();
     shown = name; shownAt = Date.now();
-    const swap = () => { ['player', 'idle', 'recap', 'wall', 'setup'].forEach(i => $(i).hidden = i !== name); ground(); turnHands(); ready(); };
+    const swap = () => { ['player', 'idle', 'recap', 'wall', 'view', 'setup'].forEach(i => $(i).hidden = i !== name); ground(); turnHands(); ready(); };
     if (document.startViewTransition && !calm.matches && !document.hidden && still()) { const c = changing = document.startViewTransition(swap); c.finished.finally(() => { if (changing === c) changing = null; }); } else swap();
   }
   let noteTimer;
@@ -370,7 +394,7 @@ h1 { font-weight: 600; }
   let weatherAt = 0, sky = null;
   async function lookOutside() {
     try {
-      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.23&longitude=-80.84&current=temperature_2m,weather_code&hourly=precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&temperature_unit=fahrenheit&timezone=America%2FNew_York&timeformat=unixtime&forecast_days=2');
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=35.23&longitude=-80.84&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&temperature_unit=fahrenheit&timezone=America%2FNew_York&timeformat=unixtime&forecast_days=2');
       if (!r.ok) throw 0;
       const { current: c, hourly: h, daily: d } = await r.json(), wet = i => h.weather_code[i] >= 51 && h.precipitation_probability[i] >= 40, dayEnd = d.sunrise[1];
       const hour = i => new Date(h.time[i] * 1000).toLocaleTimeString([], { hour: 'numeric' }), here = h.time.findLastIndex(t => t <= c.time), kind = i => h.weather_code[i] >= 95 ? 'Storms' : [71, 73, 75, 77, 85, 86].includes(h.weather_code[i]) ? 'Snow' : 'Rain';
@@ -378,18 +402,41 @@ h1 { font-weight: 600; }
       const late = new Date().getHours() >= 18, k = late ? 1 : 0;   // In the evening, tomorrow is the useful one.
       weather = [`${Math.round(c.temperature_2m)}°${SKY[c.weather_code] ? ', ' + SKY[c.weather_code] : ''}`,
         next > 0 ? now ? `Stops around ${hour(next)}` : `${kind(next)} around ${hour(next)}` : '', `${late ? 'Tomorrow' : 'Today'} ${Math.round(d.temperature_2m_max[k])}° / ${Math.round(d.temperature_2m_min[k])}°`].filter(Boolean);
-      weatherAt = Date.now(); sky = { code: c.weather_code, up: d.sunrise[0] * 1000, down: d.sunset[0] * 1000 };
+      weatherAt = Date.now(); sky = { code: c.weather_code, up: d.sunrise[0] * 1000, down: d.sunset[0] * 1000, next: d.sunrise[1] * 1000, temp: Math.round(c.temperature_2m), hours: h.time.map((t, i) => ({ t: t * 1000, temp: Math.round(h.temperature_2m[i]), wet: h.precipitation_probability[i] })) };
     } catch { if (Date.now() - weatherAt > 2 * 3600e3) { weather = []; sky = null; } }   // Old weather is worse than none.
     drawSky();
   }
-  function drawSky() {
+  // Where the moon is over Charlotte, and how much of it is lit. Good to about a degree.
+  function moon(at = Date.now()) {
+    const r = Math.PI / 180, D = at / 864e5 - 10957.5, sin = Math.sin, cos = Math.cos, lat = 35.23 * r, tilt = 23.44 * r;
+    const M = (134.963 + 13.064993 * D) * r, F = (93.272 + 13.22935 * D) * r, lon = (218.316 + 13.176396 * D) * r + 6.289 * r * sin(M), b = 5.128 * r * sin(F);
+    const g = (357.529 + .98560028 * D) * r, sun = (280.459 + .98564736 * D) * r + 1.915 * r * sin(g) + .02 * r * sin(2 * g);
+    const ra = Math.atan2(sin(lon) * cos(tilt) - Math.tan(b) * sin(tilt), cos(lon)), dec = Math.asin(sin(b) * cos(tilt) + cos(b) * sin(tilt) * sin(lon));
+    const H = (280.46062 + 360.98564737 * D - 80.84) * r - ra, alt = Math.asin(sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(H)), round = x => (x % 6.28318531 + 6.28318531) % 6.28318531;
+    const age = round(lon - sun) / 6.28318531;   // 0 new, .25 first quarter, .5 full, .75 last quarter.
+    const name = ['New moon', 'Waxing crescent moon', 'Half moon', 'Waxing moon', 'Full moon', 'Waning moon', 'Half moon', 'Waning crescent moon'][age < .02 || age > .98 ? 0 : age < .23 ? 1 : age < .27 ? 2 : age < .465 ? 3 : age < .535 ? 4 : age < .73 ? 5 : age < .77 ? 6 : 7];
+    return { up: alt > 0, alt, west: Math.sin(H), age, lit: (1 - cos(age * 6.28318531)) / 2, name };
+  }
+  // The lit half is a half circle, closed by the edge of the shadow. The edge flips over at half moon.
+  function moonArt(x, y, r, m) {
+    const rx = (r * Math.abs(1 - 2 * m.lit)).toFixed(1);
+    return `<g transform="translate(${x} ${y}) rotate(-18)"><circle r="${r}" fill="var(--h1)"/><path transform="scale(${m.age < .5 ? 1 : -1} 1)" fill="var(--sun)" d="M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${rx} ${r} 0 0 ${m.lit > .5 ? 1 : 0} 0 ${-r}z"/>${m.lit > .35 ? `<g fill="var(--h3)" opacity=".28" transform="scale(${m.age < .5 ? 1 : -1} 1)"><circle cx="${r * .36}" cy="${-r * .3}" r="${r * .17}"/><circle cx="${r * .3}" cy="${r * .32}" r="${r * .24}"/><circle cx="${r * .62}" cy="${r * .1}" r="${r * .1}"/></g>` : ''}</g>`;
+  }
+  // The colour of the sky right now, shared by the window and the big view.
+  function air() {
     const t = Date.now(), d = new Date(), up = sky?.up ?? d.setHours(7, 15, 0, 0), down = sky?.down ?? d.setHours(18, 30, 0, 0), code = sky?.code ?? 0;
-    const near = Math.min(Math.abs(t - up), Math.abs(t - down)) < 35 * 60e3, night = !near && (t < up || t > down), clouds = code <= 1 ? code : code === 2 ? 2 : 4, grey = clouds === 4;
-    $('sky').setAttribute('class', (night ? 'dark' : grey ? '' : near ? t < (up + down) / 2 ? 'dawn' : 'dusk' : 'day') + (grey ? ' grey' : ''));
-    const part = Math.min(1, Math.max(0, (t - up) / (down - up))), x = night ? 252 : 52 + part * 256, y = night ? 96 : 214 - Math.sin(part * Math.PI) * 128;
-    // A cloud is a few round tops on a flat base, with a darker belly.
-    const puff = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path fill="var(--cloud)" d="M-62 14a15 15 0 0 1 8-28 22 22 0 0 1 34-16 27 27 0 0 1 48 6 18 18 0 0 1 28 14 12 12 0 0 1 6 24z"/><path fill="var(--under)" d="M-62 14a15 15 0 0 1-12-10h140a12 12 0 0 1-4 10z"/></g>`;
-    const snow = [71, 73, 75, 77, 85, 86].includes(code), rain = code >= 51 && !snow, hard = [63, 65, 81, 82, 95, 96, 99].includes(code);
+    const near = Math.min(Math.abs(t - up), Math.abs(t - down)) < 35 * 60e3, dark = !near && (t < up || t > down), clouds = code <= 1 ? code : code === 2 ? 2 : 4, grey = clouds === 4;
+    const snow = [71, 73, 75, 77, 85, 86].includes(code);
+    return { t, up, down, code, dark, clouds, grey, snow, rain: code >= 51 && !snow, hard: [63, 65, 81, 82, 95, 96, 99].includes(code), part: Math.min(1, Math.max(0, (t - up) / (down - up))),
+      mood: 'air ' + (dark ? 'dark' : grey ? '' : near ? t < (up + down) / 2 ? 'dawn' : 'dusk' : 'day') + (grey ? ' grey' : '') };
+  }
+  // A cloud is a few round tops on a flat base, with a darker belly.
+  const puff = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path fill="var(--cloud)" d="M-62 14a15 15 0 0 1 8-28 22 22 0 0 1 34-16 27 27 0 0 1 48 6 18 18 0 0 1 28 14 12 12 0 0 1 6 24z"/><path fill="var(--under)" d="M-62 14a15 15 0 0 1-12-10h140a12 12 0 0 1-4 10z"/></g>`;
+  function drawSky() {
+    if (shown === 'view') drawView(true);
+    const luna = moon(), { up, down, code, dark: night, clouds, grey, snow, rain, hard, part, mood } = air();
+    $('sky').setAttribute('class', mood);
+    const x = night ? 252 : 52 + part * 256, y = night ? 96 : 214 - Math.sin(part * Math.PI) * 128;
     const drops = [...Array(hard ? 40 : 20)].map((_, i) => [(i * 83) % 400 - 10, (i * 47) % 400 - 90]);
     // Uptown Charlotte, left to right: 550 South Tryon with its open handle, the Bank of America crown, One Wells Fargo's round top,
     // the old Hearst Tower that gets wider as it goes up, and Duke Energy Plaza's slanted roof.
@@ -403,7 +450,7 @@ h1 { font-weight: 600; }
     const PANE = 'M22 298V160A158 146 0 0 1 338 160V298Z';
     $('sky').innerHTML = `<defs><clipPath id="pane"><path d="${PANE}"/></clipPath></defs><g clip-path="url(#pane)"><rect width="360" height="300" fill="var(--glass)"/>
       ${grey ? '' : [[176, 'h1'], [118, 'h2'], [68, 'h3']].map(([q, c]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${night ? q * .72 : q}" fill="var(--${c})"/>`).join('')}
-      ${night && !grey ? stars.map(([a, b], i) => `<circle class="${i % 3 ? '' : 'twinkle'}" style="animation-delay:${-i * .8}s" cx="${a}" cy="${b}" r="${i % 3 ? 1.6 : 2.5}" fill="var(--sun)"/>`).join('') + '<path fill="var(--sun)" d="M262 70a29 29 0 1 0 17 40 24 24 0 0 1-17-40z"/>' : grey ? '' : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="33" fill="var(--sun)"/>`}
+      ${night && !grey ? stars.map(([a, b], i) => `<circle class="${i % 3 ? '' : 'twinkle'}" style="animation-delay:${-i * .8}s" cx="${a}" cy="${b}" r="${i % 3 ? 1.6 : 2.5}" fill="var(--sun)"/>`).join('') + (luna.up ? moonArt(262, 100, 30, luna) : '') : grey ? '' : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="33" fill="var(--sun)"/>`}
       ${clouds ? `<g class="drift">${puff(110, 122, .92)}${clouds > 2 ? puff(278, 98, 1.12) : ''}</g>` : ''}${clouds > 1 ? `<g class="drift b">${puff(262, 152, .66)}${clouds > 2 ? puff(64, 84, 1) + puff(180, 70, 1.15) + puff(170, 152, .8) : ''}</g>` : ''}
       ${code >= 95 ? '<path class="bolt" d="M214 104l-26 46h18l-11 40 36-54h-19l13-32z"/>' : ''}
       <path fill="var(--city)" d="${back}"/>
@@ -420,6 +467,80 @@ h1 { font-weight: 600; }
       <path class="pot" fill="var(--red)" d="M60 264h42l-6 34H66z"/><path fill="none" stroke="#3c4c31" stroke-width="4" stroke-linecap="round" d="M81 264c0-16-1-30 0-44"/><g fill="#6d8150"><path d="M81 250c-22 3-34-8-36-22 18-2 32 6 36 22zM81 238c2-20 15-30 32-30 0 18-12 30-32 30z"/><path fill="#8a9c63" d="M81 224c-12-9-14-24-6-36 12 8 15 24 6 36z"/></g>
       <path class="sill" d="M0 298h360v17H0z"/><path class="lip" d="M0 298h360v3H0z"/><path class="sill" d="M14 315h332v9H14z"/>`;
   }
+  // ---- The view: Uptown from the south side, around South End. Heights and positions come from the real map, stretched upwards. ----
+  // Each tower: name, feet, floors, year, something to know, where it stands (x), its art, and its windows [left, top, columns, rows, column gap].
+  const TOWERS = [
+    ['201 North Tryon', 447, 30, 1997, '', 958, 'M-29 700V474Q0 446 29 474V700z', 'M9 700V462Q22 465 29 474V700z', '<path class="line" d="M-21 700V478Q0 458 21 478V700"/>', [[-22, 486, 3, 20, 9]]],
+    ['The Vue', 576, 50, 2010, 'The tallest place to live in the Carolinas.', 716, 'M-18 700V420h5v7h26v-7h5v280z', 'M7 700V427h6v-7h5v280z', '<path class="line" d="M-13 700V428M7 700V428"/>', [[-10, 434, 2, 28, 8]]],
+    ['121 West Trade', 462, 32, 1990, '', 759, 'M-26 700V476h7v-13Q0 436 19 463v13h7v224z', 'M10 700V452q6 4 9 11v13h7v224z', '<path class="line" d="M-12 700V470Q-1 456 10 470V700"/>', [[-22, 484, 5, 20, 8.6]]],
+    ['300 South Tryon', 463, 25, 2017, '', 563, 'M-36 700V432h54v15h18v253z', 'M18 700V447h18v253z', '<path class="line" d="M-36 446H18M-9 432V700"/>', [[-31, 454, 6, 23, 8]]],
+    ['Three Wells Fargo Center', 450, 32, 2000, '', 487, 'M-37 700V440Q0 404 37 440V700z', 'M14 700V424Q27 429 37 440V700z', '<path class="line" d="M-37 452Q0 416 37 452"/>', [[-31, 456, 5, 22, 8.6]]],
+    ['One South', 503, 40, 1974, 'Charlotte’s tallest from 1974 to 1988.', 812, 'M-36 700V412h72v288z', 'M20 700V412h16v288z', '<path class="line" d="M-36 424h72M-28 424V700M-20 424V700M-12 424V700M-4 424V700M4 424V700M12 424V700M20 424V700M28 424V700"/>', [[-26.4, 432, 6, 25, 8]]],
+    ['Bank of America Tower', 632, 33, 2019, '', 152, 'M-48 700V322l96-18V700z', 'M24 700V308.500l24-4.500V700z', '<path class="line" d="M-48 334l72-13.500M0 313V700"/>', [[-42, 342, 5, 34, 8.200], [5, 334, 2, 35, 8.200]]],
+    ['550 South Tryon', 786, 48, 2010, 'The biggest office building in Charlotte.', 281, 'M-43 700V238q0-18 18-18h50q18 0 18 18V700zM-29 234v30q29 34 58 0v-30z', 'M21 700V271q4-3 8-7v-44q14 3 14 18V700z', '<path class="glow" d="M-29 234v30q29 34 58 0v-30z"/><path class="line" d="M-8 292V700M8 292V700M-36 240V700"/>', [[-32, 300, 3, 40, 7.600], [11, 300, 1, 40, 8]]],
+    ['Duke Energy Plaza', 600, 40, 2022, '', 371, 'M-38 700V350l76-36V700z', 'M18 700V323.500l20-9.500V700z', '<path class="line" d="M-38 363l56-26.500M-38 376l56-26.500"/>', [[-32, 386, 6, 30, 8.200]]],
+    ['301 South College', 588, 42, 1988, 'Charlotte’s tallest until 1991.', 640, 'M-42 700V410h7V358a35 36 0 0 1 70 0v52h7v290z', 'M17 700V327.500A35 36 0 0 1 35 358v52h7v290z', '<path class="line" d="M-25 700V360a21 24 0 0 1 42 0V700M-4 336V700M-35 410h70"/>', [[-21, 366, 2, 34, 7.600], [0, 366, 2, 34, 7.600]]],
+    ['Bank of America Corporate Center', 871, 60, 1992, 'The tallest building in North Carolina.', 893, 'M-52 700V486h5v-98h6v-72h7v-42h8v-22h52v22h8v42h7v72h6v98h5v214z', 'M16 700V252h10v22h8v42h7v72h6v98h5v214z', '//CROWN', [[-29, 292, 5, 10, 8.400], [-36, 394, 6, 9, 8.400], [-43, 492, 7, 18, 8.400]]],
+    ['Truist Center', 659, 47, 2002, 'It gets wider on the way up.', 1010, 'M-32 700V486c0-50-9-82-11-124h86c-2 42-11 74-11 124v214zM-37 358l6-12h62l6 12zM-27 342l5-7h44l5 7z', 'M14 700V486c0-50 6-82 7-124h22c-2 42-11 74-11 124v214zM19 358l-3-12h15l6 12z', '<path class="line" d="M-20 700V486c0-50-6-82-7-120M-8 700V366M4 700V366"/>', [[-17, 380, 1, 34, 8], [-5, 380, 1, 34, 8], [7, 380, 1, 34, 8]]],
+    ['1 Bank of America Center', 484, 32, 2010, '', 1078, 'M-34 700V427l22-8h46v281z', 'M18 700V419h16v281z', '<path class="line" d="M-34 438l22-7h30M-12 419V700"/>', [[-8, 440, 3, 26, 8.200], [-30, 446, 2, 25, 8.200]]],
+  ];
+  TOWERS[10][8] = `<path class="rods" d="${[...Array(13)].map((_, i) => `M${-24 + i * 4} 251V${[240, 236, 231, 226, 221, 216, 206, 216, 221, 226, 231, 236, 240][i]}`).join('')}${[-32, -28.5, 28.5, 32].map(x => `M${x} 273v-9`).join('')}${[-39, -36, 36, 39].map(x => `M${x} 315v-9`).join('')}"/><path class="line" d="M-14 262V700M0 262V700M-31 316V700"/>`;
+  let viewKey = '', cardTimer;
+  const setView = on => { view = on; store.set('view', on ? '1' : null); };
+  function openView() {
+    setView(true); awakeUntil = Math.max(awakeUntil, Date.now() + 10 * 60e3); rest();
+    if (!store.get('viewHint')) { store.set('viewHint', '1'); note('Tap a building to see what it is. Tap the sky to go back.'); }
+  }
+  function lookAt(e) {   // A tap in the view: a building says what it is, the song opens the music. Anything else goes back to the clock.
+    if (e.target.closest('#vSong')) { setView(false); big = false; store.set('big', null); rest(); return true; }
+    const g = e.target.closest('.tower'); if (!g) return false;
+    const [name, feet, floors, year, know] = TOWERS[g.dataset.i], b = g.firstElementChild.getBoundingClientRect(), c = $('vCard'), w = $('view').clientWidth;
+    $('scene').querySelector('.tower.on')?.classList.remove('on'); g.classList.add('on');
+    c.replaceChildren(strong(name), `${feet} ft, ${floors} floors, built in ${year}.`, ...(know ? [document.createElement('br'), Object.assign(document.createElement('span'), { textContent: know })] : []));
+    c.style.left = Math.min(w - 170, Math.max(170, b.x + b.width / 2 - $('view').getBoundingClientRect().x)) + 'px'; c.style.top = Math.max(110, g.getBoundingClientRect().y - 12) + 'px'; c.hidden = false;
+    clearTimeout(cardTimer); cardTimer = setTimeout(() => { c.hidden = true; g.classList.remove('on'); }, 7000);
+    return true;
+  }
+  function drawView(fresh) {
+    const w = innerWidth, high = Math.max(660, 1180 * innerHeight / w), top = 820 - high, a = air(), m = moon(), time = x => new Date(x).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), h = new Date().getHours();
+    // The words. These change by the minute, the picture every five.
+    const d = new Date(), text = (id, x) => { if ($(id).textContent !== x) $(id).textContent = x; };
+    text('vDay', d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }));
+    text('vTemp', sky ? sky.temp + '°' : ''); text('vNow', sky && SKY[sky.code] ? SKY[sky.code][0].toUpperCase() + SKY[sky.code].slice(1) : '');
+    const sun = !sky ? '' : a.t < a.up ? `Sunrise at ${time(a.up)}` : a.t < a.down ? `Sunset at ${time(a.down)}` : `Sunrise at ${time(sky.next)}`;
+    $('vMore').style.whiteSpace = 'pre-line'; text('vMore', [...weather.slice(1), sun, a.dark ? m.name : ''].filter(Boolean).join('\n'));
+    $('vSong').hidden = !now?.item; if (now?.item) text('vSong', `${now.is_playing ? 'Playing' : 'Paused'}: ${clean(now.item.name)}`);
+    const hours = (sky?.hours ?? []).filter(x => x.t > a.t).slice(0, w < innerHeight ? 7 : 10);
+    if ($('vHours').dataset.for !== String(hours[0]?.t) + hours.length + weatherAt) {
+      $('vHours').dataset.for = String(hours[0]?.t) + hours.length + weatherAt;
+      $('vHours').replaceChildren(...hours.map(x => { const el = document.createElement('div'), add = (tag, textContent) => el.append(Object.assign(document.createElement(tag), { textContent })); add('span', new Date(x.t).toLocaleTimeString([], { hour: 'numeric' })); if (x.wet >= 20) add('i', ' ' + x.wet + '%'); add('b', x.temp + '°'); return el; }));
+    }
+    const key = [a.mood, a.code, w, innerHeight, Math.floor(a.t / 300e3)].join(); if (key === viewKey) return; viewKey = key;
+    $('view').classList.toggle('dark', a.dark); $('scene').setAttribute('class', a.mood); $('vCard').hidden = true;
+    const box = `viewBox="0 ${top} 1180 ${high}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"`, rnd = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }, layer = (id, art, k = '') => `<svg id="${id}" class="${k}" ${box}>${art}</svg>`;
+    // The sun crosses from left to right between sunrise and sunset. The moon goes where it really is, kept clear of the words and the clock.
+    const x = a.dark ? Math.min(860, 740 + m.west * 240) : 110 + a.part * 960, y = a.dark ? 470 - Math.sin(Math.max(0, m.alt)) * 390 : 600 - Math.sin(a.part * Math.PI) * 450, shines = !a.grey && (!a.dark || m.up);
+    const star = (i, r) => `<circle cx="${(rnd(i) * 1180).toFixed()}" cy="${(top + rnd(i + 300) * (440 - top)).toFixed()}" r="${r}"/>`, many = Math.round(70 * (440 - top) / 440);
+    const awake = h < 5 || h >= 23 ? .2 : h >= 21 ? .36 : .5;   // Fewer office lights as the night goes on.
+    const panes = (cx, sets, seed) => { let lit = '', off = ''; sets.forEach(([l, t, cols, rows, gap], k) => { for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const p = `M${(cx + l + c * gap).toFixed(1)} ${t + r * 9}h4.200v5.200h-4.200z`; rnd(seed * 97 + k * 31 + r * 13 + c * 7) < awake ? lit += p : off += p; } }); return `<path fill="var(--b3)" opacity=".5" d="${off}"/><path fill="var(--b3)" opacity=".5" d="${lit}"/><path fill="var(--lamp)" d="${lit}"/>`; };
+    const tower = ([, , , , , cx, body, side, art, win], i) => `<g class="tower" data-i="${i}"><g><path transform="translate(${cx} 0)" fill="var(--b1)" fill-rule="evenodd" d="${body}"/><path transform="translate(${cx} 0)" fill="var(--b2)" d="${side}"/></g>${panes(cx, win, i)}<g transform="translate(${cx} 0)">${art}</g></g>`;
+    const back = [[-10, 78, 560], [60, 44, 520], [206, 34, 500], [326, 30, 470], [410, 46, 506], [444, 28, 548], [520, 30, 528], [596, 26, 500], [676, 26, 520], [782, 24, 560], [846, 30, 520], [938, 60, 520], [1040, 24, 500], [1112, 40, 500], [1140, 60, 548]].map(([l, k, t]) => `M${l} ${t}h${k}v200h${-k}z`).join('');
+    // Shops and apartments in front, with a few flat roofs, tanks and lit windows.
+    const front = [[-6, 70, 612], [70, 54, 634], [130, 84, 604], [222, 50, 626], [320, 66, 614], [394, 74, 598], [476, 40, 630], [524, 92, 612], [624, 50, 632], [680, 78, 606], [766, 46, 628], [820, 70, 614], [932, 58, 604], [998, 64, 626], [1070, 50, 610], [1128, 64, 630]];
+    const shops = front.map(([l, k, t], i) => `M${l} ${t}h${k}v110h${-k}z${i % 3 ? '' : `M${l + 12} ${t - 8}h16v9h-16z`}`).join(''), shopLit = front.map(([l, k, t], i) => [...Array(Math.floor((k - 10) / 11) * 4)].map((_, j) => { const n = Math.floor((k - 10) / 11); return rnd(i * 53 + j) < awake + .08 ? `M${l + 7 + j % n * 11} ${t + 9 + (j / n | 0) * 13}h6v7h-6z` : ''; }).join('')).join('');
+    const trees = (y, r, step, from, seed) => [...Array(Math.ceil(1260 / step))].map((_, i) => `<circle cx="${(from + i * step + rnd(seed + i) * 10).toFixed()}" cy="${(y + rnd(seed + 50 + i) * 12).toFixed()}" r="${(r * (.78 + rnd(seed + 90 + i) * .44)).toFixed(1)}"/>`).join('');
+    const drops = a.rain || a.snow ? [...Array(a.hard ? 120 : 56)].map((_, i) => { const u = rnd(i) * 1300, v = rnd(i + 700) * 200; let out = ''; for (let q = top - 210; q < 830; q += 200) out += a.snow ? `<circle cx="${u.toFixed()}" cy="${(q + v).toFixed()}" r="${(2 + rnd(i + 9) * 2.6).toFixed(1)}"/>` : `<line x1="${u.toFixed()}" y1="${(q + v).toFixed()}" x2="${(u - 4).toFixed()}" y2="${(q + v + 22).toFixed()}"/>`; return out; }).join('') : '';
+    const car = q => `<rect x="${q}" y="655" width="92" height="25" rx="5" fill="var(--sun)"/><path fill="var(--red)" d="M${q} 672h92v4h-92z"/><path fill="${a.dark ? 'var(--lamp)' : 'var(--b2)'}" d="M${q + 8} 660h15v8h-15zM${q + 29} 660h15v8h-15zM${q + 50} 660h15v8h-15zM${q + 71} 660h13v8h-13z"/>`;
+    $('scene').innerHTML = layer('vSky', `<rect y="${top}" width="1180" height="${high}" fill="var(--glass)"/>${shines ? [[430, 'h1'], [290, 'h2'], [165, 'h3']].map(([q, c]) => `<circle cx="${x.toFixed()}" cy="${y.toFixed()}" r="${a.dark ? q * .62 : q}" fill="var(--${c})"/>`).join('') : ''}${a.dark && !a.grey ? `<g fill="var(--sun)" opacity=".8">${[...Array(many)].map((_, i) => star(i, i % 4 ? 1.3 : 2)).join('')}</g>` : ''}${shines ? a.dark ? moonArt(x.toFixed(), y.toFixed(), 46, m) : `<circle cx="${x.toFixed()}" cy="${y.toFixed()}" r="56" fill="var(--sun)"/>` : ''}`)
+      + (a.dark && !a.grey ? layer('vTwinkle', `<g fill="var(--sun)">${[...Array(12)].map((_, i) => star(i + 100, 2.8)).join('')}</g>`) : '')
+      + (a.clouds < 4 ? layer('vPlane', `<g transform="translate(10 300)"><path fill="var(--b1)" d="M0 0l9-3h17l7-9h4l-3 9h9q6 0 6 3t-6 3H16l-8 8H4l3-8z"/>${a.dark ? '<circle cx="24" cy="4" r="2.600" fill="var(--red)"/>' : ''}</g>`) : '')
+      + (a.clouds ? layer('vCloudA', puff(560, 250, 1.7) + (a.clouds > 2 ? puff(980, 210, 2.4) + puff(150, 330, 2) + puff(420, 90, 2.2) : '')) : '') + (a.clouds > 1 ? layer('vCloudB', puff(860, 330, 1.35) + (a.clouds > 2 ? puff(720, 130, 2.6) + puff(300, 230, 1.9) + puff(1120, 380, 1.7) : '')) : '')
+      + (a.code >= 95 ? layer('vBolt', '<path transform="translate(520 250) scale(2.2)" d="M14 0l-26 46H6l-11 40 36-54H12l13-32z"/>') : '')
+      + layer('vCity', `<g transform="translate(0 91) scale(1 .87)"><path fill="var(--city)" d="${back}"/>${TOWERS.map(tower).join('')}</g><path fill="var(--mid)" d="${shops}"/><path fill="var(--b3)" opacity=".45" d="${shopLit}"/><path fill="var(--lamp)" d="${shopLit}"/>${[45, 48].includes(a.code) ? '<g fill="var(--cloud)" opacity=".8"><rect x="-40" y="380" width="620" height="44" rx="22"/><rect x="420" y="470" width="820" height="50" rx="25"/><rect x="-60" y="560" width="900" height="46" rx="23"/></g>' : ''}<g fill="var(--far)">${trees(676, 25, 34, -10, 1)}<rect y="684" width="1180" height="150"/></g>`)
+      + layer('vTrain', `<g>${car(0)}${car(95)}${car(190)}</g>`)
+      + (drops ? layer('vWet', drops, a.snow ? 'snow' : 'rain') : '')
+      + layer('vTrees', `<path fill="var(--b2)" d="M0 680h1180v7H0z${[...Array(9)].map((_, i) => `M${40 + i * 138} 687h13v60h-13z`).join('')}"/><g fill="var(--near)">${trees(728, 32, 40, -20, 7)}<rect y="734" width="1180" height="100"/></g>`);
+  }
   drawSky(); setInterval(drawSky, 5 * 60e3);
   lookOutside(); setInterval(lookOutside, 15 * 60e3);
 
@@ -429,7 +550,7 @@ h1 { font-weight: 600; }
   const HUB = !location.hostname.endsWith('github.io');
   let tasks = null;   // The live to-do list, when the Pi serves this page.
   let wallAt = 0;   // When the record wall was last touched. It closes itself after a while.
-  let feed = null, peek = 0, peekAt = 0, briefOff = 0, big = !!store.get('big');   // `big`: he wants the clock page even while music plays.
+  let feed = null, peek = 0, peekAt = 0, briefOff = 0, big = !!store.get('big'), view = !!store.get('view');   // `big`: he wants the clock page even while music plays.
   try { feed = JSON.parse(store.get('feed')); } catch {}
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const isFresh = () => feed?.v === 2 && feed.date === ymd(new Date());
@@ -454,6 +575,7 @@ h1 { font-weight: 600; }
     if (wallAt && Date.now() - wallAt < 90e3) return show('wall', drawWall);
     wallAt = 0;
     if (asked && feed?.v === 2) return show('recap', () => { drawRecap(); tick(); });
+    if (view && !(usual && !now?.item)) return bedtime() ? show('idle', tick) : show('view', drawView);   // Late in a dark room the dim clock is kinder.
     if (now?.item) return big ? show('idle', tick) : show('player', () => { fitTitle(); drawScale(); tick(); });   // Music comes before the usual brief.
     usual ? show('recap', () => { drawRecap(); tick(); }) : show('idle', tick);
   }
@@ -482,7 +604,7 @@ h1 { font-weight: 600; }
       d.append(bar, day(w.date).toLocaleDateString([], { weekday: 'narrow' })); return d;
     }));
   }
-  setTimeout(readFeed); setInterval(readFeed, 10 * 60e3); setInterval(() => ['idle', 'recap', 'wall'].includes(shown) && rest(), 5000);
+  setTimeout(readFeed); setInterval(readFeed, 10 * 60e3); setInterval(() => ['idle', 'recap', 'wall', 'view'].includes(shown) && rest(), 5000);
 
   function brief() {
     if (feed?.v !== 2) return HUB ? note('The Pi doesn’t have the brief yet. Run its installer again to add the token.') : store.get('token') ? (note('Getting the brief. Try again in a moment.'), readFeed()) : askToken();
@@ -491,19 +613,21 @@ h1 { font-weight: 600; }
   function tapClock() {   // The clock grows to fill the page, or steps aside for the music again.
     if (night) return setNight(false);   // The first tap wakes it, the second ends the night.
     if (shown === 'wall') wallAt = 0;
+    else if (shown === 'view') { setView(false); big = true; store.set('big', '1'); }
     else if (shown === 'recap') { peek = 0; briefOff = Date.now(); }
     else if (shown === 'idle' && !now?.is_playing) return openWall();   // Nothing on: pick a record.
     else { big = shown !== 'idle'; store.set('big', big ? '1' : null); }
     rest();
   }
   let press, long = false;
-  for (const id of ['idle', 'recap', 'player']) {
+  for (const id of ['idle', 'recap', 'player', 'view']) {
     $(id).addEventListener('pointerdown', e => {
       if (id === 'player' && !e.target.closest('.dial')) return; long = false; press = setTimeout(() => { long = true; brief(); }, 550); });
     for (const e of ['pointerup', 'pointercancel', 'pointerleave']) $(id).addEventListener(e, () => clearTimeout(press));
     $(id).addEventListener('click', e => {
       if (id === 'player' && !e.target.closest('.dial')) return;
-      if (long || swiped) return;
+      if (long || swiped || id === 'view' && lookAt(e)) return;
+      if (id === 'idle' && e.target.closest('#sky') && !night && !document.documentElement.classList.contains('sleep')) return openView();
       if (document.documentElement.classList.contains('sleep')) { awakeUntil = Date.now() + 20000; return tick(); }
       tapClock();
     });
@@ -621,6 +745,8 @@ h1 { font-weight: 600; }
     if ($('player').hidden) return void ($('barAt').style.scale = `${(at / total || 0).toFixed(4)} 1`);
     point($('scale'), at / total || 0);
   }
+  const dozing = h => h >= 1 && h < 8 && !now?.is_playing && !lights.some(glowing);   // Up late with a light on: stay bright.
+  const bedtime = () => dozing(new Date().getHours()) && Date.now() > awakeUntil;
   function tick() {
     moveNeedle();
     const d = new Date();
@@ -631,7 +757,7 @@ h1 { font-weight: 600; }
     $('date').append(Object.assign(document.createElement('span'), { textContent: d.toLocaleDateString([], { month: 'long', day: 'numeric' }) }));
     if (weather.length) $('date').append(Object.assign(document.createElement('small'), { textContent: weather.join('\n') }));
     // Asleep, the clock also drifts a few pixels a minute, so that no line sits in one place all night.
-    const late = h >= 1 && h < 8 && !now?.is_playing && !lights.some(glowing);   // Up late with a light on: stay bright.
+    const late = dozing(h);
     const asleep = tab === 'home' && !$('idle').hidden && (Date.now() < night || late) && Date.now() > awakeUntil && Date.now() - shownAt > 1800, n = d.getMinutes();
     document.documentElement.classList.toggle('sleep', asleep);
     $('idle').style.translate = asleep ? `${(Math.sin(n / 60 * 6.283) * 12).toFixed(1)}px ${(Math.cos(n / 30 * 6.283) * 8).toFixed(1)}px` : '';
@@ -903,7 +1029,7 @@ h1 { font-weight: 600; }
       if (!on) return done('It is taking a while. If nothing starts, tap it again.');
       const slot = slots.indexOf(el); setFollowing(slot === slotNow() ? { uri: x.uri, dev: now.device?.id, slot } : null); turnAt = 0;
       const img = el.querySelector('img'); if (!img.hidden) img.style.viewTransitionName = 'cover';   // The sleeve becomes the big cover.
-      spinning = ''; wallAt = 0; big = false; store.set('big', null); rest();
+      spinning = ''; wallAt = 0; big = false; store.set('big', null); setView(false); rest();
       setTimeout(() => { img.style.viewTransitionName = ''; wallKey = ''; drawWall(); }, 1500);
     } catch { done('No connection to Spotify.'); }
   }
