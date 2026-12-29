@@ -169,6 +169,10 @@ h1 { font-weight: 600; }
 @media (prefers-color-scheme: dark) { #lights { --beam: #4a3a24; --lit: #ffe6b0; } }
 .shelf { position: absolute; inset: auto 0 0; height: var(--band); background: var(--walnut); }
 #lamps { position: absolute; inset: 0 var(--r) 0 var(--l); display: flex; }
+#noLights { position: absolute; inset: 0 var(--r) var(--band) var(--l); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: var(--ink); }
+#noLights[hidden], #codeBtn[hidden] { display: none; }
+#noLights strong { font-size: clamp(30px, 4vw, 50px); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; } #noLights p { max-width: 26em; margin: 12px 0 0; font-size: clamp(17px, 1.8vw, 23px); line-height: 1.4; color: var(--soft); }
+#codeBtn { height: 60px; margin-top: 26px; padding: 0 30px; border-radius: 99px; background: var(--red); color: #1b0f0a; font-size: clamp(18px, 1.8vw, 23px); font-weight: 600; letter-spacing: -.015em; }
 .lamp { position: relative; flex: 1; color: var(--cream); }
 .lamp button { position: absolute; inset: 0 0 auto; height: calc(var(--fullh) - var(--band) + 72px); width: 100%; text-align: center; }
 .lamp svg { position: absolute; left: 0; width: 100%; top: calc(var(--t) + 6px); height: calc(var(--fullh) - var(--band) - var(--t) - 6px); overflow: visible; transition: scale .35s var(--ease); transform-origin: 50% 100%; }
@@ -280,7 +284,7 @@ h1 { font-weight: 600; }
 
 </div>
 
-<section id="lights" class="page"><div class="shelf"></div><div id="lamps"></div><div id="scenes"></div><div id="lightsBar"><h1 id="howMany"></h1><button id="allOff">All off</button></div></section>
+<section id="lights" class="page"><div class="shelf"></div><div id="lamps"></div><div id="noLights" role="status" hidden><strong></strong><p></p><button id="codeBtn" hidden>Enter code</button></div><div id="scenes"></div><div id="lightsBar"><h1 id="howMany"></h1><button id="allOff">All off</button></div></section>
 <section id="todo" class="page"><div class="in"><header><h1>To do</h1><p id="asof"></p><svg id="plant" viewBox="0 0 300 330" preserveAspectRatio="xMinYMax meet" aria-hidden="true"></svg></header><div id="tasksPane">
   <form id="add"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 7v20M7 17h20"/></svg><input id="newTask" maxlength="200" placeholder="Add something" aria-label="Add something" enterkeyhint="done" autocomplete="off"></form>
   <ul id="list"></ul></div></div></section>
@@ -1144,6 +1148,9 @@ h1 { font-weight: 600; }
   place();
 
   // ---- The hub on the Pi. It answers as soon as something changes, so this never has to ask often. ----
+  // `link` is why the lights page looks the way it does: 'wait' at first, then 'ok', 'down' (no answer) or 'code' (no hub code yet).
+  let link = 'wait', misses = 0;
+  const linked = to => { if (link === to) return; link = to; drawLights(); };
   let synced = null, lights = [], hubRev = '', hubCall = null, sliding = false, saving = 0;
   function hub(path, options = {}) { return fetch('/api/' + path, { ...options, headers: { Authorization: 'Bearer ' + (store.get('hub') ?? '') } }); }
   // ---- Updates: the Pi says when there is a new version. After it installs, this page reloads itself. ----
@@ -1165,18 +1172,20 @@ h1 { font-weight: 600; }
   navigator.serviceWorker?.addEventListener('message', e => { if (e.data === 'newer') newer = true; });
   async function follow() {
     hubCall?.abort(); const call = hubCall = new AbortController();
-    if (!HUB || !store.get('hub')) return;
+    if (!HUB) return;
+    if (!store.get('hub')) return linked('code');
+    if (link === 'code') linked('wait');
     hubRev = '';
     while (!call.signal.aborted && !document.hidden) {
-      // When the Pi restarts, a waiting request can hang forever. Give up on it after a while, and quickly during an update.
-      const one = new AbortController(), stop = () => one.abort(), limit = setTimeout(stop, updateAt ? 8000 : 35000); call.signal.addEventListener('abort', stop, { once: true });
+      // When the Pi restarts, a waiting request can hang forever. Give up on it after a while, and quickly during an update or on the first ask, which it answers at once.
+      const one = new AbortController(), stop = () => one.abort(), limit = setTimeout(stop, updateAt || !hubRev ? 8000 : 35000); call.signal.addEventListener('abort', stop, { once: true });
       try {
         const r = await hub('lights?since=' + hubRev, { signal: one.signal });
-        if (r.status === 401) { store.set('hub', null); note('That hub code did not work.'); return askCode(); }
+        if (r.status === 401) { store.set('hub', null); lights = []; linked('code'); note('That hub code did not work.'); return askCode(); }
         if (!r.ok) throw 0;
         const s = await r.json(); if (call.signal.aborted) return;
-        lights = s.lights; hubRev = s.rev; scenes = s.scenes ?? []; sleepEnd = s.sleep_left ? Date.now() + s.sleep_left * 1000 : 0; synced = s.synced; drawScenes(); drawUpdate(s.update); if (s.version) { running ||= s.version; newer = s.version !== running; } drawLights(); if (!saving) { tasks = s.todos; drawTodo(); if (shown === 'recap') drawRecap(); }
-      } catch { if (call.signal.aborted) return; if (!updateAt || Date.now() - updateAt > 180e3) { lights = lights.map(l => ({ ...l, online: false })); drawLights(); } hubRev = ''; await new Promise(f => setTimeout(f, 3000)); }
+        link = 'ok'; misses = 0; lights = s.lights; hubRev = s.rev; scenes = s.scenes ?? []; sleepEnd = s.sleep_left ? Date.now() + s.sleep_left * 1000 : 0; synced = s.synced; drawScenes(); drawUpdate(s.update); if (s.version) { running ||= s.version; newer = s.version !== running; } drawLights(); if (!saving) { tasks = s.todos; drawTodo(); if (shown === 'recap') drawRecap(); }
+      } catch { if (call.signal.aborted) return; if (!updateAt || Date.now() - updateAt > 180e3) { lights = lights.map(l => ({ ...l, online: false })); if (++misses > 1) link = 'down'; drawLights(); } hubRev = ''; await new Promise(f => setTimeout(f, 3000)); }
       finally { clearTimeout(limit); call.signal.removeEventListener('abort', stop); }
     }
   }
@@ -1245,8 +1254,10 @@ h1 { font-weight: 600; }
       else for (const k of ['--glow', '--beam']) el.style.removeProperty(k);
       if (slider) { slider.hidden = !l.online; slider.value = l.brightness ?? 100; reach(el, +slider.value); }
     });
-    const n = lights.filter(glowing).length;
-    $('howMany').textContent = !lights.length ? 'Lights' : n ? `${n} light${n > 1 ? 's' : ''} on` : 'Everything’s off'; $('allOff').disabled = !lights.some(l => l.on && l.online);
+    const n = lights.filter(glowing).length, why = !lights.length && { down: ['Can’t reach the Pi', 'Check that it’s on and that this iPad is on your Wi-Fi. If it is, restart the Pi. This page keeps trying.'], code: ['Enter your hub code', 'This iPad needs it once before it can show your lights.'], ok: ['No lights yet', 'The Pi answered, but it has no lights set up.'] }[link];
+    $('noLights').hidden = !why; $('codeBtn').hidden = link !== 'code';
+    if (why && $('noLights').firstChild.textContent !== why[0]) [$('noLights').children[0].textContent, $('noLights').children[1].textContent] = why;
+    $('howMany').textContent = lights.length && link === 'down' ? 'Can’t reach the Pi' : !lights.length ? 'Lights' : n ? `${n} light${n > 1 ? 's' : ''} on` : 'Everything’s off'; $('allOff').disabled = !lights.some(l => l.on && l.online);
   }
   function reach(el, v) { el.style.setProperty('--reach', (.35 + v * .0065).toFixed(3)); el.style.setProperty('--at', v + '%'); }
   function flick(id) {
@@ -1314,6 +1325,7 @@ h1 { font-weight: 600; }
     catch { note('That did not reach the hub. Try again.'); }
     clearTimeout(recheck); recheck = setTimeout(follow, 2500);   // Then show what is really true.
   }
+  $('codeBtn').onclick = () => { if (!swiped) askCode(); };
   function askCode() {
     if ($('ask')) return;
     const f = Object.assign(document.createElement('form'), { id: 'ask' });
