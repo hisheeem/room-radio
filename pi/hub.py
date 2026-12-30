@@ -478,6 +478,83 @@ def govee_watch():
         time.sleep(5)
 
 
+# ---- Planes near Uptown, for the big window view ----
+# Positions come from adsb.fi (personal use, at most 1 request a second), routes from adsbdb.com.
+# Nothing is fetched unless a page is asking, and pages share one answer for a few seconds.
+SKY_URL = os.environ.get('HUB_SKY', 'https://opendata.adsb.fi/api/v3/lat/35.215/lon/-80.843/dist/20')
+ROUTE_URL = os.environ.get('HUB_ROUTES', 'https://api.adsbdb.com/v0/callsign/')
+sky_lock = threading.Lock()
+sky = {'at': 0.0, 'planes': [], 'wait': 0.0}
+routes = {}          # callsign: (when, route or None). Only kept in memory.
+wanted = []
+
+
+def fetch(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'room-hub (personal display)', 'Accept': 'application/json'}), timeout=6) as r:
+        return json.load(r)
+
+
+def number(x):
+    return x if isinstance(x, (int, float)) and not isinstance(x, bool) else None
+
+
+def tidy_plane(a, now):
+    alt, lat, lon = number(a.get('alt_baro')), number(a.get('lat')), number(a.get('lon'))
+    age = number(a.get('seen_pos')) or 0
+    if alt is None or lat is None or lon is None or alt < 250 or age > 30:      # "ground", no position, or an old one
+        return None
+    rate = number(a.get('baro_rate'))
+    call = str(a.get('flight') or '').strip()
+    return {'id': str(a.get('hex')), 'call': call if re.fullmatch(r'[A-Z0-9]{2,8}', call) else '', 'reg': str(a.get('r') or '')[:10], 'type': str(a.get('t') or '')[:4], 'desc': str(a.get('desc') or '')[:60],
+            'kind': str(a.get('category') or '')[:2], 'lat': lat, 'lon': lon, 'alt': alt, 'gs': number(a.get('gs')) or 0, 'track': number(a.get('track')) or 0,
+            'rate': rate if rate is not None else number(a.get('geom_rate')) or 0, 'seen': now - age}
+
+
+def planes_now():
+    with sky_lock:       # Two iPads asking at once still make one request.
+        now = time.time()
+        if now - sky['at'] > 6 and now > sky['wait']:
+            try:
+                got = fetch(SKY_URL)
+                sky['planes'] = [p for p in (tidy_plane(a, now) for a in got.get('ac') or got.get('aircraft') or []) if p]
+                sky['at'] = now
+            except (OSError, ValueError, AttributeError, TypeError) as e:
+                sky['wait'] = now + 60 if isinstance(e, urllib.error.HTTPError) else now + 15       # Back off instead of hammering a free service.
+                print('Planes failed:', repr(e), flush=True)
+        now, fresh = time.time(), time.time() - sky['at'] < 45
+        out = []
+        for p in sky['planes'] if fresh else []:
+            known = routes.get(p['call'])
+            if re.fullmatch(r'[A-Z]{3}\d\w*', p['call']) and (not known or now - known[0] > 6 * 3600) and p['call'] not in wanted and len(wanted) < 60:
+                wanted.append(p['call'])
+            out.append({**{k: v for k, v in p.items() if k != 'seen'}, 'age': round(now - p['seen'], 1), 'route': known[1] if known else None})
+        return {'ok': fresh, 'planes': out}
+
+
+def route_watch():
+    """Looks up one route at a time, and not more than about one a second."""
+    while True:
+        time.sleep(1.2)
+        if not wanted:
+            continue
+        call = wanted[0]
+        route, when = None, time.time()
+        try:
+            f = fetch(ROUTE_URL + call)['response']['flightroute']
+            end = lambda a: {'code': a['iata_code'], 'city': a['municipality'], 'lat': a['latitude'], 'lon': a['longitude']}
+            route = {'from': end(f['origin']), 'to': end(f['destination']), 'airline': (f.get('airline') or {}).get('name')}
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                when -= 6 * 3600 - 600      # try this one again in ten minutes
+                time.sleep(20)
+        except (OSError, ValueError, KeyError, TypeError):
+            when -= 6 * 3600 - 600
+        if len(routes) > 2000:
+            routes.clear()
+        routes[call] = (when, route)
+        wanted.remove(call)
+
+
 # ---- HTTP ----
 def switch(dev, on):
     if dev in PLUGS:
@@ -513,12 +590,14 @@ class Api(BaseHTTPRequestHandler):
         if url.path == '/api/health':       # update.sh asks this before it keeps a new version
             alive = heard and broker.is_connected() and broker._thread is not None and broker._thread.is_alive()
             return self.reply(200 if alive else 503, {'ok': bool(alive)})
-        if url.path not in ('/api/lights', '/api/feed', '/api/records'):
+        if url.path not in ('/api/lights', '/api/feed', '/api/records', '/api/planes'):
             return self.reply(404, {'error': 'not found'})
         if not self.allowed():
             return
         if url.path == '/api/records':
             return self.reply(200, {'records': load('records.json', []), 'album': album})
+        if url.path == '/api/planes':
+            return self.reply(200, planes_now())
         if url.path == '/api/feed':
             return self.reply(200, feed) if feed else self.reply(404, {'error': 'no feed yet'})
         since = parse_qs(url.query).get('since', [''])[0]
@@ -600,7 +679,7 @@ if __name__ == '__main__':
     feed, sleep_until = load('feed.json', None), load('sleep.json', 0)
     if sleep_until and time.time() - sleep_until > 1800:
         sleep_until = 0      # the Pi was off when it ran out: don't surprise anyone hours later
-    for job in (sleep_watch, power_watch, update_watch):
+    for job in (sleep_watch, power_watch, update_watch, route_watch):
         threading.Thread(target=job, daemon=True).start()
     if CONFIG.get('feed_token'):
         for job in (feed_watch, send_watch):

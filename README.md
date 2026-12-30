@@ -38,3 +38,5 @@ The ESP32 panel can control the Govee light over MQTT too: publish `ON`, `OFF`, 
 On the main page, tap the clock to switch between the music and the big clock. The big clock stays until you tap it again or tap the now-playing tab. Press and hold the clock for the morning brief.
 
 With nothing playing, tapping the clock opens the record wall: six playlists or albums (press and hold one to swap it) and the daily album pick at the end. The page is its own Spotify player through the Web Playback SDK, which needs Premium, so the Spotify app doesn't have to be open. The six are saved in `/var/lib/room-hub` on the Pi. The daily pick comes from `album.json` in `room-feed`.
+
+The big window view shows the real planes around Uptown, in the direction they really are. The Pi gets positions from [adsb.fi](https://adsb.fi) and routes from [adsbdb](https://www.adsbdb.com), only while the view is on screen. Both are free for personal use. The view is drawn looking north from the south side, with a wide lens for the sky, so planes over the airport are at the left edge. Routes can be out of date, so one only shows if it fits what the plane is doing.
