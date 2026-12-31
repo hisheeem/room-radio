@@ -59,6 +59,15 @@ nameConstraints = critical, permitted;DNS:$HOST.local
 CNF
 )
 fi
+# Caddy makes its own in-between certificate and replaces it every few days, but it signs the replacement with a root of
+# its own that no iPad trusts. This one is signed by our root and lasts as long, so Caddy never needs to replace it.
+if [ ! -f /etc/room-hub/intermediate.crt ]; then
+  (umask 077; openssl ecparam -name prime256v1 -genkey -noout -out /etc/room-hub/intermediate.key)
+  openssl req -new -key /etc/room-hub/intermediate.key -subj "/CN=Room hub intermediate ($HOST)" |
+    openssl x509 -req -CA /etc/room-hub/ca.crt -CAkey /etc/room-hub/ca.key -set_serial "0x$(openssl rand -hex 15)" -sha256 -days 3600 -out /etc/room-hub/intermediate.crt.new -extfile <(printf 'basicConstraints = critical, CA:TRUE, pathlen:0\nkeyUsage = critical, keyCertSign, cRLSign\nsubjectKeyIdentifier = hash\nauthorityKeyIdentifier = keyid\n')
+  mv /etc/room-hub/intermediate.crt.new /etc/room-hub/intermediate.crt
+fi
+chown root:caddy /etc/room-hub/intermediate.key; chmod 640 /etc/room-hub/intermediate.key; chmod 644 /etc/room-hub/intermediate.crt
 chown root:caddy /etc/room-hub/ca.key; chmod 640 /etc/room-hub/ca.key; chmod 644 /etc/room-hub/ca.crt
 
 install -m 644 index.html sw.js icon.png inter.woff2 inter-LICENSE.txt /opt/room-hub/www/
@@ -75,6 +84,7 @@ sed -e "s/HOSTNAME/$HOST/g" -e "$ADD" pi/Caddyfile > /etc/caddy/Caddyfile
 systemctl daemon-reload
 systemctl enable -q room-hub caddy room-hub-update.path
 systemctl start room-hub-update.path
+rm -rf /var/lib/caddy/.local/share/caddy/certificates/local   # saved page certificates; Caddy makes new ones as it starts
 systemctl restart room-hub caddy
 [ -z "${HUB_AUTO:-}" ] || exit 0
 sleep 5

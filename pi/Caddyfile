@@ -8,6 +8,10 @@
 				cert /etc/room-hub/ca.crt
 				key /etc/room-hub/ca.key
 			}
+			intermediate {
+				cert /etc/room-hub/intermediate.crt
+				key /etc/room-hub/intermediate.key
+			}
 		}
 	}
 }
