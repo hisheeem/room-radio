@@ -12,18 +12,18 @@
 	}
 }
 
-http://HOSTNAME.local {
+http://HOSTNAME.local, http://ADDRESS {
 	handle /ca.crt {
 		root * /opt/room-hub/public
 		header Content-Type application/x-x509-ca-cert
 		file_server
 	}
 	handle {
-		redir https://HOSTNAME.local{uri}
+		redir https://{host}{uri}
 	}
 }
 
-https://HOSTNAME.local {
+https://HOSTNAME.local, https://ADDRESS {
 	tls internal
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8790

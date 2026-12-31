@@ -16,7 +16,7 @@ Apple devices use their own system font. Others use Inter, under the SIL Open Fo
 
 ## Room hub (runs on the Raspberry Pi)
 
-The Pi can serve this same page at `https://panelpi.local/`, with a Lights tab. Swipe sideways: main page, lights, to-do, timer. The GitHub Pages copy has no Lights tab, because a public page can't reach devices at home.
+The Pi can serve this same page at `https://panelpi.local/`, or at its own address (`https://192.168.68.97/`) for when a device can't look up the name, with a Lights tab. Swipe sideways: main page, lights, to-do, timer. The GitHub Pages copy has no Lights tab, because a public page can't reach devices at home.
 
 On the Pi:
 

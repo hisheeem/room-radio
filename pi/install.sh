@@ -4,6 +4,8 @@ set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Run it with sudo: sudo bash pi/install.sh"; exit 1; }
 cd "$(dirname "$(readlink -f "$0")")/.."
 HOST=$(hostname -s)
+# The hub answers on the Pi's address too, because phones and iPads sometimes can't look up .local names.
+ADDRESS=$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1 || true)
 
 if ! dpkg -s caddy python3-paho-mqtt openssl curl >/dev/null 2>&1; then
   echo "Installing packages..."
@@ -67,7 +69,8 @@ install -m 644 pi/room-hub.service pi/room-hub-update.service pi/room-hub-update
 VERSION=${HUB_VERSION:-$(curl -fsS --max-time 15 -H 'Accept: application/vnd.github.sha' https://api.github.com/repos/hisheeem/room-radio/commits/pi-hub || true)}
 printf '%s' "$VERSION" > /opt/room-hub/VERSION
 if [ -f /etc/caddy/Caddyfile ] && ! grep -q '^# room-hub' /etc/caddy/Caddyfile; then cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.before-room-hub; fi
-sed "s/HOSTNAME/$HOST/g" pi/Caddyfile > /etc/caddy/Caddyfile
+if [ -n "$ADDRESS" ]; then ADD="s/ADDRESS/$ADDRESS/g"; else ADD='s#, https\{0,1\}://ADDRESS##'; fi
+sed -e "s/HOSTNAME/$HOST/g" -e "$ADD" pi/Caddyfile > /etc/caddy/Caddyfile
 
 systemctl daemon-reload
 systemctl enable -q room-hub caddy room-hub-update.path
@@ -83,4 +86,5 @@ journalctl -u room-hub --since "-15s" -o cat | grep "Morning feed" | tail -1 || 
 echo
 echo "Certificate for the iPad:  http://$HOST.local/ca.crt"
 echo "The hub:                   https://$HOST.local/"
+[ -z "$ADDRESS" ] || echo "The hub, without the name: https://$ADDRESS/"
 echo "Hub code:                  $(python3 -c "import json; print(json.load(open('/etc/room-hub/config.json'))['code'])")"
