@@ -10,9 +10,15 @@ Browser -> HTTP on localhost only. Caddy sits in front and adds HTTPS.
 """
 import base64, hmac, json, os, re, secrets, socket, struct, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 import paho.mqtt.client as mqtt
+
+try:
+    from jarvis import Jarvis, Trouble
+except Exception as e:      # the lights must work even if this part is broken
+    print(f'Jarvis is off: {e}', flush=True)
+    Jarvis, Trouble = None, RuntimeError
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = json.load(open(os.environ.get('HUB_CONFIG', '/etc/room-hub/config.json')))
@@ -22,6 +28,7 @@ MANUAL = {d['id'] for d in DEVICES if d.get('manual')}     # has its own power b
 PLUGS = {d['id'] for d in DEVICES if d['type'] == 'plug'}
 GOVEE = next((d for d in DEVICES if d['type'] == 'govee'), None)
 
+jarvis = None      # the voice assistant, if it has its keys (see jarvis.py)
 changed = threading.Condition()
 rev = int(time.time())          # goes up on every change, so a browser can wait for the next one
 state = {d['id']: {'on': None, 'online': False} for d in DEVICES}
@@ -38,7 +45,7 @@ def update(dev, **new):
 
 def snapshot():
     return {'rev': rev, 'lights': [{'id': d['id'], 'name': d['name'], 'type': d['type'], 'art': d.get('art'),
-                                    'all_off': bool(d.get('all_off')), 'manual': d['id'] in MANUAL, **state[d['id']]} for d in DEVICES], 'version': version, 'update': update_state, 'todos': visible_todos(), 'synced': synced, 'scenes': SCENES,
+                                    'all_off': bool(d.get('all_off')), 'manual': d['id'] in MANUAL, **state[d['id']]} for d in DEVICES], 'version': version, 'update': update_state, 'todos': visible_todos(), 'jarvis': bool(jarvis and jarvis.ready), 'synced': synced, 'scenes': SCENES,
             'sleep_left': max(0, round(sleep_until - time.time())) if sleep_until else 0}
 
 
@@ -563,6 +570,59 @@ def switch(dev, on):
         govee_power(on)
 
 
+# ---- What the voice assistant can see and do ----
+CALLED = {'floor': ', the floor lamp', 'table': ', the nightstand lamp'}
+
+
+def room_now():
+    lights = [f"{d['id']} ({d['name']}{CALLED.get(d.get('art'), '')}): " + ('not responding' if not state[d['id']]['online'] else 'on' if state[d['id']]['on'] else 'off') + (', can dim' if d['id'] not in PLUGS else '')
+              + (', has its own power button, so it can only be turned off from here' if d['id'] in MANUAL else '') for d in DEVICES]
+    return ('Lights: ' + '; '.join(lights) + '.\nScenes: ' + ', '.join(f"{s['id']} ({s['name']})" for s in SCENES)
+            + '.\nTo-do list: ' + ('; '.join(f"{t['id']}: {t['text']}" + (' (done)' if t['done'] else '') for t in visible_todos()) or 'empty') + '.')
+
+
+def room_do(name, given, page):
+    if name == 'set_light':
+        dev, level = given['id'], given.get('brightness')
+        if dev not in state:
+            return 'No such light.'
+        if not state[dev]['online']:
+            return 'That light is not responding.'
+        if dev in MANUAL and given['on']:
+            return 'That one has its own power button. He has to press it himself.'
+        if given['on'] and type(level) is int and dev not in PLUGS:
+            govee_brightness(min(100, max(1, level)))
+        else:
+            switch(dev, bool(given['on']))
+        return 'Done.'
+    if name == 'all_lights_off':
+        all_off()
+        set_sleep(0)
+        return 'Done.'
+    if name == 'run_scene':
+        scene = next((x for x in SCENES if x['id'] == given['id']), None)
+        if not scene:
+            return 'No such scene.'
+        run_scene(scene)
+        if scene.get('dim'):
+            page.append({'night': True})
+        return 'Done.' + (f" The lights go off in {scene['off_in']} minutes." if scene.get('off_in') else '')
+    if name == 'lights_off_later':
+        if type(given['minutes']) is not int or not 0 <= given['minutes'] <= 240:
+            return 'It only goes up to 240 minutes.'
+        set_sleep(given['minutes'])
+        return 'Done.'
+    if name == 'add_todo':
+        text = ' '.join(str(given['text']).split())[:200]
+        if not text:
+            return 'There was nothing to add.'
+        add_todo(text)
+        return 'Done.'
+    if name == 'check_todo':
+        return 'Done.' if check_todo(given['id'], bool(given['done'])) else 'No such to-do.'
+    return 'No such tool.'
+
+
 class Api(BaseHTTPRequestHandler):
     timeout = 40
 
@@ -606,7 +666,30 @@ class Api(BaseHTTPRequestHandler):
             body = snapshot()
         self.reply(200, body)
 
+    def ask(self):
+        """A question for the assistant: a recording, or {"text": "..."}."""
+        if not self.allowed():
+            return
+        if not jarvis or not jarvis.ready:
+            return self.reply(503, {'error': 'Jarvis has no keys yet.'})
+        try:
+            size, kind = int(self.headers.get('Content-Length') or 0), self.headers.get('Content-Type') or ''
+            if not 0 < size <= 4_000_000:
+                return self.reply(400, {'error': 'That was too long.'})
+            raw = self.rfile.read(size)
+            text = jarvis.hear(raw, kind) if kind.startswith('audio/') else str(json.loads(raw)['text']).strip()[:2000]
+            self.reply(200, jarvis.ask(text, unquote(self.headers.get('X-Room') or '')) if text else {'heard': '', 'said': '', 'do': []})
+        except Trouble as e:
+            self.reply(502, {'error': str(e)})
+        except (KeyError, TypeError, ValueError):
+            self.reply(400, {'error': 'That did not work. Try again.'})
+        except OSError as e:
+            print(f'Jarvis: {type(e).__name__}', flush=True)
+            self.reply(502, {'error': 'No answer from the internet.'})
+
     def do_POST(self):
+        if self.path == '/api/ask':
+            return self.ask()
         try:
             size = int(self.headers.get('Content-Length') or 0)
             body = json.loads(self.rfile.read(size) or b'{}') if 0 <= size <= 12000 else None
@@ -684,6 +767,13 @@ if __name__ == '__main__':
     if CONFIG.get('feed_token'):
         for job in (feed_watch, send_watch):
             threading.Thread(target=job, daemon=True).start()
+    if Jarvis and CONFIG.get('claude_key'):
+        try:
+            jarvis = Jarvis(CONFIG, STATE, room_do, room_now)
+            if CONFIG.get('vault_token'):
+                threading.Thread(target=jarvis.watch, daemon=True).start()
+        except Exception as e:
+            print(f'Jarvis is off: {e}', flush=True)
     broker.connect_async(CONFIG.get('mqtt_host', '127.0.0.1'), 1883, 30)
     broker.loop_start()
     if GOVEE:

@@ -72,7 +72,7 @@ chown root:caddy /etc/room-hub/ca.key; chmod 640 /etc/room-hub/ca.key; chmod 644
 
 install -m 644 index.html sw.js icon.png inter.woff2 inter-LICENSE.txt /opt/room-hub/www/
 install -m 644 /etc/room-hub/ca.crt /opt/room-hub/public/ca.crt
-install -m 644 pi/hub.py pi/devices.json pi/scenes.json pi/update.sh /opt/room-hub/
+install -m 644 pi/hub.py pi/jarvis.py pi/jarvis-setup.sh pi/devices.json pi/scenes.json pi/update.sh /opt/room-hub/
 install -m 644 pi/room-hub.service pi/room-hub-update.service pi/room-hub-update.path /etc/systemd/system/
 # Which version this is, so the hub can tell when there is a newer one.
 VERSION=${HUB_VERSION:-$(curl -fsS --max-time 15 -H 'Accept: application/vnd.github.sha' https://api.github.com/repos/hisheeem/room-radio/commits/pi-hub || true)}

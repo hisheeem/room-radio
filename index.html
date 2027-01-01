@@ -226,6 +226,12 @@ h1 { font-weight: 600; }
 #timer.ring { animation: ring .9s steps(1) infinite; } #timer.ring #face { animation: shake .45s ease-in-out infinite alternate; } @keyframes ring { 50% { background: var(--red); } } @keyframes shake { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
 #update { position: fixed; z-index: 6; left: max(18px, calc(env(safe-area-inset-left) + 14px)); bottom: calc(env(safe-area-inset-bottom) + 8px); padding: 5px 13px; border-radius: 99px; background: var(--red); color: #1b0f0a; font-size: 16px; font-weight: 600; transition: scale .3s var(--ease); } #update:active { scale: .95; } #update:disabled { background: var(--dim); color: var(--cream); } .sleep #update { display: none; }
 #chip { position: fixed; z-index: 6; right: max(18px, calc(env(safe-area-inset-right) + 14px)); bottom: calc(env(safe-area-inset-bottom) + 8px); padding: 5px 13px; border-radius: 99px; background: var(--red); color: #1b0f0a; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; } .sleep #chip { display: none; }
+/* ---------- Jarvis ---------- */
+#jarvis { position: fixed; z-index: 7; right: max(18px, calc(env(safe-area-inset-right) + 14px)); bottom: calc(env(safe-area-inset-bottom) + 7px); width: 36px; height: 36px; display: grid; place-items: center; border-radius: 99px; background: var(--walnut); color: var(--cream); box-shadow: 0 0 0 1px color-mix(in srgb, var(--cream) 16%, transparent); transition: background .3s ease, color .3s ease, scale .15s linear; } #jarvis::after { content: ""; position: absolute; inset: -9px -14px -7px -9px; } #jarvis svg { width: 19px; height: 19px; fill: currentColor; } #jarvis:active { scale: .92; }
+#jarvis.on { background: var(--red); color: #1b0f0a; scale: calc(1 + var(--loud, 0) * .35); } #jarvis.busy svg { animation: think 1.3s ease-in-out infinite; } @keyframes think { 50% { opacity: .3; } } .sleep #jarvis { box-shadow: none; }
+html.talks #chip { right: calc(max(18px, calc(env(safe-area-inset-right) + 14px)) + 46px); }
+#reply { position: fixed; z-index: 7; right: max(18px, calc(env(safe-area-inset-right) + 14px)); bottom: calc(env(safe-area-inset-bottom) + 54px); width: max-content; max-width: min(460px, 80vw); padding: 14px 18px; border-radius: 20px; background: rgba(40,37,34,.9); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); color: #fff; font-size: 18px; line-height: 1.36; letter-spacing: -.012em; text-wrap: pretty; pointer-events: none; } #reply p:first-child:not(:only-child) { color: #ffffffa6; font-size: 15px; margin-bottom: 4px; } .sleep #reply { color: #c9a27c; }
+@media (prefers-reduced-motion: reduce) { #jarvis.on { scale: 1; } #jarvis.busy svg { animation: none; opacity: .5; } }
 @media (orientation: portrait) { #face { width: 80vw; left: 10vw; top: 7vh; transform: none; } #timerSide { left: 10vw; right: 10vw; top: auto; bottom: 7vh; transform: none; } #left { font-size: 19vw; } #until { font-size: 3vw; } }
 
 /* ---------- Between the song and the clock: the dial itself grows and moves, and the rest makes way ---------- */
@@ -298,6 +304,8 @@ h1 { font-weight: 600; }
 <button id="update" hidden></button>
 <button id="chip" aria-label="Open the timer" hidden></button>
 <div class="edge up"></div><div class="edge down"></div>
+<button id="jarvis" aria-label="Talk to Jarvis" hidden><svg viewBox="0 0 24 24"><path d="M12 2a3.600 3.600 0 0 1 3.600 3.600v5.800a3.600 3.600 0 0 1-7.200 0V5.600A3.600 3.600 0 0 1 12 2zM5 10.400a1 1 0 0 1 2 0v1a5 5 0 0 0 10 0v-1a1 1 0 0 1 2 0v1a7 7 0 0 1-6 6.930V20.500h2.500a1 1 0 0 1 0 2h-7a1 1 0 0 1 0-2H11v-2.170a7 7 0 0 1-6-6.930z"/></svg></button>
+<div id="reply" role="status" hidden></div>
 <div id="dots" aria-hidden="true" hidden></div>
 
 <section id="setup" hidden><div>
@@ -328,7 +336,7 @@ h1 { font-weight: 600; }
   const ground = () => { document.documentElement.classList.toggle('view', tab === 'home' && shown === 'view'); document.documentElement.classList.toggle('clock', tab === 'home' ? shown === 'idle' || shown === 'wall' : tab === 'todo' || tab === 'timer'); };   // What shows in the sliver under the page.
   function show(name, ready = () => {}) {
     if (name === 'setup' && tab !== 'home') { tab = 'home'; $('pages').scrollLeft = 0; }
-    $('dots').hidden = name === 'setup';
+    $('dots').hidden = name === 'setup'; if (name === 'setup') $('jarvis').hidden = true;
     if (name === shown) return ready();
     shown = name; shownAt = Date.now();
     const swap = () => { ['player', 'idle', 'recap', 'wall', 'view', 'setup'].forEach(i => $(i).hidden = i !== name); ground(); turnHands(); ready(); };
@@ -1246,6 +1254,7 @@ h1 { font-weight: 600; }
   const linked = to => { if (link === to) return; link = to; drawLights(); };
   let synced = null, lights = [], hubRev = '', hubCall = null, sliding = false, saving = 0;
   function hub(path, options = {}) { return fetch('/api/' + path, { ...options, headers: { Authorization: 'Bearer ' + (store.get('hub') ?? '') } }); }
+  let talks = false;   // The Pi has the keys Jarvis needs.
   // ---- Updates: the Pi says when there is a new version. After it installs, this page reloads itself. ----
   let running = '', newer = false, updateAt = 0;
   function drawUpdate(state) {
@@ -1254,7 +1263,7 @@ h1 { font-weight: 600; }
     $('update').textContent = busy ? 'Updating' : state === 'failed' ? 'Update didn’t work. Try again' : 'Update ready';
   }
   $('update').onclick = async () => { if (swiped) return; drawUpdate('running'); try { if (!(await hub('update', { method: 'POST', body: '{}' })).ok) throw 0; } catch { drawUpdate('ready'); note('That did not reach the hub. Try again.'); } };
-  setInterval(() => { if (newer && !(now?.is_playing && now.device?.id === hubPlayer) && !T.end && !T.ringing && !saving && !document.activeElement?.matches('input') && !moving) reload(); }, 1000);
+  setInterval(() => { if (newer && !(now?.is_playing && now.device?.id === hubPlayer) && !T.end && !T.ringing && !saving && !J.state && !document.activeElement?.matches('input') && !moving) reload(); }, 1000);
   let reloading = false;
   async function reload() {   // Only once the new page can really be fetched: a reload that fails leaves a white screen.
     if (reloading || document.hidden) return; reloading = true;
@@ -1277,7 +1286,7 @@ h1 { font-weight: 600; }
         if (r.status === 401) { store.set('hub', null); lights = []; linked('code'); note('That hub code did not work.'); return askCode(); }
         if (!r.ok) throw 0;
         const s = await r.json(); if (call.signal.aborted) return;
-        link = 'ok'; misses = 0; lights = s.lights; hubRev = s.rev; scenes = s.scenes ?? []; sleepEnd = s.sleep_left ? Date.now() + s.sleep_left * 1000 : 0; synced = s.synced; drawScenes(); drawUpdate(s.update); if (s.version) { running ||= s.version; newer = s.version !== running; } drawLights(); if (!saving) { tasks = s.todos; drawTodo(); if (shown === 'recap') drawRecap(); }
+        link = 'ok'; misses = 0; lights = s.lights; hubRev = s.rev; scenes = s.scenes ?? []; sleepEnd = s.sleep_left ? Date.now() + s.sleep_left * 1000 : 0; synced = s.synced; talks = !!s.jarvis; drawJarvis(); drawScenes(); drawUpdate(s.update); if (s.version) { running ||= s.version; newer = s.version !== running; } drawLights(); if (!saving) { tasks = s.todos; drawTodo(); if (shown === 'recap') drawRecap(); }
       } catch { if (call.signal.aborted) return; if (!updateAt || Date.now() - updateAt > 180e3) { lights = lights.map(l => ({ ...l, online: false })); if (++misses > 1) link = 'down'; drawLights(); } hubRev = ''; await new Promise(f => setTimeout(f, 3000)); }
       finally { clearTimeout(limit); call.signal.removeEventListener('abort', stop); }
     }
@@ -1491,6 +1500,89 @@ h1 { font-weight: 600; }
   });
   for (const e of ['pointerup', 'pointercancel']) $('face').addEventListener(e, () => { if (!turning) return; turning = null; turnTo(Math.max(60, Math.round(T.left / 60) * 60)); });
   drawTimer(); setInterval(drawTimer, 250);
+
+  // ---- Jarvis: tap, talk, and it stops listening by itself. The Pi does the thinking (pi/jarvis.py). ----
+  const J = { state: '', turn: 0 };   // '', 'listen', 'think' or 'speak'. `turn` goes up each time, so an old answer can't land on a new question.
+  function drawJarvis() { $('jarvis').hidden = !talks || shown === 'setup'; document.documentElement.classList.toggle('talks', talks); }
+  function mood(to) {
+    J.state = to; $('jarvis').classList.toggle('on', to === 'listen'); $('jarvis').classList.toggle('busy', to === 'think'); if (to !== 'listen') $('jarvis').style.removeProperty('--loud');
+    $('jarvis').ariaLabel = { listen: 'Stop listening', think: 'Cancel', speak: 'Stop talking' }[to] ?? 'Talk to Jarvis';
+  }
+  let replyGone;
+  function reply(lines, ms) {
+    clearTimeout(replyGone); $('reply').replaceChildren(...lines.filter(Boolean).map(t => Object.assign(document.createElement('p'), { textContent: t }))); $('reply').hidden = !$('reply').childElementCount;
+    if (ms) replyGone = setTimeout(() => $('reply').hidden = true, ms);
+  }
+  const voice = () => { const all = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); return all.find(v => /daniel/i.test(v.name) && /enhanced|premium/i.test(v.name + v.voiceURI)) ?? all.find(v => /daniel/i.test(v.name)) ?? all.find(v => v.default) ?? all[0]; };
+  // Records until he goes quiet, or 20 seconds. Gives nothing back if he never said anything.
+  async function listen(turn) {
+    try { navigator.audioSession.type = 'play-and-record'; } catch {}
+    const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    const close = () => { mic.getTracks().forEach(t => t.stop()); try { navigator.audioSession.type = 'auto'; } catch {} };
+    if (turn !== J.turn) return close();
+    const kind = ['audio/mp4', 'audio/webm'].find(t => MediaRecorder.isTypeSupported(t)), rec = new MediaRecorder(mic, kind ? { mimeType: kind } : {}), bits = [];
+    const ear = audio.createAnalyser(), from = audio.createMediaStreamSource(mic), wave = new Float32Array(ear.fftSize = 1024); from.connect(ear);
+    rec.ondataavailable = e => bits.push(e.data);
+    const over = new Promise(f => rec.onstop = f); J.stop = () => { if (rec.state !== 'inactive') rec.stop(); };
+    rec.start(); reply(['Listening']);
+    let hush = .02, spoke = 0, last = 0; const began = Date.now();
+    const watch = setInterval(() => {
+      ear.getFloatTimeDomainData(wave); const loud = Math.sqrt(wave.reduce((a, x) => a + x * x, 0) / wave.length), t = Date.now();
+      hush = loud < hush ? hush * .8 + loud * .2 : Math.min(.05, hush * 1.004);   // How loud the room is when nobody talks.
+      if (loud > Math.max(.012, hush * 2.5)) { if (++spoke > 2) last = t; }
+      $('jarvis').style.setProperty('--loud', Math.min(1, loud * 9).toFixed(2));
+      if (last && t - last > 1300 || !last && t - began > 7000 || t - began > 20000) J.stop();
+    }, 60);
+    await over; clearInterval(watch); from.disconnect(); close(); J.stop = null;
+    return turn === J.turn && (last || J.tapped) ? new Blob(bits, { type: rec.mimeType || kind || 'audio/mp4' }) : null;
+  }
+  function speak(text, turn) {
+    return new Promise(done => {
+      if (!('speechSynthesis' in window)) return done();
+      const u = new SpeechSynthesisUtterance(text), v = voice(); if (v) { u.voice = v; u.lang = v.lang; }
+      const limit = setTimeout(done, 4000 + text.length * 110); u.onend = u.onerror = () => { clearTimeout(limit); done(); };   // Sometimes the end never comes.
+      J.hush = () => { clearTimeout(limit); speechSynthesis.cancel(); done(); }; J.voice = u; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    });
+  }
+  function carryOut(x) {
+    if (type(x.timer)) { quiet(); T.end = 0; if (x.timer) { turnTo(x.timer * 60); T.end = Date.now() + x.timer * 60e3; } else T.left = T.set; keepTimer(); drawTimer(); }
+    if (x.night) setNight(true);
+    if (x.music) { if (x.music === 'pause') J.resume = false; J.after = x.music === 'pause' && J.held ? '' : x.music; }
+  }
+  const type = n => Number.isInteger(n);
+  async function talk() {
+    const turn = ++J.turn; J.tapped = false; J.after = ''; J.resume = J.held = false; clearTimeout(replyGone);
+    try { audio ??= new (window.AudioContext ?? window.webkitAudioContext)(); audio.resume(); } catch {}   // Sound is only allowed after a tap, so both of these come first.
+    try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch {}
+    mood('listen'); linger(); awakeUntil = Math.max(awakeUntil, Date.now() + 30e3);
+    if (mine() && now.is_playing) { J.resume = J.held = true; sdk.pause().catch(() => {}); }   // The mic can't hear him over its own music.
+    try {
+      const sound = await listen(turn); if (turn !== J.turn) return;
+      if (!sound) return reply(['Didn’t catch that.'], 2500);
+      mood('think'); reply(['One sec']);
+      const call = J.call = new AbortController(), limit = setTimeout(() => call.abort(), 60e3);
+      const room = [`It is ${new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' })}.`, now?.item && `${J.held || now.is_playing ? 'Playing' : 'Paused'}: ${now.item.name} by ${names(now.item)}.`, weather.length && `Weather outside: ${weather.join('. ')}.`, T.end && `The timer has ${Math.ceil((T.end - Date.now()) / 60e3)} minutes left.`].filter(Boolean).join(' ');
+      let r, x; try { r = await fetch('/api/ask', { method: 'POST', body: sound, signal: call.signal, headers: { Authorization: 'Bearer ' + (store.get('hub') ?? ''), 'Content-Type': sound.type.split(';')[0], 'X-Room': encodeURIComponent(room) } }); x = await r.json(); } finally { clearTimeout(limit); }
+      if (turn !== J.turn) return;
+      if (!r.ok) return reply([x.error || 'That did not work. Try again.'], 6000);
+      if (!x.said) return reply(['Didn’t catch that.'], 2500);
+      x.do.forEach(carryOut); mood('speak'); reply([x.heard, x.said]); await speak(x.said, turn);
+      if (turn === J.turn) reply([x.heard, x.said], 5000);
+    } catch (e) {
+      if (turn === J.turn) reply([e.name === 'NotAllowedError' ? 'The iPad is blocking the microphone. Allow it in Settings, then try again.' : e.name === 'NotFoundError' ? 'No microphone found.' : 'That did not reach the hub. Try again.'], 6000);
+    } finally { if (turn === J.turn) finish(); }
+  }
+  function finish() {   // Hand the music back.
+    mood(''); J.hush = null; const held = J.held, after = J.after; J.held = false; J.after = '';
+    if (after === 'next' || after === 'previous') command('/' + after, 'POST').then(() => held && sdk.resume()).catch(() => {});
+    else if (after === 'play' || J.resume) command('/play', 'PUT'); else if (after === 'pause') command('/pause', 'PUT');
+  }
+  $('jarvis').onclick = () => {
+    if (swiped) return;
+    if (J.state === 'listen' && J.stop) { J.tapped = true; return J.stop(); }   // Done talking.
+    if (J.state) { J.turn++; J.call?.abort(); J.stop?.(); J.hush?.(); $('reply').hidden = true; return finish(); }
+    talk();
+  };
 
   drawLights(); drawTodo(); follow();
 

@@ -40,3 +40,11 @@ On the main page, tap the clock to switch between the music and the big clock. T
 With nothing playing, tapping the clock opens the record wall: six playlists or albums (press and hold one to swap it) and the daily album pick at the end. The page is its own Spotify player through the Web Playback SDK, which needs Premium, so the Spotify app doesn't have to be open. The six are saved in `/var/lib/room-hub` on the Pi. The daily pick comes from `album.json` in `room-feed`.
 
 The big window view shows the real planes around Uptown, in the direction they really are. The Pi gets positions from [adsb.fi](https://adsb.fi) and routes from [adsbdb](https://www.adsbdb.com), only while the view is on screen. Both are free for personal use. The view is drawn looking north from the south side, with a wide lens for the sky, so planes over the airport are at the left edge. Routes can be out of date, so one only shows if it fits what the plane is doing.
+
+### Jarvis
+
+Tap the mic in the corner and talk. It stops listening when you go quiet, answers out loud, and can use the lights, scenes, to-dos, timer and music. Tap again to cancel. The button only shows once the Pi has its keys:
+
+    sudo bash /opt/room-hub/jarvis-setup.sh
+
+It asks for an Anthropic key, an OpenAI key (speech to text only) and a GitHub token with Contents: Read-only on `journal-vault`. They stay in `/etc/room-hub/config.json`. The Pi downloads only the note folders listed in `pi/jarvis.py`; the journal, reviews, prompts and inbox are never fetched, and day notes lose anything quoted from the journal. Recordings are not saved.
