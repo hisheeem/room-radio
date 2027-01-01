@@ -1560,7 +1560,7 @@ html.talks #chip { right: calc(max(18px, calc(env(safe-area-inset-right) + 14px)
       const sound = await listen(turn); if (turn !== J.turn) return;
       if (!sound) return reply(['Didn’t catch that.'], 2500);
       mood('think'); reply(['One sec']);
-      const call = J.call = new AbortController(), limit = setTimeout(() => call.abort(), 60e3);
+      const call = J.call = new AbortController(), limit = setTimeout(() => call.abort(), 90e3);
       const room = [`It is ${new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' })}.`, now?.item && `${J.held || now.is_playing ? 'Playing' : 'Paused'}: ${now.item.name} by ${names(now.item)}.`, weather.length && `Weather outside: ${weather.join('. ')}.`, T.end && `The timer has ${Math.ceil((T.end - Date.now()) / 60e3)} minutes left.`].filter(Boolean).join(' ');
       let r, x; try { r = await fetch('/api/ask', { method: 'POST', body: sound, signal: call.signal, headers: { Authorization: 'Bearer ' + (store.get('hub') ?? ''), 'Content-Type': sound.type.split(';')[0], 'X-Room': encodeURIComponent(room) } }); x = await r.json(); } finally { clearTimeout(limit); }
       if (turn !== J.turn) return;

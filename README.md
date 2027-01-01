@@ -43,7 +43,7 @@ The big window view shows the real planes around Uptown, in the direction they r
 
 ### Jarvis
 
-Tap the mic in the corner and talk. It stops listening when you go quiet, answers out loud, and can use the lights, scenes, to-dos, timer and music. Tap again to cancel. The button only shows once the Pi has its keys:
+Tap the mic in the corner and talk. It stops listening when you go quiet, answers out loud from the notes, the morning feed's calendar and the web, and can use the lights, scenes, to-dos, timer and music. Tap again to cancel. The button only shows once the Pi has its keys:
 
     sudo bash /opt/room-hub/jarvis-setup.sh
 

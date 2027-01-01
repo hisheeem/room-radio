@@ -8,7 +8,7 @@ To-dos  -> a list kept on this Pi. Changes go to hub.json in the private room-fe
            copies them to and from the Weekly To-Do app (see sync.py there)
 Browser -> HTTP on localhost only. Caddy sits in front and adds HTTPS.
 """
-import base64, hmac, json, os, re, secrets, socket, struct, threading, time, urllib.error, urllib.request
+import base64, datetime, hmac, json, os, re, secrets, socket, struct, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -574,11 +574,31 @@ def switch(dev, on):
 CALLED = {'floor': ', the floor lamp', 'table': ', the nightstand lamp'}
 
 
+def agenda():
+    """Calendar events and work shifts from the morning feed. Each line has its date, so an old feed can't pass for today."""
+    if not isinstance(feed, dict) or not feed.get('date'):
+        return 'Calendar: not available right now. Say so if he asks about his day.'
+    day = datetime.date.fromisoformat(feed['date'])
+
+    def line(day, events):
+        said = [f"{e.get('title', '')}" + (f" at {datetime.datetime.fromisoformat(e['start']):%I:%M %p}".replace(' 0', ' ') if e.get('start') else ' (all day)') for e in events or []]
+        return f'{day:%A, %B %d} ({day}): ' + ('; '.join(said) or 'nothing')
+    return ('Calendar and work shifts, made at ' + str(feed.get('generated', ''))[:16].replace('T', ' ') + '. It only covers these two dates, and work shifts only show for the first one:\n'
+            + line(day, feed.get('events')) + '\n' + line(day + datetime.timedelta(1), feed.get('tomorrow')))
+
+
+def safe_agenda():
+    try:
+        return agenda()
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return 'Calendar: not readable right now.'
+
+
 def room_now():
     lights = [f"{d['id']} ({d['name']}{CALLED.get(d.get('art'), '')}): " + ('not responding' if not state[d['id']]['online'] else 'on' if state[d['id']]['on'] else 'off') + (', can dim' if d['id'] not in PLUGS else '')
               + (', has its own power button, so it can only be turned off from here' if d['id'] in MANUAL else '') for d in DEVICES]
     return ('Lights: ' + '; '.join(lights) + '.\nScenes: ' + ', '.join(f"{s['id']} ({s['name']})" for s in SCENES)
-            + '.\nTo-do list: ' + ('; '.join(f"{t['id']}: {t['text']}" + (' (done)' if t['done'] else '') for t in visible_todos()) or 'empty') + '.')
+            + '.\nTo-do list: ' + ('; '.join(f"{t['id']}: {t['text']}" + (' (done)' if t['done'] else '') for t in visible_todos()) or 'empty') + '.\n' + safe_agenda())
 
 
 def room_do(name, given, page):
